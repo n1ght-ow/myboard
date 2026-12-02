@@ -49,7 +49,6 @@ data class UiState(
     val resultSource: String = "",
     val note: String? = null,
     val keyDraft: String = "",
-    val symbolGroup: Int = 0,
     val symbolIndex: Int = 0,
     val symbolLocked: Boolean = false,
     val symbolRecent: Boolean = false,

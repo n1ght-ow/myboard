@@ -82,7 +82,8 @@ fun clipboardItemsForDisplay(
     val fullCurrent = current?.takeIf { it.isNotBlank() } ?: return boundedHistory
     if (boundedHistory.isEmpty()) return listOf(fullCurrent)
 
-    val storedCurrent = truncateRecentClip(fullCurrent, MAX_CLIP_CHARS)
+    val storedCurrent = normalizeRecentClip(fullCurrent)
+        ?: return listOf(fullCurrent) + boundedHistory.take(limit - 1)
     val currentIndex = boundedHistory.indexOf(storedCurrent)
     if (currentIndex < 0) return boundedHistory
     return boundedHistory.toMutableList().also { it[currentIndex] = fullCurrent }
@@ -215,12 +216,6 @@ class Secrets(context: Context) {
         write(KEY, value.trim())
     }
 
-    fun githubToken(): String? = read(GITHUB)
-
-    fun setGithubToken(value: String) {
-        write(GITHUB, value.trim())
-    }
-
     private fun read(name: String): String? {
         val encryptedPreferences = encrypted ?: return readPlain(name)
         val fromEncrypted = runCatching {
@@ -295,7 +290,6 @@ class Secrets(context: Context) {
 
     private companion object {
         const val KEY = "api_key"
-        const val GITHUB = "github_token"
     }
 }
 

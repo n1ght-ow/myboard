@@ -35,8 +35,6 @@ data class PlacedKey(val model: KeyModel, val x: Float, val y: Float, val w: Flo
 
 data class KeyPlacement(val keys: List<PlacedKey>, val width: Float, val height: Float)
 
-data class PopupBox(val x: Float, val y: Float, val cell: Float, val height: Float, val gap: Float)
-
 data class FloatingPopupBounds(
     val x: Float,
     val y: Float,
@@ -133,27 +131,6 @@ fun placeFloatingPopup(
         width = popupWidth,
         height = popupHeight,
     )
-}
-
-fun popupBox(
-    key: PlacedKey,
-    boardWidth: Float,
-    sidePx: Float,
-    gapX: Float,
-    topClearancePx: Float = 0f,
-): PopupBox {
-    val cell = key.w
-    val width = cell * 3f + gapX * 2f
-    val bounds = placeFloatingPopup(
-        anchor = key,
-        popupWidth = width,
-        popupHeight = key.h,
-        gapAbove = gapX,
-        boardWidth = boardWidth,
-        sidePx = sidePx,
-        topClearancePx = topClearancePx,
-    )
-    return PopupBox(bounds.x, bounds.y, cell, key.h, gapX)
 }
 
 fun hitKey(keys: List<PlacedKey>, x: Float, y: Float): PlacedKey? {

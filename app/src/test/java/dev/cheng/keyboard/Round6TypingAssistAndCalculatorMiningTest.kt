@@ -29,6 +29,19 @@ class Round6TypingAssistAndCalculatorMiningTest {
     }
 
     @Test
+    fun parenthesesPreservePercentageSemantics() {
+        assertEquals("110", calculateInline("100+(10%)"))
+        assertEquals("0.75", calculateInline("(50%)+25%"))
+        assertEquals("109", calculateInline("100+(10%-1%)"))
+        assertEquals("100.1", calculateInline("100+(0.1)"))
+        assertEquals("100.2", calculateInline("100+(2*10%)"))
+
+        val suggestion = typingSuggestions(TypingAssistContext(before = "总计100＋（10％）＝"), fixedNow).single()
+        assertEquals("110", suggestion.replacement)
+        assertEquals("100＋（10％）＝".length, suggestion.replaceBefore)
+    }
+
+    @Test
     fun percentageArithmeticRejectsMalformedAndUnsafeInputs() {
         assertNull(calculateInline("100%%"))
         assertNull(calculateInline("%5"))

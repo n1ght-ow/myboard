@@ -175,23 +175,12 @@ private val DRAFT_GRAPHEME_CLUSTER = Regex("\\X")
 
 fun dropLastGrapheme(text: String): String {
     if (text.isEmpty()) return text
-    val windowStart = (text.length - 256).coerceAtLeast(0)
-    val window = text.substring(windowStart)
-    val analysisStart = if (windowStart > 0 && window.first().isLowSurrogate()) 1 else 0
-    val analysis = window.substring(analysisStart)
-    var last: MatchResult? = null
-    for (match in DRAFT_GRAPHEME_CLUSTER.findAll(analysis)) {
-        last = match
+    // A suffix can start inside a combining cluster or lose the pairing of regional indicators.
+    val matcher = DRAFT_GRAPHEME_CLUSTER.toPattern().matcher(text)
+    while (matcher.find()) {
+        if (matcher.end() == text.length) return text.substring(0, matcher.start())
     }
-    if (last != null && last.range.last == analysis.lastIndex) {
-        return text.dropLast(last.value.length)
-    }
-    val tail = text.last()
-    return if (text.length >= 2 && tail.isLowSurrogate() && text[text.lastIndex - 1].isHighSurrogate()) {
-        text.dropLast(2)
-    } else {
-        text.dropLast(1)
-    }
+    return text
 }
 
 fun stripWrapped(text: String): String {

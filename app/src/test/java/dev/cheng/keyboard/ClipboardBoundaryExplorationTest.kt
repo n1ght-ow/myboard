@@ -1,5 +1,6 @@
 package dev.cheng.keyboard
 
+import dev.cheng.keyboard.data.clipboardDisplayEntries
 import dev.cheng.keyboard.data.clipboardItemsForDisplay
 import dev.cheng.keyboard.data.decodeRecentClips
 import dev.cheng.keyboard.data.encodeRecentClips
@@ -165,6 +166,19 @@ class ClipboardBoundaryExplorationTest {
         val current = "a".repeat(5900) + "👨‍👩‍👧‍👦"
 
         assertEquals(listOf(current), clipboardItemsForDisplay(current, emptyList()))
+    }
+
+    @Test
+    fun currentClipRemainsPasteableWhenItHasNoStorablePrefix() {
+        for (current in listOf(" ".repeat(4096) + "正文", "e" + "\u0301".repeat(5000))) {
+            val history = mergeRecentClips(current, listOf("older", "oldest"))
+            assertEquals(listOf("older", "oldest"), history)
+            assertEquals(listOf(current, "older"), clipboardItemsForDisplay(current, history, limit = 2))
+            assertEquals(
+                listOf("pinned", current, "older"),
+                clipboardDisplayEntries(current, history, pinned = listOf("pinned"), limit = 2).map { it.text },
+            )
+        }
     }
 
     @Test

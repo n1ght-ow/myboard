@@ -86,10 +86,6 @@ fun resolveAutoShift(info: EditorInfo, before: String): ShiftState {
     return if (shouldAutoCap(before)) ShiftState.Once else ShiftState.Off
 }
 
-fun isPasswordField(info: EditorInfo): Boolean {
-    return isPasswordInputType(info.inputType)
-}
-
 fun isPasswordInputType(inputType: Int): Boolean {
     val variation = inputType and EditorInfo.TYPE_MASK_VARIATION
     return when (inputType and EditorInfo.TYPE_MASK_CLASS) {
@@ -554,11 +550,6 @@ class EditorBridge(private val connection: () -> InputConnection?) {
             )
         }.getOrNull()
     }
-
-    fun replaceTypingSuggestion(
-        expected: TypingEditorSnapshot,
-        suggestion: TypingSuggestion,
-    ): Boolean = replaceTypingSuggestionWithResult(expected, suggestion) == TypingSuggestionEditResult.Applied
 
     fun replaceTypingSuggestionWithResult(
         expected: TypingEditorSnapshot,

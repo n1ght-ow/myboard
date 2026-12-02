@@ -67,7 +67,6 @@ import dev.cheng.keyboard.model.KeyboardPage
 import dev.cheng.keyboard.model.Language
 import dev.cheng.keyboard.model.Pending
 import dev.cheng.keyboard.model.ShiftState
-import dev.cheng.keyboard.model.ThemeMode
 import dev.cheng.keyboard.model.TouchSample
 import dev.cheng.keyboard.settings.SettingsActivity
 import androidx.datastore.preferences.core.edit
@@ -569,18 +568,6 @@ class KeyboardController(
         scheduleTapClear(activePreview)
     }
 
-    fun resetTouchCalibration() {
-        calibrator.reset()
-        scope.launch {
-            context.settingsStore.edit { prefs ->
-                prefs[PrefKeys.calibLeft] = 0f
-                prefs[PrefKeys.calibRight] = 0f
-                prefs[PrefKeys.calibDy] = 0f
-                prefs[PrefKeys.calibEpoch] = (prefs[PrefKeys.calibEpoch] ?: 0L) + 1L
-            }
-        }
-    }
-
     fun pick(shown: EngineState, index: Int) {
         if (state.haptic) haptic(HapticKind.Step)
         dispatch(EngineAct.Pick(index), shown)
@@ -702,11 +689,6 @@ class KeyboardController(
         refreshTypingSuggestions()
     }
 
-    fun paste() {
-        val text = state.clip ?: return
-        pasteText(text)
-    }
-
     fun pasteText(text: String) {
         if (text.isEmpty() || engineState.password || engineState.noLearn) return
         if (state.haptic) haptic(HapticKind.Step)
@@ -773,33 +755,6 @@ class KeyboardController(
             Overlay.Ask -> update { it.copy(askDraft = it.askDraft + text, note = null) }
             else -> Unit
         }
-    }
-
-    fun setHeight(scale: Float) {
-        val value = scale.coerceIn(0.8f, 1.25f)
-        update { it.copy(heightScale = value) }
-        scope.launch { context.settingsStore.edit { it[PrefKeys.height] = value } }
-    }
-
-    fun setTheme(mode: ThemeMode) {
-        update { it.copy(theme = mode) }
-        scope.launch { context.settingsStore.edit { it[PrefKeys.theme] = mode.name } }
-    }
-
-    fun setFuzzy(enabled: Boolean) {
-        fuzzy = enabled
-        update { it.copy(fuzzy = enabled) }
-        scope.launch { context.settingsStore.edit { it[PrefKeys.fuzzy] = enabled } }
-    }
-
-    fun setHaptic(enabled: Boolean) {
-        update { it.copy(haptic = enabled) }
-        scope.launch { context.settingsStore.edit { it[PrefKeys.haptic] = enabled } }
-    }
-
-    fun setAskModel(model: String) {
-        askModel = model
-        scope.launch { context.settingsStore.edit { it[PrefKeys.askModel] = model } }
     }
 
     fun openSettings() {
@@ -1019,8 +974,6 @@ class KeyboardController(
         update { it.copy(overlay = Overlay.None, keyDraft = "") }
     }
 
-    fun typeKey(ch: Char) = update { it.copy(keyDraft = it.keyDraft + ch) }
-
     fun sendAsk() {
         if (state.busy) return
         if (state.overlay == Overlay.Ask && engineState.raw.isNotEmpty()) {
@@ -1199,14 +1152,6 @@ class KeyboardController(
         val clipboard = context.getSystemService(ClipboardManager::class.java) ?: return
         clipboard.setPrimaryClip(ClipData.newPlainText("text", text))
         update { it.copy(note = "已复制") }
-    }
-
-    fun clearUserWords() {
-        scope.launch(db) {
-            users.clear()
-            pinyin.clearUser()
-            latin.clearUser()
-        }
     }
 
     private fun prepareTransform(kind: ResultKind): FieldSource? {

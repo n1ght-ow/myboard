@@ -52,6 +52,17 @@ class Round6EditingAndClipboardMiningTest {
     }
 
     @Test
+    fun draftBackspaceUsesTheFullGraphemeContext() {
+        val longCluster = "前缀e" + "\u0301".repeat(300)
+        assertEquals("前缀", applyAskDraft(longCluster, listOf(Cmd.DeleteOne)))
+
+        val flags = "🇨🇳".repeat(80)
+        val regionalIndicator = "🇦"
+        assertEquals("前缀$flags", applyAskDraft("前缀$flags$regionalIndicator", listOf(Cmd.DeleteOne)))
+        assertEquals("前缀${"🇨🇳".repeat(79)}", applyAskDraft("前缀$flags", listOf(Cmd.DeleteOne)))
+    }
+
+    @Test
     fun pairedSymbolHelperWrapsSelectionSafelyAndRespectsBounds() {
         assertTrue(isPairedSymbol("（）"))
         assertTrue(isPairedSymbol("“”"))

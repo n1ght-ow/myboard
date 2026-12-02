@@ -7,8 +7,8 @@ import java.math.RoundingMode
 private const val MAX_INPUT_LENGTH = 80
 private const val MAX_PARENTHESIS_DEPTH = 12
 private const val MAX_LITERAL_DIGITS = 16
-private const val MAX_BINARY_OPERATIONS = 40
-private const val MAX_WORKING_SCALE = MAX_BINARY_OPERATIONS * MAX_LITERAL_DIGITS
+private const val MAX_OPERATIONS = 40
+private const val MAX_WORKING_SCALE = MAX_OPERATIONS * MAX_LITERAL_DIGITS
 private const val MAX_RESULT_INTEGER_DIGITS = 24
 private const val MAX_WORKING_PRECISION = 34
 private const val MAX_EXACT_PRECISION = MAX_RESULT_INTEGER_DIGITS + MAX_WORKING_SCALE
@@ -19,8 +19,7 @@ private val workingContext = MathContext(MAX_WORKING_PRECISION, RoundingMode.HAL
 /**
  * Calculates a finite, bounded arithmetic expression for an inline suggestion.
  *
- * The expression must contain at least one binary operation and uses [BigDecimal]
- * arithmetic, so appending `=` or evaluating the result is left to the caller.
+ * The expression must contain a binary operation or a percentage and uses [BigDecimal] arithmetic.
  */
 fun calculateInline(expression: String): String? {
     if (expression.length > MAX_INPUT_LENGTH || expression.isBlank()) return null
@@ -83,7 +82,7 @@ private class InlineExpressionParser(
             if (peek() == operator) return null
 
             val right = parseTerm() ?: return null
-            if (++operationCount > MAX_BINARY_OPERATIONS) return null
+            if (++operationCount > MAX_OPERATIONS) return null
             val effectiveRight = if (right.directPercent && !left.directPercent) {
                 multiplyBounded(left.value, right.value) ?: return null
             } else {
@@ -109,7 +108,7 @@ private class InlineExpressionParser(
 
             index++
             val right = parseUnary() ?: return null
-            if (++operationCount > MAX_BINARY_OPERATIONS) return null
+            if (++operationCount > MAX_OPERATIONS) return null
             val next = when (operator) {
                 '*', '×' -> multiplyBounded(left.value, right.value)
                 else -> divideBounded(left.value, right.value)
@@ -133,18 +132,18 @@ private class InlineExpressionParser(
     private fun parsePostfix(): ParsedValue? {
         val value = parsePrimary() ?: return null
         skipWhitespace()
-        if (peek() != '%') return ParsedValue(value, directPercent = false)
+        if (peek() != '%') return value
         index++
         skipWhitespace()
         if (peek() == '%') return null
-        if (++operationCount > MAX_BINARY_OPERATIONS) return null
-        val percent = divideBounded(value, HUNDRED) ?: return null
+        if (++operationCount > MAX_OPERATIONS) return null
+        val percent = divideBounded(value.value, HUNDRED) ?: return null
         return ParsedValue(percent, directPercent = true)
     }
 
-    private fun parsePrimary(): BigDecimal? {
+    private fun parsePrimary(): ParsedValue? {
         skipWhitespace()
-        if (peek() != '(') return parseNumber()
+        if (peek() != '(') return parseNumber()?.let(::ParsedValue)
 
         index++
         parenthesisDepth++
@@ -155,7 +154,7 @@ private class InlineExpressionParser(
         if (peek() != ')') return null
         index++
         parenthesisDepth--
-        return parsed.value
+        return parsed
     }
 
     private fun parseNumber(): BigDecimal? {
