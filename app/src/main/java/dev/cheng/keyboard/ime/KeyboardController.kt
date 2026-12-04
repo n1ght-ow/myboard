@@ -277,11 +277,6 @@ class KeyboardController(
             val targetLanguage = if (traits.uriOrEmail) Language.English else preferredLanguage
             val targetPage = if (traits.numeric) KeyboardPage.Number else KeyboardPage.Letters
             val before = if (traits.password) "" else connection()?.getTextBeforeCursor(64, 0)?.toString().orEmpty()
-            val shift = if (targetLanguage == Language.English) {
-                resolveAutoShift(info, before)
-            } else {
-                ShiftState.Off
-            }
             engineState = engineState.copy(
                 language = targetLanguage,
                 page = targetPage,
@@ -293,7 +288,7 @@ class KeyboardController(
                 noLearn = traits.noLearn,
                 uriOrEmail = traits.uriOrEmail,
                 literalContext = false,
-                shift = shift,
+                shift = ShiftState.Off,
                 partialText = "",
                 partialSyllables = "",
                 autoSpace = false,
@@ -411,17 +406,11 @@ class KeyboardController(
                 lastClearUndo = null
                 update { it.copy(canUndoClear = false) }
             }
-            val nextShift = if (engineState.language == Language.English && engineState.shift != ShiftState.Caps && !engineState.literalContext) {
-                activeInfo?.let { resolveAutoShift(it, before) } ?: engineState.shift
-            } else {
-                engineState.shift
-            }
             val nextZhCtx = extractTrailingCjk(before)
-            val contextChanged = nextShift != engineState.shift || nextZhCtx != engineState.lastChineseContext ||
+            val contextChanged = nextZhCtx != engineState.lastChineseContext ||
                 engineState.undoAutocorrect != null
             if (contextChanged) {
                 engineState = engineState.copy(
-                    shift = nextShift,
                     lastChineseContext = nextZhCtx,
                     autoSpace = false,
                     undoAutocorrect = null,
@@ -457,13 +446,7 @@ class KeyboardController(
         bridge.detachComposition(composition, selection, composedText, candidate)
         bridge.reset()
         val before = if (engineState.password) "" else connection()?.getTextBeforeCursor(64, 0)?.toString().orEmpty()
-        val nextShift = if (engineState.language == Language.English && engineState.shift != ShiftState.Caps && !engineState.literalContext) {
-            activeInfo?.let { resolveAutoShift(it, before) } ?: ShiftState.Off
-        } else {
-            engineState.shift
-        }
         engineState = engineState.copy(
-            shift = nextShift,
             lastChineseContext = if (engineState.password) "" else extractTrailingCjk(before),
         )
         calibrator.markDirty()

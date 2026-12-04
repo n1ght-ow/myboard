@@ -11,10 +11,8 @@ import dev.cheng.keyboard.engine.Cmd
 import dev.cheng.keyboard.engine.isPairedSymbol
 import dev.cheng.keyboard.engine.previousWordUnits
 import dev.cheng.keyboard.engine.resolveSmartCommit
-import dev.cheng.keyboard.engine.shouldAutoCap
 import dev.cheng.keyboard.engine.wrapSelectedWithPair
 import dev.cheng.keyboard.model.EnterKind
-import dev.cheng.keyboard.model.ShiftState
 import dev.cheng.keyboard.ime.assist.TypingSuggestion
 import kotlin.math.abs
 
@@ -69,21 +67,6 @@ fun fieldTraitsOf(inputType: Int, imeOptions: Int): FieldTraits {
         numeric = numeric,
         uriOrEmail = uriOrEmail,
     )
-}
-
-fun resolveAutoShift(info: EditorInfo, before: String): ShiftState {
-    val traits = fieldTraitsOf(info)
-    if (traits.password || traits.numeric || traits.uriOrEmail) return ShiftState.Off
-    val flags = info.inputType
-    if (flags and EditorInfo.TYPE_TEXT_FLAG_CAP_CHARACTERS != 0) return ShiftState.Caps
-    if (flags and EditorInfo.TYPE_TEXT_FLAG_CAP_WORDS != 0) {
-        return if (before.isEmpty() || before.last().isWhitespace()) ShiftState.Once else ShiftState.Off
-    }
-    val variation = flags and EditorInfo.TYPE_MASK_VARIATION
-    if (variation == EditorInfo.TYPE_TEXT_VARIATION_FILTER || variation == EditorInfo.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD) {
-        return ShiftState.Off
-    }
-    return if (shouldAutoCap(before)) ShiftState.Once else ShiftState.Off
 }
 
 fun isPasswordInputType(inputType: Int): Boolean {

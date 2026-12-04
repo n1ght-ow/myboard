@@ -10,7 +10,6 @@ import dev.cheng.keyboard.engine.Cmd
 import dev.cheng.keyboard.engine.applyAskDraft
 import dev.cheng.keyboard.engine.dropLastGrapheme
 import dev.cheng.keyboard.engine.isPairedSymbol
-import dev.cheng.keyboard.engine.shouldAutoCap
 import dev.cheng.keyboard.engine.wrapSelectedWithPair
 import dev.cheng.keyboard.ime.ClearInputResult
 import dev.cheng.keyboard.ime.EditorBridge
@@ -23,19 +22,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class Round6EditingAndClipboardMiningTest {
-    @Test
-    fun autoCapDetectsSentenceEndingsInsideClosingQuotesAndBrackets() {
-        assertTrue(shouldAutoCap("He said \"Hi.\" "))
-        assertTrue(shouldAutoCap("He said 'Hi!' "))
-        assertTrue(shouldAutoCap("(Done.) "))
-        assertTrue(shouldAutoCap("“好了。” "))
-        assertTrue(shouldAutoCap("（完成！）\t"))
-        assertFalse(shouldAutoCap("He said \"Hi.\""))
-        assertFalse(shouldAutoCap("foo(bar) "))
-        assertFalse(shouldAutoCap("just \"quotes\" "))
-        assertFalse(shouldAutoCap("a.b "))
-    }
-
     @Test
     fun dropLastGraphemePreservesComplexEmojiAndCombiningClusters() {
         assertEquals("", dropLastGrapheme(""))

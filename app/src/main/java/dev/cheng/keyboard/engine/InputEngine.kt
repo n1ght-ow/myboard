@@ -329,16 +329,16 @@ class InputEngine(private val latin: LatinDecoder) {
     }
 
     private fun commitEnglishSymbolOrPunctuation(state: EngineState, text: String): EngineStep {
+        val nextShift = state.shift.clearOneShot()
         if (state.uriOrEmail) {
             val cmds = mutableListOf<Cmd>()
             if (state.raw.isNotEmpty()) cmds += Cmd.Commit(state.raw)
             cmds += Cmd.Commit(text)
-            val keepCaps = if (state.shift == ShiftState.Caps) ShiftState.Caps else ShiftState.Off
             return EngineStep(
                 state.copy(
                     raw = "",
                     preedit = "",
-                    shift = keepCaps,
+                    shift = nextShift,
                     associating = false,
                     candidates = emptyList(),
                     autoSpace = false,
@@ -352,7 +352,6 @@ class InputEngine(private val latin: LatinDecoder) {
             )
         }
         if (state.raw.isEmpty() && state.autoSpace && text in englishAttachPunctuation) {
-            val nextShift = shiftAfter(state.shift, text)
             return EngineStep(
                 state.copy(
                     shift = nextShift,
@@ -369,7 +368,6 @@ class InputEngine(private val latin: LatinDecoder) {
             )
         }
         val pending = takePending(state)
-        val nextShift = shiftAfter(state.shift, text)
         return EngineStep(
             pending.first.copy(
                 shift = nextShift,
@@ -447,12 +445,11 @@ class InputEngine(private val latin: LatinDecoder) {
 
         // English Spacebar handling
         if (state.raw.isEmpty()) {
-            // Double-space after an auto-spaced word inserts ". " and arms auto-capitalization
+            // Double-space after an auto-spaced word inserts ". ".
             if (state.autoSpace && !state.uriOrEmail) {
-                val nextShift = if (state.shift == ShiftState.Caps) ShiftState.Caps else ShiftState.Once
                 return EngineStep(
                     state.copy(
-                        shift = nextShift,
+                        shift = state.shift.clearOneShot(),
                         associating = false,
                         candidates = emptyList(),
                         autoSpace = false,
@@ -728,12 +725,7 @@ class InputEngine(private val latin: LatinDecoder) {
             state.copy(candidates = emptyList(), associating = false, preedit = "")
         }
         if (kind == EnterKind.Newline) cmds += Cmd.Commit("\n") else cmds += Cmd.EditorAction(kind)
-        val shift = when {
-            state.language == Language.English && state.shift == ShiftState.Caps -> ShiftState.Caps
-            state.language == Language.English && kind == EnterKind.Newline -> ShiftState.Once
-            state.language == Language.English -> ShiftState.Off
-            else -> cleared.shift
-        }
+        val shift = if (state.language == Language.English) cleared.shift.clearOneShot() else cleared.shift
         return EngineStep(
             cleared.copy(
                 raw = "",
@@ -755,12 +747,7 @@ class InputEngine(private val latin: LatinDecoder) {
     }
 
     private fun literalEnter(state: EngineState, kind: EnterKind): EngineStep {
-        val shift = when {
-            state.language == Language.English && state.shift == ShiftState.Caps -> ShiftState.Caps
-            state.language == Language.English && kind == EnterKind.Newline -> ShiftState.Once
-            state.language == Language.English -> ShiftState.Off
-            else -> state.shift
-        }
+        val shift = if (state.language == Language.English) state.shift.clearOneShot() else state.shift
         val action = if (kind == EnterKind.Newline) Cmd.Commit("\n") else Cmd.EditorAction(kind)
         return commitLiteral(state, "", shift, listOf(action))
     }
@@ -1077,6 +1064,8 @@ class InputEngine(private val latin: LatinDecoder) {
     }
 
     private fun learnable(state: EngineState) = !state.password && !state.noLearn && !state.uriOrEmail
+
+    private fun ShiftState.clearOneShot(): ShiftState = if (this == ShiftState.Once) ShiftState.Off else this
 
     private fun cycle(shift: ShiftState): ShiftState = when (shift) {
         ShiftState.Off -> ShiftState.Once

@@ -178,7 +178,7 @@ class TypingAssistAddressEngineTest {
                 val step = engine.reduce(state, act, EnterKind.Newline)
 
                 assertEquals(listOf(Cmd.Commit(expected), Cmd.Commit("!")), step.cmds)
-                assertEquals(ShiftState.Once, step.state.shift)
+                assertEquals(ShiftState.Off, step.state.shift)
             }
         }
         val period = engine.reduce(
@@ -187,7 +187,7 @@ class TypingAssistAddressEngineTest {
             EnterKind.Newline,
         )
         assertEquals(listOf(Cmd.DeleteOne, Cmd.Commit(". ")), period.cmds)
-        assertEquals(ShiftState.Once, period.state.shift)
+        assertEquals(ShiftState.Off, period.state.shift)
     }
 
     @Test

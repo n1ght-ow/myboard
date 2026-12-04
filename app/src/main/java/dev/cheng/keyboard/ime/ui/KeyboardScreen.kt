@@ -1,5 +1,8 @@
 package dev.cheng.keyboard.ime.ui
 
+import android.graphics.Paint
+import android.graphics.Rect
+import android.graphics.Typeface
 import android.os.SystemClock
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -16,6 +19,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -41,9 +45,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.input.pointer.PointerEvent
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerEventType
@@ -777,13 +785,6 @@ private fun KeyArea(state: UiState, palette: Palette, controller: KeyboardContro
                     }
                 },
         ) {
-            if (state.engine.page == KeyboardPage.Letters) {
-                val numberKey = placement.keys.firstOrNull { it.model.id == "to-number" }
-                val symbolsKey = placement.keys.firstOrNull { it.model.id == "to-symbols" }
-                if (numberKey != null && symbolsKey != null) {
-                    LetterBottomPairBackground(numberKey, symbolsKey, palette, density)
-                }
-            }
             placement.keys.forEach { key ->
                 KeyCap(key, state, palette, keyHeight) {
                     val time = SystemClock.uptimeMillis()
@@ -795,9 +796,7 @@ private fun KeyArea(state: UiState, palette: Palette, controller: KeyboardContro
             if (tapPreview != null && state.popup == null && !state.engine.password) {
                 val tapAnchor = placement.keys.firstOrNull { it.model.id == tapPreview.keyId }
                 if (tapAnchor != null) {
-                    val showUpper = state.engine.language == Language.English &&
-                        state.engine.shift != ShiftState.Off
-                    TapBubble(tapPreview, showUpper, tapAnchor, widthPx, side, topClearancePx, palette, density)
+                    TapBubble(tapPreview, state.uppercaseKeyLabels, tapAnchor, widthPx, side, topClearancePx, palette, density)
                 }
             }
             val popup = state.popup
@@ -832,44 +831,8 @@ private fun KeyArea(state: UiState, palette: Palette, controller: KeyboardContro
     }
 }
 
-@Composable
-private fun LetterBottomPairBackground(
-    numberKey: PlacedKey,
-    symbolsKey: PlacedKey,
-    palette: Palette,
-    density: androidx.compose.ui.unit.Density,
-) {
-    val startX = minOf(numberKey.x, symbolsKey.x)
-    val startY = minOf(numberKey.y, symbolsKey.y)
-    val endX = maxOf(numberKey.x + numberKey.w, symbolsKey.x + symbolsKey.w)
-    val endY = maxOf(numberKey.y + numberKey.h, symbolsKey.y + symbolsKey.h)
-    val widthPx = (endX - startX).coerceAtLeast(1f)
-    val heightPx = (endY - startY).coerceAtLeast(1f)
-    val dividerWidthPx = with(density) { 1.dp.toPx() }
-    val dividerHeightPx = with(density) { 14.dp.toPx() }
-    val shape = RoundedCornerShape(10.dp)
-    Box(
-        Modifier
-            .offset { IntOffset(startX.toInt(), startY.toInt()) }
-            .width(with(density) { widthPx.toDp() })
-            .height(with(density) { heightPx.toDp() })
-            .clip(shape)
-            .background(palette.funcKey),
-    ) {
-        Box(
-            Modifier
-                .offset {
-                    IntOffset(
-                        ((widthPx - dividerWidthPx) * 0.5f).roundToInt(),
-                        ((heightPx - dividerHeightPx) * 0.5f).roundToInt(),
-                    )
-                }
-                .width(with(density) { dividerWidthPx.toDp() })
-                .height(with(density) { dividerHeightPx.toDp() })
-                .background(palette.divider),
-        )
-    }
-}
+private val UiState.uppercaseKeyLabels: Boolean
+    get() = engine.language == Language.Chinese || engine.shift != ShiftState.Off
 
 @Composable
 private fun KeyCap(key: PlacedKey, state: UiState, palette: Palette, keyHeight: Dp, onActivate: () -> Unit) {
@@ -884,19 +847,18 @@ private fun KeyCap(key: PlacedKey, state: UiState, palette: Palette, keyHeight: 
         state.engine.shift != ShiftState.Off
     val onLettersPage = state.engine.page == KeyboardPage.Letters
     val onNumberPage = state.engine.page == KeyboardPage.Number
-    val isLettersBottomPairKey = onLettersPage &&
-        (key.model.id == "to-number" || key.model.id == "to-symbols")
-    val isLettersBottomFlatKey = onLettersPage &&
-        (key.model.id == "comma" || key.model.id == "period" || key.model.id == "lang")
-    val isLettersBottomSpace = onLettersPage && key.model.kind == KeyKind.Space && key.model.id == "space"
-    val isLettersBottomLanguage = onLettersPage && key.model.kind == KeyKind.Language && key.model.id == "lang"
-    val isLettersBottomEnter = onLettersPage && key.model.kind == KeyKind.Enter && key.model.id == "enter"
-    val isNumberInput = onNumberPage && (
-        key.model.id.startsWith("num-") ||
-            key.model.id == "comma" ||
-            key.model.id == "period"
-        )
+    val isLettersBottomKey = onLettersPage && when (key.model.kind) {
+        KeyKind.PageNumber, KeyKind.PageSymbols, KeyKind.Char,
+        KeyKind.Space, KeyKind.Language, KeyKind.Enter -> true
+        else -> false
+    }
+    val isLettersBottomSpace = isLettersBottomKey && key.model.kind == KeyKind.Space
     val isPrimaryDigit = onNumberPage && key.model.id.startsWith("num-")
+    val isNumberPunctuation = onNumberPage && (key.model.id == "comma" || key.model.id == "period")
+    val isNumberPageControl = onNumberPage && when (key.model.kind) {
+        KeyKind.PageLetters, KeyKind.PageSymbols, KeyKind.Space, KeyKind.Enter -> true
+        else -> false
+    }
     val isFunction = when (key.model.kind) {
         KeyKind.Shift,
         KeyKind.Backspace,
@@ -905,24 +867,18 @@ private fun KeyCap(key: PlacedKey, state: UiState, palette: Palette, keyHeight: 
         KeyKind.PageNumber,
         KeyKind.PageSymbols,
         KeyKind.PageMore -> true
-        KeyKind.Char -> onNumberPage && !isNumberInput
-        KeyKind.Space -> onNumberPage
+        KeyKind.Char -> isLettersBottomKey || (onNumberPage && !isPrimaryDigit)
         else -> false
     }
     val spaceSlidingNow = key.model.kind == KeyKind.Space && state.spaceSliding && pressed
     val fill = when {
         key.model.accent -> if (pressed) palette.accentPressed else palette.accent
         spaceSlidingNow -> palette.accentSoft
-        isLettersBottomPairKey -> if (pressed) palette.funcPressed else Color.Transparent
-        isLettersBottomFlatKey -> if (pressed) palette.funcPressed.copy(alpha = 0.72f) else Color.Transparent
-        isLettersBottomSpace -> if (pressed) palette.pressed else palette.key
         shiftActive -> if (pressed) palette.pressed else palette.key
         isFunction -> if (pressed) palette.funcPressed else palette.funcKey
         else -> if (pressed) palette.pressed else palette.key
     }
-    val showUpper = state.engine.language == Language.English &&
-        state.engine.shift != ShiftState.Off &&
-        key.model.kind == KeyKind.Letter
+    val showUpper = key.model.kind == KeyKind.Letter && state.uppercaseKeyLabels
     val accessibleLabel = when (key.model.kind) {
         KeyKind.Letter -> if (showUpper) key.model.label.uppercase() else key.model.label
         KeyKind.Shift -> if (separating) "分词" else "切换大小写"
@@ -945,59 +901,29 @@ private fun KeyCap(key: PlacedKey, state: UiState, palette: Palette, keyHeight: 
     }
     val corner = RoundedCornerShape(
         when {
-            isLettersBottomEnter -> 10.dp
+            isLettersBottomKey || isNumberPageControl || isNumberPunctuation -> 10.dp
             key.model.kind == KeyKind.Enter -> 11.dp
-            onNumberPage && isNumberInput -> 11.dp
-            onNumberPage && isFunction -> 10.dp
-            isLettersBottomPairKey || isLettersBottomFlatKey || isLettersBottomSpace -> 10.dp
             else -> 8.5.dp
         },
     )
     val keyWidth = with(density) { key.w.toDp() }
     val actualKeyHeight = with(density) { key.h.toDp() }
-    val surfaceModifier = when {
-        onNumberPage -> Modifier
-            .padding(top = if (pressed) 1.dp else 0.dp)
-            .clip(corner)
-            .background(if (pressed) fill else palette.keyShadow)
-            .padding(bottom = if (pressed) 0.dp else 1.dp)
-            .clip(corner)
-            .background(fill)
-        isLettersBottomPairKey || isLettersBottomFlatKey -> if (pressed) {
-            Modifier.clip(corner).background(fill)
-        } else {
-            Modifier
-        }
-        isLettersBottomSpace -> Modifier
-            .padding(top = if (pressed) 1.dp else 0.dp)
-            .clip(corner)
-            .background(fill)
-            .then(
-                if (spaceSlidingNow) Modifier.border(0.8.dp, palette.accent.copy(alpha = 0.65f), corner) else Modifier,
-            )
-        isLettersBottomEnter -> Modifier
-            .padding(top = if (pressed) 1.dp else 0.dp)
-            .clip(corner)
-            .background(fill)
-        else -> Modifier
-            .padding(top = if (pressed) 1.dp else 0.dp)
-            .clip(corner)
-            .background(if (pressed) fill else palette.keyShadow)
-            .padding(bottom = if (pressed) 0.dp else 1.dp)
-            .clip(corner)
-            .background(fill)
-            .border(
-                width = 0.5.dp,
-                color = if (shiftActive && state.engine.shift == ShiftState.Caps) {
-                    palette.accent.copy(alpha = 0.45f)
-                } else if (spaceSlidingNow) {
-                    palette.accent.copy(alpha = 0.65f)
-                } else {
-                    palette.keyBorder
-                },
-                shape = corner,
-            )
-    }
+    val surfaceModifier = Modifier
+        .padding(top = if (pressed) 1.dp else 0.dp)
+        .clip(corner)
+        .background(if (pressed) fill else palette.keyShadow)
+        .padding(bottom = if (pressed) 0.dp else 1.dp)
+        .clip(corner)
+        .background(fill)
+        .border(
+            width = 0.5.dp,
+            color = when {
+                shiftActive && state.engine.shift == ShiftState.Caps -> palette.accent.copy(alpha = 0.45f)
+                spaceSlidingNow -> palette.accent.copy(alpha = 0.65f)
+                else -> palette.keyBorder
+            },
+            shape = corner,
+        )
     Box(
         Modifier
             .offset { IntOffset(key.x.toInt(), key.y.toInt()) }
@@ -1049,7 +975,7 @@ private fun KeyCap(key: PlacedKey, state: UiState, palette: Palette, keyHeight: 
             }
             KeyKind.Backspace -> BackspaceIcon(
                 palette.icon,
-                Modifier.size(if (onNumberPage) 22.dp else 21.dp),
+                Modifier.size(21.dp),
             )
             KeyKind.Enter -> {
                 val effectiveEnter = when (state.overlay) {
@@ -1059,7 +985,7 @@ private fun KeyCap(key: PlacedKey, state: UiState, palette: Palette, keyHeight: 
                 }
                 EnterIcon(
                     palette.onAccent,
-                    Modifier.size(if (onNumberPage) 22.dp else 21.dp),
+                    Modifier.size(21.dp),
                     kind = effectiveEnter,
                 )
             }
@@ -1076,7 +1002,7 @@ private fun KeyCap(key: PlacedKey, state: UiState, palette: Palette, keyHeight: 
                     text = spaceLabel,
                     maxWidth = keyWidth,
                     maxHeight = actualKeyHeight,
-                    maxFontSize = if (onNumberPage && !spaceSlidingNow) 14f else 12f,
+                    maxFontSize = 12f,
                     color = if (spaceSlidingNow) palette.accent else palette.subtle,
                     fontWeight = if (spaceSlidingNow) FontWeight.SemiBold else FontWeight.Medium,
                 )
@@ -1093,7 +1019,7 @@ private fun KeyCap(key: PlacedKey, state: UiState, palette: Palette, keyHeight: 
                 }
             }
             KeyKind.Language -> {
-                if (isLettersBottomLanguage) {
+                if (isLettersBottomKey) {
                     FittedKeyLabel(
                         text = "中英",
                         maxWidth = keyWidth,
@@ -1108,10 +1034,6 @@ private fun KeyCap(key: PlacedKey, state: UiState, palette: Palette, keyHeight: 
             }
             else -> {
                 val numberDigitSize = numberDigitFontSize(actualKeyHeight, density.fontScale)
-                val numberPunctuationSize = numberPunctuationFontSize(actualKeyHeight, density.fontScale)
-                val isLettersPunctuation = onLettersPage &&
-                    key.model.kind == KeyKind.Char &&
-                    (key.model.id == "comma" || key.model.id == "period")
                 when {
                     isPrimaryDigit -> Text(
                         key.model.label,
@@ -1123,15 +1045,10 @@ private fun KeyCap(key: PlacedKey, state: UiState, palette: Palette, keyHeight: 
                         softWrap = false,
                         textAlign = TextAlign.Center,
                     )
-                    onNumberPage && isNumberInput -> Text(
-                        key.model.label,
+                    isNumberPunctuation || (isLettersBottomKey && key.model.kind == KeyKind.Char) -> BottomPunctuation(
+                        text = key.model.label,
+                        isComma = key.model.id == "comma",
                         color = palette.label,
-                        fontSize = numberPunctuationSize.sp,
-                        lineHeight = numberPunctuationSize.sp,
-                        fontWeight = FontWeight.Normal,
-                        maxLines = 1,
-                        softWrap = false,
-                        textAlign = TextAlign.Center,
                     )
                     onNumberPage && key.model.kind == KeyKind.Char -> FittedKeyLabel(
                         text = key.model.label,
@@ -1157,7 +1074,7 @@ private fun KeyCap(key: PlacedKey, state: UiState, palette: Palette, keyHeight: 
                         color = palette.label,
                         fontWeight = FontWeight.Medium,
                     )
-                    isLettersBottomPairKey -> FittedKeyLabel(
+                    isLettersBottomKey -> FittedKeyLabel(
                         text = key.model.label,
                         maxWidth = keyWidth,
                         maxHeight = actualKeyHeight,
@@ -1165,25 +1082,6 @@ private fun KeyCap(key: PlacedKey, state: UiState, palette: Palette, keyHeight: 
                         color = palette.label,
                         fontWeight = FontWeight.Medium,
                     )
-                    isLettersPunctuation -> {
-                        if (key.model.hint != null) {
-                            Text(
-                                key.model.hint,
-                                color = palette.hint,
-                                fontSize = 9.sp,
-                                lineHeight = 10.sp,
-                                modifier = Modifier.align(Alignment.TopEnd).padding(top = 2.dp, end = 3.dp),
-                            )
-                        }
-                        FittedKeyLabel(
-                            text = key.model.label,
-                            maxWidth = keyWidth,
-                            maxHeight = actualKeyHeight,
-                            maxFontSize = 19f,
-                            color = palette.label,
-                            fontWeight = FontWeight.Medium,
-                        )
-                    }
                     else -> Text(
                         key.model.label,
                         color = if (key.model.accent) palette.onAccent else palette.label,
@@ -1201,6 +1099,30 @@ private fun KeyCap(key: PlacedKey, state: UiState, palette: Palette, keyHeight: 
     }
 }
 
+@Composable
+private fun BottomPunctuation(text: String, isComma: Boolean, color: Color) {
+    Spacer(
+        Modifier.fillMaxSize().drawWithCache {
+            val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                this.color = color.toArgb()
+                typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+                textSize = 24.sp.toPx()
+            }
+            // Center the visible mark even when its glyph has fullwidth side bearings.
+            val bounds = Rect()
+            paint.getTextBounds(text, 0, text.length, bounds)
+            val targetSize = minOf((if (isComma) 9.sp else 7.sp).toPx(), size.minDimension * 0.36f)
+            paint.textSize *= targetSize / maxOf(bounds.width(), bounds.height(), 1)
+            paint.getTextBounds(text, 0, text.length, bounds)
+            val x = size.width / 2f - bounds.exactCenterX()
+            val baseline = size.height / 2f - bounds.exactCenterY()
+            onDrawBehind {
+                drawIntoCanvas { it.nativeCanvas.drawText(text, x, baseline, paint) }
+            }
+        },
+    )
+}
+
 private fun numberDigitFontSize(keyHeight: Dp, fontScale: Float): Float {
     val baseSize = when {
         keyHeight <= 40.dp -> 22f
@@ -1210,12 +1132,6 @@ private fun numberDigitFontSize(keyHeight: Dp, fontScale: Float): Float {
     val scaledHeightLimit = (keyHeight.value - 10f).coerceAtLeast(18f) /
         fontScale.coerceAtLeast(1f)
     return minOf(baseSize, scaledHeightLimit)
-}
-
-private fun numberPunctuationFontSize(keyHeight: Dp, fontScale: Float): Float {
-    val scaledHeightLimit = (keyHeight.value - 10f).coerceAtLeast(18f) /
-        fontScale.coerceAtLeast(1f)
-    return minOf(20f, scaledHeightLimit)
 }
 
 @Composable

@@ -13,6 +13,7 @@ import dev.cheng.keyboard.model.KeyboardPage
 import dev.cheng.keyboard.model.Language
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -158,54 +159,41 @@ class NumericKeyboardLayoutTest {
     }
 
     @Test
-    fun lettersBottomBarUsesBalancedSevenKeyWeightsInBothLanguages() {
+    fun lettersBottomBarCentersOriginalWidthSpaceBetweenSixEqualKeys() {
         for (width in widths) {
             for (language in Language.entries) {
                 val layout = placeKeys(KeyboardPage.Letters, language, width, keyHeight, gapX, gapY, side)
                 val bottomIds = listOf("to-number", "to-symbols", "comma", "space", "period", "lang", "enter")
-                val bottomModels = bottomIds.associateWith { id -> layout.keys.first { it.model.id == id }.model }
-                val letter = layout.keys.first { it.model.id == "l-q" }
-                val toNumber = layout.keys.first { it.model.id == "to-number" }
-                val toSymbols = layout.keys.first { it.model.id == "to-symbols" }
-                val space = layout.keys.first { it.model.id == "space" }
-
-                assertEquals(bottomIds, layout.keys.filter { it.model.id in bottomIds }.map { it.model.id })
-                assertEquals(
-                    listOf(1.6f, 1.6f, 0.9f, 3.0f, 0.9f, 1.2f, 1.6f),
-                    bottomIds.map { bottomModels.getValue(it).weight },
-                )
-                assertTrue("123 should be wider than letters at ${width}dp", toNumber.w > letter.w * 1.5f)
-                assertTrue("Symbols should be wider than letters at ${width}dp", toSymbols.w > letter.w * 1.5f)
-                assertEquals(toNumber.w, toSymbols.w, 0.01f)
-                assertTrue("Space should stay usable at ${width}dp", space.w >= 60f)
-                val spaceToPageRatio = space.w / toNumber.w
-                assertTrue("Space should stay wider than 123 at ${width}dp", spaceToPageRatio >= 1.7f)
-                assertTrue("Space should stay compact at ${width}dp", spaceToPageRatio <= 2.0f)
-
-                if (width == 320f) {
-                    assertTrue("123 should be at least 40dp at 320dp, got ${toNumber.w}", toNumber.w >= 40f)
-                    assertTrue("Symbols should be at least 40dp at 320dp, got ${toSymbols.w}", toSymbols.w >= 40f)
-                    assertTrue("Space should be at least 70dp at 320dp, got ${space.w}", space.w >= 70f)
+                val bottomKeys = layout.keys.filter { it.model.id in bottomIds }
+                assertEquals(bottomIds, bottomKeys.map { it.model.id })
+                val toNumber = bottomKeys.first()
+                val space = bottomKeys[3]
+                val available = width - 2 * side - 6 * gapX
+                val originalSpaceWidth = available * (3f / 10.8f)
+                assertEquals(originalSpaceWidth, space.w, EPSILON)
+                assertEquals(width / 2f, space.x + space.w / 2f, EPSILON)
+                assertEquals(side, toNumber.x, EPSILON)
+                assertEquals(width - side, bottomKeys.last().let { it.x + it.w }, EPSILON)
+                for (key in bottomKeys.filter { it != space }) {
+                    assertEquals((available - originalSpaceWidth) / 6f, key.w, EPSILON)
+                }
+                for ((left, right) in bottomKeys.zipWithNext()) {
+                    assertEquals(gapX, right.x - (left.x + left.w), EPSILON)
                 }
 
-                val bottomKeys = layout.keys.filter { it.model.id in bottomIds }
+                val comma = bottomKeys[2].model
+                val period = bottomKeys[4].model
+                assertEquals(if (language == Language.Chinese) "，" else ",", comma.label)
+                assertEquals(if (language == Language.Chinese) "。" else ".", period.label)
+                assertNull(comma.hint)
+                assertNull(period.hint)
+
                 for (key in bottomKeys) {
                     assertEquals(
                         key.model.id,
                         hitKey(layout.keys, key.x + key.w * 0.5f, key.y + key.h * 0.5f)?.model?.id,
                     )
                 }
-                for (index in bottomKeys.indices) {
-                    val key = bottomKeys[index]
-                    for (otherIndex in index + 1 until bottomKeys.size) {
-                        val other = bottomKeys[otherIndex]
-                        assertTrue(
-                            "${key.model.id} overlaps ${other.model.id} at ${width}dp",
-                            key.x + key.w <= other.x + EPSILON || other.x + other.w <= key.x + EPSILON,
-                        )
-                    }
-                }
-
                 val numbers = numberLayout(width, language)
                 val toLetters = numbers.keys.first { it.model.id == "to-letters" }
                 assertEquals(toNumber.x, toLetters.x, 0.01f)

@@ -111,37 +111,6 @@ fun applyCase(suggestion: String, typed: String): String {
     return suggestion
 }
 
-fun shiftAfter(current: ShiftState, committed: String): ShiftState {
-    if (current == ShiftState.Caps) return ShiftState.Caps
-    val last = committed.trimEnd().lastOrNull() ?: return ShiftState.Off
-    return if (last == '.' || last == '!' || last == '?' || last == '。' || last == '！' || last == '？') {
-        ShiftState.Once
-    } else {
-        ShiftState.Off
-    }
-}
-
-fun shouldAutoCap(before: String): Boolean {
-    var index = before.length
-    while (index > 0) {
-        val ch = before[index - 1]
-        if (ch.isLineBreak()) return true
-        if (!ch.isWhitespace()) break
-        index--
-    }
-    if (index == 0) return true
-    if (index < before.length) {
-        while (index > 0 && before[index - 1] in "\"'”’)]）】》」』") {
-            index--
-        }
-        if (index == 0) return false
-    }
-    return before[index - 1] in ".!?。！？"
-}
-
-private fun Char.isLineBreak(): Boolean =
-    this == '\n' || this == '\r' || this == '\u2028' || this == '\u2029'
-
 fun previousWordUnits(before: String): Int {
     if (before.isEmpty()) return 0
     var index = before.length

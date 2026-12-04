@@ -25,7 +25,6 @@ import dev.cheng.keyboard.engine.applyCase
 import dev.cheng.keyboard.engine.previousWordUnits
 import dev.cheng.keyboard.engine.resolveSmartCommit
 import dev.cheng.keyboard.engine.segmentPinyin
-import dev.cheng.keyboard.engine.shouldAutoCap
 import dev.cheng.keyboard.engine.stripWrapped
 import dev.cheng.keyboard.ime.EditorTextSpan
 import dev.cheng.keyboard.ime.compositionDetachTarget
@@ -505,20 +504,7 @@ class KeyboardLogicTest {
     }
 
     @Test
-    fun layoutGivesPunctuationAndDigitsMoreRoom() {
-        val letters = placeKeys(KeyboardPage.Letters, Language.Chinese, 1080f, 132f, 18f, 30f, 12f)
-        val comma = letters.keys.first { it.model.id == "comma" }
-        val space = letters.keys.first { it.model.id == "space" }
-        val period = letters.keys.first { it.model.id == "period" }
-        val toNumber = letters.keys.first { it.model.id == "to-number" }
-        val toSymbols = letters.keys.first { it.model.id == "to-symbols" }
-        val letter = letters.keys.first { it.model.id == "l-q" }
-        assertEquals(comma.w, period.w, 0.01f)
-        assertEquals(toNumber.w, toSymbols.w, 0.01f)
-        assertTrue("123 should be wider than a letter key, got ${toNumber.w} vs ${letter.w}", toNumber.w > letter.w * 1.5f)
-        val spaceToPageRatio = space.w / toNumber.w
-        assertTrue("Space should stay compact, got ${space.w} vs ${toNumber.w}", spaceToPageRatio in 1.7f..2.0f)
-
+    fun numericLayoutGivesDigitsMoreRoom() {
         val numbers = placeKeys(KeyboardPage.Number, Language.Chinese, 1080f, 132f, 18f, 30f, 12f)
         val digit = numbers.keys.first { it.model.id == "num-5" }
         val plus = numbers.keys.first { it.model.id == "np-plus" }
@@ -586,9 +572,6 @@ class KeyboardLogicTest {
 
     @Test
     fun textHelpers() {
-        assertTrue(shouldAutoCap(""))
-        assertTrue(shouldAutoCap("Hi. "))
-        assertFalse(shouldAutoCap("Hi"))
         assertEquals(6, previousWordUnits("hello world"))
         assertEquals("你好", stripWrapped("“你好”"))
         assertEquals("你好", applyAskDraft("你", listOf(Cmd.Compose("hao"), Cmd.Commit("好"), Cmd.Commit("\n"))))
@@ -826,13 +809,13 @@ class KeyboardLogicTest {
         val kept = engine.reduce(undone.state, EngineAct.Space, EnterKind.Newline)
         assertEquals("teh ", (kept.cmds.first() as Cmd.Commit).text)
 
-        // Smart punctuation swallows trailing auto-space ("teh " + "." -> "teh. ") and arms Shift
+        // Smart punctuation swallows trailing auto-space ("teh " + "." -> "teh. ") with lowercase ready for the next word
         val punctuated = engine.reduce(kept.state, EngineAct.Direct("."), EnterKind.Newline)
         assertTrue(punctuated.cmds.first() is Cmd.DeleteOne)
         assertEquals(". ", (punctuated.cmds[1] as Cmd.Commit).text)
-        assertEquals(ShiftState.Once, punctuated.state.shift)
+        assertEquals(ShiftState.Off, punctuated.state.shift)
 
-        // Double-space after word commit inserts ". " and arms Shift
+        // Double-space after word commit inserts ". " with lowercase ready for the next word
         val wordStep = engine.reduce(
             engine.reduce(EngineState(language = Language.English), EngineAct.Letter('h', null, ""), EnterKind.Newline).state,
             EngineAct.Space,
@@ -841,7 +824,7 @@ class KeyboardLogicTest {
         val doubleSpaced = engine.reduce(wordStep.state, EngineAct.Space, EnterKind.Newline)
         assertTrue(doubleSpaced.cmds.first() is Cmd.DeleteOne)
         assertEquals(". ", (doubleSpaced.cmds[1] as Cmd.Commit).text)
-        assertEquals(ShiftState.Once, doubleSpaced.state.shift)
+        assertEquals(ShiftState.Off, doubleSpaced.state.shift)
     }
 
     @Test
@@ -1142,7 +1125,7 @@ class KeyboardLogicTest {
         assertTrue(latin.forget("mycustomword"))
         assertTrue(latin.suggest("mycustom").none { it.text == "mycustomword" })
 
-        // URI / Email mode suppresses auto-space and post-dot auto-capitalization
+        // URI / Email mode suppresses auto-space and keeps normal case after a dot
         val engine = InputEngine(latin)
         var state = EngineState(language = Language.English, uriOrEmail = true)
         for (ch in "john") state = engine.reduce(state, EngineAct.Letter(ch, null, ""), EnterKind.Go).state

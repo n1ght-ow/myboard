@@ -308,6 +308,8 @@ private fun correctTouchPoint(
 }
 
 private fun letterRows(language: Language): List<KeyRow> {
+    // Six equal side weights preserve the previous 10.8 total and the space key's share.
+    val bottomSideWeight = 1.3f
     val symbolHints = when (language) {
         Language.Chinese -> chineseLetterHints
         Language.English -> englishLetterHints
@@ -331,15 +333,14 @@ private fun letterRows(language: Language): List<KeyRow> {
         ),
         KeyRow(
             listOf(
-                KeyModel("to-number", KeyKind.PageNumber, "123", weight = 1.6f),
-                KeyModel("to-symbols", KeyKind.PageSymbols, "符号", weight = 1.6f),
+                KeyModel("to-number", KeyKind.PageNumber, "123", weight = bottomSideWeight),
+                KeyModel("to-symbols", KeyKind.PageSymbols, "符号", weight = bottomSideWeight),
                 KeyModel(
                     "comma",
                     KeyKind.Char,
                     comma(language),
-                    hint = if (language == Language.Chinese) "、" else ":",
                     insert = comma(language),
-                    weight = 0.9f,
+                    weight = bottomSideWeight,
                     quickChars = if (language == Language.Chinese) listOf("：", "、", "；") else listOf(";", ":", "/"),
                 ),
                 KeyModel("space", KeyKind.Space, "", weight = 3.0f),
@@ -347,13 +348,12 @@ private fun letterRows(language: Language): List<KeyRow> {
                     "period",
                     KeyKind.Char,
                     period(language),
-                    hint = if (language == Language.Chinese) "？" else "?",
                     insert = period(language),
-                    weight = 0.9f,
+                    weight = bottomSideWeight,
                     quickChars = if (language == Language.Chinese) listOf("！", "？", "…") else listOf("!", "?", "'"),
                 ),
-                KeyModel("lang", KeyKind.Language, "", weight = 1.2f),
-                KeyModel("enter", KeyKind.Enter, "", weight = 1.6f, accent = true),
+                KeyModel("lang", KeyKind.Language, "", weight = bottomSideWeight),
+                KeyModel("enter", KeyKind.Enter, "", weight = bottomSideWeight, accent = true),
             ),
         ),
     )
