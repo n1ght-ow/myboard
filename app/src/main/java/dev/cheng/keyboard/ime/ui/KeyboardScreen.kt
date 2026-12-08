@@ -29,6 +29,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -283,7 +286,7 @@ private fun Toolbar(state: UiState, palette: Palette, controller: KeyboardContro
                 modifier = Modifier.padding(start = 6.dp, top = 2.dp),
             )
         }
-        val candidateScroll = rememberScrollState()
+        val candidateScroll = rememberLazyListState()
         val suggestionScrollKey = if (state.typingSuggestions.isEmpty()) {
             null
         } else {
@@ -294,14 +297,15 @@ private fun Toolbar(state: UiState, palette: Palette, controller: KeyboardContro
             state.engine.candidates.firstOrNull()?.text,
             suggestionScrollKey,
         ) {
-            candidateScroll.scrollTo(0)
+            candidateScroll.scrollToItem(0)
         }
         Row(
             Modifier.weight(1f),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Row(
-                Modifier.weight(1f).horizontalScroll(candidateScroll),
+            LazyRow(
+                Modifier.weight(1f),
+                state = candidateScroll,
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
             ) {
@@ -309,52 +313,14 @@ private fun Toolbar(state: UiState, palette: Palette, controller: KeyboardContro
                     state.engine.candidates.isNotEmpty() &&
                         state.typingSuggestions.any { it.kind == TypingAssistKind.DateTime }
                 if (primaryCandidateFirst) {
-                    val candidate = state.engine.candidates.first()
-                    val shown = displayCandidateText(state, candidate)
-                    val primary = !state.engine.associating
-                    val pillShape = RoundedCornerShape(10.dp)
-                    Text(
-                        shown,
-                        color = if (primary) palette.accent else palette.label,
-                        fontSize = 16.sp,
-                        lineHeight = 20.sp,
-                        fontWeight = if (primary) FontWeight.SemiBold else FontWeight.Normal,
-                        maxLines = 1,
-                        modifier = Modifier
-                            .clip(pillShape)
-                            .background(if (primary) palette.accentSoft else Color.Transparent)
-                            .candidateTap(
-                                onClick = { controller.pick(state.engine, 0) },
-                                onLongClick = { controller.forgetCandidate(state.engine, 0) },
-                            )
-                            .padding(horizontal = 10.dp, vertical = 3.dp),
-                    )
+                    item { CandidateChip(state, palette, controller, 0) }
                 }
-                state.typingSuggestions.forEach { suggestion ->
+                items(state.typingSuggestions) { suggestion ->
                     TypingSuggestionChip(suggestion, palette, controller)
                 }
                 val candidateOffset = if (primaryCandidateFirst) 1 else 0
-                state.engine.candidates.forEachIndexed { index, candidate ->
-                    if (index < candidateOffset) return@forEachIndexed
-                    val shown = displayCandidateText(state, candidate)
-                    val primary = index == 0 && !state.engine.associating
-                    val pillShape = RoundedCornerShape(10.dp)
-                    Text(
-                        shown,
-                        color = if (primary) palette.accent else palette.label,
-                        fontSize = 16.sp,
-                        lineHeight = 20.sp,
-                        fontWeight = if (primary) FontWeight.SemiBold else FontWeight.Normal,
-                        maxLines = 1,
-                        modifier = Modifier
-                            .clip(pillShape)
-                            .background(if (primary) palette.accentSoft else Color.Transparent)
-                            .candidateTap(
-                                onClick = { controller.pick(state.engine, index) },
-                                onLongClick = { controller.forgetCandidate(state.engine, index) },
-                            )
-                            .padding(horizontal = 10.dp, vertical = 3.dp),
-                    )
+                items(state.engine.candidates.size - candidateOffset) { offset ->
+                    CandidateChip(state, palette, controller, offset + candidateOffset)
                 }
             }
             if (state.engine.candidates.isNotEmpty()) {
@@ -380,6 +346,28 @@ private fun Toolbar(state: UiState, palette: Palette, controller: KeyboardContro
             }
         }
     }
+}
+
+@Composable
+private fun CandidateChip(state: UiState, palette: Palette, controller: KeyboardController, index: Int) {
+    val shown = displayCandidateText(state, state.engine.candidates[index])
+    val primary = index == 0 && !state.engine.associating
+    Text(
+        shown,
+        color = if (primary) palette.accent else palette.label,
+        fontSize = 16.sp,
+        lineHeight = 20.sp,
+        fontWeight = if (primary) FontWeight.SemiBold else FontWeight.Normal,
+        maxLines = 1,
+        modifier = Modifier
+            .clip(RoundedCornerShape(10.dp))
+            .background(if (primary) palette.accentSoft else Color.Transparent)
+            .candidateTap(
+                onClick = { controller.pick(state.engine, index) },
+                onLongClick = { controller.forgetCandidate(state.engine, index) },
+            )
+            .padding(horizontal = 10.dp, vertical = 3.dp),
+    )
 }
 
 @Composable
@@ -724,7 +712,9 @@ private fun KeyArea(state: UiState, palette: Palette, controller: KeyboardContro
         val gapY = with(density) { 10.dp.toPx() }
         val side = with(density) { 4.dp.toPx() }
         val refWidthPx = ((widthPx - side * 2f - gapX * 9f) / 10f).coerceAtLeast(1f)
-        val placement = placeKeys(state.engine.page, state.engine.language, widthPx, heightPx, gapX, gapY, side)
+        val placement = remember(state.engine.page, state.engine.language, widthPx, heightPx, gapX, gapY, side) {
+            placeKeys(state.engine.page, state.engine.language, widthPx, heightPx, gapX, gapY, side)
+        }
         val placementState = rememberUpdatedState(placement)
         val widthState = rememberUpdatedState(widthPx)
         val refWidthState = rememberUpdatedState(refWidthPx)

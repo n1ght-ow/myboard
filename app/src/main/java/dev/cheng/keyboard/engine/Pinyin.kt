@@ -453,7 +453,9 @@ class PinyinDecoder(syllables: Set<String>) {
         context: String = "",
         touchHints: List<String> = emptyList(),
         touchSamples: List<TouchSample?> = emptyList(),
+        checkCurrent: () -> Unit = {},
     ): Decode {
+        checkCurrent()
         val rawLettersOnly = raw.filter { it in 'a'..'z' || it in 'A'..'Z' }
         val text = raw.lowercase().filter { it in 'a'..'z' || it == '\'' }
         if (text.isEmpty()) return Decode("", emptyList())
@@ -480,7 +482,7 @@ class PinyinDecoder(syllables: Set<String>) {
             .filter { keepWritten || !shattersIncompleteTail(it.parts, activeTrie) }
             .minOfOrNull { it.parts.size }
             ?: if (open.isEmpty()) letters.length.coerceAtLeast(1) else Int.MAX_VALUE
-        val book = Book(minFullSyllables = minFullSyllables, fullLength = letters.length, keepWritten = keepWritten)
+        val book = Book(minFullSyllables, letters.length, keepWritten, checkCurrent)
 
         val chosen = ArrayList<Seg>(6)
         for (seg in full) {
@@ -1178,14 +1180,16 @@ class PinyinDecoder(syllables: Set<String>) {
     )
 
     private inner class Book(
-        private val minFullSyllables: Int = Int.MAX_VALUE,
-        private val fullLength: Int = 0,
-        private val keepWritten: Boolean = false,
+        private val minFullSyllables: Int,
+        private val fullLength: Int,
+        private val keepWritten: Boolean,
+        private val checkCurrent: () -> Unit,
     ) {
         private val cache = HashMap<String, List<LexRow>>()
         private val abbrevCache = HashMap<String, List<LexRow>>()
 
         fun candidates(seg: Seg): List<Scored> {
+            checkCurrent()
             if (seg.partial && seg.parts.isNotEmpty() && !trie.isWord(seg.parts.last())) {
                 return opened(seg)
             }
@@ -1495,6 +1499,7 @@ class PinyinDecoder(syllables: Set<String>) {
         }
 
         private fun initialsQuery(key: String, limit: Int, exactOnly: Boolean): List<LexRow> {
+            checkCurrent()
             return abbrevCache.getOrPut("$exactOnly:$limit:$key") {
                 val fromUser = user.filter {
                     val init = dev.cheng.keyboard.model.initialsOf(it.syllables)
@@ -1644,7 +1649,7 @@ class PinyinDecoder(syllables: Set<String>) {
             touchSamples: List<TouchSample?> = emptyList(),
         ): List<Scored> {
             val items = ArrayList<Scored>()
-            val corrected = correctedSegments(letters, touchHints, touchSamples)
+            val corrected = correctedSegments(letters, touchHints, touchSamples, checkCurrent)
             for ((seg, cost, spatialPenalty) in corrected) {
                 val k = seg.parts.size.coerceAtLeast(1)
                 val perSylPen = if (cost == 1) {
@@ -1714,6 +1719,7 @@ class PinyinDecoder(syllables: Set<String>) {
                         headText,
                         touchHints.take(headText.length),
                         touchSamples.take(headText.length),
+                        checkCurrent,
                     ).filter { it.second == 1 }.take(2)) {
                         val hSyls = seg.parts.size.coerceAtLeast(1)
                         val headPieces = spell(seg.parts, boostUser = true).take(1).map {
@@ -1806,6 +1812,7 @@ class PinyinDecoder(syllables: Set<String>) {
             seen: MutableSet<String>,
             items: MutableList<Scored>,
         ) {
+            checkCurrent()
             for (row in lexicon.prefixed(letters.substring(0, pos), 64)) {
                 if (row.freq < minFreq || row.letters.length != letters.length + 1) continue
                 if (row.letters.removeRange(pos, pos + 1) != letters) continue
@@ -1846,6 +1853,7 @@ class PinyinDecoder(syllables: Set<String>) {
                 for (ch in 'a'..'z') {
                     if (pos in 1 until letters.length && letters[pos - 1] == ch) continue
                     val candidate = letters.substring(0, pos) + ch + letters.substring(pos)
+                    checkCurrent()
                     for (row in lexicon.exact(candidate, 3)) {
                         if (row.freq < minFreq) continue
                         val count = row.text.codePointCount(0, row.text.length)
@@ -1991,7 +1999,7 @@ class PinyinDecoder(syllables: Set<String>) {
                     .filter { !shattersIncompleteTail(it.parts, trie) }
                     .minOfOrNull { it.parts.size }
                     ?: if (vOpen.isEmpty()) variant.length.coerceAtLeast(1) else Int.MAX_VALUE
-                val vBook = Book(minFullSyllables = vMinSyl, fullLength = variant.length, keepWritten = false)
+                val vBook = Book(vMinSyl, variant.length, false, checkCurrent)
                 for (seg in (vFull.take(2) + vOpen.take(1)).take(2)) {
                     for (cand in vBook.candidates(seg).take(4)) {
                         val k = syllableCount(cand).coerceAtLeast(1)
@@ -2035,6 +2043,7 @@ class PinyinDecoder(syllables: Set<String>) {
         }
 
         fun rank(items: List<Scored>): List<Scored> {
+            checkCurrent()
             val best = LinkedHashMap<String, Scored>()
             for (item in items) {
                 if (item.text.isEmpty()) continue
@@ -2449,6 +2458,7 @@ class PinyinDecoder(syllables: Set<String>) {
         }
 
         private fun spell(parts: List<String>, boostUser: Boolean = false, limit: Int = 12): List<LexRow> {
+            checkCurrent()
             if (parts.isEmpty()) return emptyList()
             val canonicalParts = parts.map { if (it == "r") "er" else (trie.canonicalOf(it) ?: it) }
             val key = canonicalParts.joinToString(" ")
@@ -2471,6 +2481,7 @@ class PinyinDecoder(syllables: Set<String>) {
         }
 
         private fun charsOf(prefix: String): List<LexRow> {
+            checkCurrent()
             val normalized = normalizePrefix(prefix)
             if (normalized.isEmpty()) return emptyList()
             val fromUser = user.asSequence()
@@ -2662,12 +2673,14 @@ class PinyinDecoder(syllables: Set<String>) {
 
     private fun correctedSegments(
         text: String,
-        touchHints: List<String> = emptyList(),
-        touchSamples: List<TouchSample?> = emptyList(),
+        touchHints: List<String>,
+        touchSamples: List<TouchSample?>,
+        checkCurrent: () -> Unit,
     ): List<Triple<Seg, Int, Float>> {
         val paths = Array(text.length + 1) { ArrayList<Node>(4) }
         paths[0].add(Node(emptyList(), 0, 0.0, 1f, -1))
         for (start in 0 until text.length) {
+            checkCurrent()
             val from = paths[start]
             if (from.isEmpty()) continue
             for (edge in syllableEdges(text, start, touchHints, touchSamples)) {

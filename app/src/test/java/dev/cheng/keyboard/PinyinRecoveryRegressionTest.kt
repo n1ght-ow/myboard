@@ -2,12 +2,37 @@ package dev.cheng.keyboard
 
 import dev.cheng.keyboard.engine.PinyinDecoder
 import dev.cheng.keyboard.model.LexRow
+import dev.cheng.keyboard.model.Lexicon
 import dev.cheng.keyboard.model.MemoryLexicon
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertThrows
 import org.junit.Test
+import java.util.concurrent.CancellationException
 
 class PinyinRecoveryRegressionTest {
+    @Test
+    fun supersededDecodeStopsBetweenDictionaryLookups() {
+        val dictionary = MemoryLexicon(listOf(LexRow("你好", "ni hao", "nihao", 500_000)))
+        var lookups = 0
+        val decoder = PinyinDecoder(setOf("ni", "hao")).also {
+            it.lexicon = object : Lexicon by dictionary {
+                override fun spelling(syllables: String, limit: Int): List<LexRow> {
+                    lookups++
+                    return dictionary.spelling(syllables, limit)
+                }
+            }
+        }
+
+        assertThrows(CancellationException::class.java) {
+            decoder.decode("niha", fuzzy = false) {
+                if (lookups > 0) throw CancellationException()
+            }
+        }
+        assertEquals(1, lookups)
+        assertEquals("你好", decoder.decode("nihao", fuzzy = false).candidates.first().text)
+    }
+
     @Test
     fun standardExactSpellingsSurviveInsertionFallback() {
         data class Guard(

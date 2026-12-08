@@ -37,6 +37,7 @@ import dev.cheng.keyboard.data.settingsStore
 import dev.cheng.keyboard.data.themeMode
 import dev.cheng.keyboard.data.togglePinnedClip
 import dev.cheng.keyboard.engine.Cmd
+import dev.cheng.keyboard.engine.Decode
 import dev.cheng.keyboard.engine.EngineAct
 import dev.cheng.keyboard.engine.EngineState
 import dev.cheng.keyboard.engine.InputEngine
@@ -70,10 +71,13 @@ import dev.cheng.keyboard.model.ShiftState
 import dev.cheng.keyboard.model.TouchSample
 import dev.cheng.keyboard.settings.SettingsActivity
 import androidx.datastore.preferences.core.edit
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.asCoroutineDispatcher
+import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
@@ -160,7 +164,10 @@ class KeyboardController(
     private var calibEpoch = 0L
     @Volatile
     private var token = 0
+    private data class PinyinRequest(val token: Int, val result: Deferred<Decode>)
+    private var pinyinRequest: PinyinRequest? = null
     private var alarmJob: Job? = null
+    private var typingRefreshJob: Job? = null
     private var tapClearJob: Job? = null
     private var clipExpireJob: Job? = null
     private var noteClearJob: Job? = null
@@ -253,6 +260,7 @@ class KeyboardController(
 
     fun close() {
         alarmJob?.cancel()
+        typingRefreshJob?.cancel()
         tapClearJob?.cancel()
         clipExpireJob?.cancel()
         noteClearJob?.cancel()
@@ -265,6 +273,7 @@ class KeyboardController(
     fun startInput(info: EditorInfo, restarting: Boolean) {
         inputActive = true
         alarmJob?.cancel()
+        typingRefreshJob?.cancel()
         typingSnapshot = null
         val session = editorSessionKeyOf(info)
         val resetSession = shouldResetEditorSession(restarting, activeSession, session)
@@ -311,7 +320,7 @@ class KeyboardController(
                 uriOrEmail = traits.uriOrEmail,
                 literalContext = false,
             )
-            synchronizeComposition()
+            refreshEditorContext(checkComposition = true)
         }
         gesture.cancel()
         tapClearJob?.cancel()
@@ -372,7 +381,6 @@ class KeyboardController(
         candidatesEnd: Int,
     ) {
         if (state.overlay == Overlay.Ask || state.overlay == Overlay.NeedKey) return
-        refreshLiteralAddressContext()
         val currentComposition = if (candidatesStart >= 0 && candidatesEnd > candidatesStart) {
             EditorTextSpan(candidatesStart, candidatesEnd).also {
                 if (candidatesEnd - candidatesStart == engineState.raw.length) lastComposingSpan = it
@@ -392,6 +400,8 @@ class KeyboardController(
             detachComposition(detachTarget, tapSelection)
             return
         }
+        if (currentComposition != null && engineState.raw.isNotEmpty() && engineState.language == Language.Chinese) return
+        refreshEditorContext()
         if (currentComposition != null) {
             refreshTypingSuggestions()
             return
@@ -455,6 +465,7 @@ class KeyboardController(
 
     fun onHidden() {
         inputActive = false
+        typingRefreshJob?.cancel()
         typingSnapshot = null
         autoSpacePosition = null
         engineState = engineState.afterInputViewFinished()
@@ -1306,8 +1317,7 @@ class KeyboardController(
         val asking = state.overlay == Overlay.Ask
         val clearing = action == EngineAct.ClearInput && !asking
         if (!clearing) {
-            synchronizeComposition()
-            refreshLiteralAddressContext()
+            refreshEditorContext(checkComposition = true)
             if (!asking) clearStaleAutoSpace()
             if (needsChineseNow(action)) refreshChinese()
         }
@@ -1351,6 +1361,7 @@ class KeyboardController(
             update { it.copy(freshClip = null) }
         }
         updateCalibrationForAction(act, step)
+        if (step.pending == Pending.None && step.state.raw != engineState.raw) token++
         engineState = step.state
         if (act is EngineAct.Pick) lastComposingSpan = null
         if (clearResult != null) {
@@ -1441,13 +1452,19 @@ class KeyboardController(
             val draft = applyAskDraft(state.askDraft, step.cmds)
             update { it.copy(askDraft = draft) }
         }
+        update { it.copy(expanded = false, menu = false) }
         when (step.pending) {
-            Pending.Pinyin -> requestPinyin(engineState.raw)
-            Pending.Associate -> requestAssociate(step.associateFrom.orEmpty())
-            Pending.None -> Unit
+            Pending.Pinyin -> {
+                publishEngine()
+                requestPinyin(engineState.raw)
+                scheduleTypingSuggestions()
+            }
+            Pending.Associate -> {
+                requestAssociate(step.associateFrom.orEmpty())
+                publish()
+            }
+            Pending.None -> publish()
         }
-        if (act !is EngineAct.Candidates) update { it.copy(expanded = false, menu = false) }
-        publish()
     }
 
     private fun currentAutoSpacePosition(): Int? =
@@ -1467,12 +1484,10 @@ class KeyboardController(
         return true
     }
 
-    private fun synchronizeComposition() {
+    private fun synchronizeComposition(before: String) {
         val raw = engineState.raw
-        if (raw.isEmpty() || state.overlay == Overlay.Ask) return
+        if (before.endsWith(raw)) return
         val input = connection() ?: return
-        val before = input.getTextBeforeCursor(raw.length, 0)?.toString() ?: return
-        if (before == raw) return
         val extracted = input.getExtractedText(
             android.view.inputmethod.ExtractedTextRequest().apply { hintMaxChars = raw.length + 64 },
             0,
@@ -1495,7 +1510,7 @@ class KeyboardController(
             undoAutocorrect = null,
             verbatimFirst = false,
             lastEnglishWord = null,
-            lastChineseContext = extractTrailingCjk(before),
+            lastChineseContext = extractTrailingCjk(before.takeLast(raw.length)),
             touchHints = emptyList(),
             touchSamples = emptyList(),
         )
@@ -1602,43 +1617,45 @@ class KeyboardController(
 
     private fun refreshChinese() {
         if (candidateRaw == engineState.raw && engineState.candidates.isNotEmpty()) return
-        val raw = engineState.raw
-        val useFuzzy = fuzzy
-        val ctx = engineState.lastChineseContext + engineState.partialText
-        val hints = if (engineState.uriOrEmail) emptyList() else engineState.touchHints
-        val samples = if (engineState.uriOrEmail) emptyList() else engineState.touchSamples
-        val decoded = runBlocking(db) { pinyin.decode(raw, useFuzzy, ctx, hints, samples) }
-        if (engineState.raw != raw) return
-        candidateRaw = raw
+        val request = pinyinRequest?.takeIf { it.token == token } ?: decodePinyin(engineState.raw)
+        val decoded = runBlocking { request.result.await() }
+        candidateRaw = engineState.raw
         engineState = engineState.copy(preedit = decoded.preedit, candidates = decoded.candidates)
     }
 
-    private fun requestPinyin(raw: String) {
-        if (engineState.literalContext) return
+    private fun decodePinyin(raw: String): PinyinRequest {
         val current = ++token
         val useFuzzy = fuzzy
         val ctx = engineState.lastChineseContext + engineState.partialText
         val hints = if (engineState.uriOrEmail) emptyList() else engineState.touchHints
         val samples = if (engineState.uriOrEmail) emptyList() else engineState.touchSamples
-        scope.launch(db) {
-            if (current != token) return@launch
-            val decoded = pinyin.decode(raw, useFuzzy, ctx, hints, samples)
-            if (current != token) return@launch
-            withContext(Dispatchers.Main) {
-                if (current != token || engineState.raw != raw || engineState.language != Language.Chinese || engineState.literalContext) return@withContext
-                candidateRaw = raw
-                dispatch(EngineAct.Candidates(decoded.preedit, decoded.candidates))
+        val result = scope.async(db) {
+            pinyin.decode(raw, useFuzzy, ctx, hints, samples) {
+                if (current != token) throw CancellationException("Pinyin input changed")
             }
+        }
+        return PinyinRequest(current, result).also { pinyinRequest = it }
+    }
+
+    private fun requestPinyin(raw: String) {
+        if (engineState.language != Language.Chinese || engineState.literalContext || raw.isEmpty()) return
+        val request = decodePinyin(raw)
+        scope.launch {
+            val decoded = request.result.await()
+            if (request.token != token || engineState.raw != raw || engineState.language != Language.Chinese || engineState.literalContext) return@launch
+            candidateRaw = raw
+            showCandidates(EngineAct.Candidates(decoded.preedit, decoded.candidates))
         }
     }
 
     private fun requestAssociate(text: String) {
         val current = ++token
         scope.launch(db) {
+            if (current != token) return@launch
             val items = pinyin.associate(text)
             withContext(Dispatchers.Main) {
                 if (current != token || engineState.raw.isNotEmpty() || !engineState.associating) return@withContext
-                dispatch(EngineAct.Candidates("", items))
+                showCandidates(EngineAct.Candidates("", items))
             }
         }
     }
@@ -1742,7 +1759,18 @@ class KeyboardController(
     }
 
     private fun publish() {
-        refreshLiteralAddressContext()
+        typingRefreshJob?.cancel()
+        refreshEditorContext()
+        publishEngine()
+        refreshTypingSuggestions()
+    }
+
+    private fun showCandidates(action: EngineAct.Candidates) {
+        engineState = engine.reduce(engineState, action, enter).state
+        publishEngine()
+    }
+
+    private fun publishEngine() {
         if (engineState.raw.isEmpty()) candidateRaw = ""
         update { prev ->
             val shownEngine = if (
@@ -1758,22 +1786,32 @@ class KeyboardController(
             } else {
                 engineState
             }
-            prev.copy(engine = shownEngine, enter = enter, fuzzy = fuzzy)
+            prev.copy(
+                engine = shownEngine,
+                enter = enter,
+                fuzzy = fuzzy,
+                typingSuggestions = prev.typingSuggestions.filterNot { suggestion ->
+                    suggestion.kind == TypingAssistKind.DateTime &&
+                        shownEngine.candidates.any { it.text == suggestion.replacement }
+                },
+            )
         }
-        refreshTypingSuggestions()
     }
 
-    private fun refreshLiteralAddressContext() {
+    private fun refreshEditorContext(checkComposition: Boolean = false) {
         val traits = activeInfo?.let(::fieldTraitsOf)
         // A no-learning field still needs literal address entry; helper suggestions remain suppressed.
         val allowed = inputActive && traits != null && !traits.password &&
             !traits.numeric && state.overlay == Overlay.None
-        val before = if (allowed) {
-            runCatching { connection()?.getTextBeforeCursor(320, 0)?.toString() }.getOrNull()
+        val sync = checkComposition && engineState.raw.isNotEmpty() && state.overlay != Overlay.Ask
+        val before = if (allowed || sync) {
+            val count = maxOf(if (allowed) 320 else 0, if (sync) engineState.raw.length else 0)
+            runCatching { connection()?.getTextBeforeCursor(count, 0)?.toString() }.getOrNull()
         } else {
             null
         }
-        val literal = before?.let(::isLiteralAddressContext) == true
+        if (sync && before != null) synchronizeComposition(before)
+        val literal = allowed && before != null && isLiteralAddressContext(before.takeLast(320))
         if (engineState.literalContext != literal) {
             engineState = engineState.copy(
                 literalContext = literal,
@@ -1784,6 +1822,17 @@ class KeyboardController(
 
     private fun canShowTypingSuggestions(): Boolean = inputActive &&
         !engineState.password && !engineState.noLearn && state.overlay == Overlay.None && !state.menu
+
+    private fun scheduleTypingSuggestions() {
+        typingRefreshJob?.cancel()
+        typingSnapshot = null
+        if (state.typingSuggestions.isNotEmpty()) update { it.copy(typingSuggestions = emptyList()) }
+        if (!canShowTypingSuggestions()) return
+        typingRefreshJob = scope.launch {
+            delay(60)
+            refreshTypingSuggestions()
+        }
+    }
 
     private fun refreshTypingSuggestions() {
         val current = if (canShowTypingSuggestions()) bridge.readTypingSnapshot() else null
