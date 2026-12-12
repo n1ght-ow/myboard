@@ -482,7 +482,7 @@ class PinyinDecoder(syllables: Set<String>) {
             .filter { keepWritten || !shattersIncompleteTail(it.parts, activeTrie) }
             .minOfOrNull { it.parts.size }
             ?: if (open.isEmpty()) letters.length.coerceAtLeast(1) else Int.MAX_VALUE
-        val book = Book(minFullSyllables, letters.length, keepWritten, checkCurrent)
+        val book = Book(minFullSyllables, letters.length, keepWritten, checkCurrent, letters)
 
         val chosen = ArrayList<Seg>(6)
         for (seg in full) {
@@ -819,6 +819,10 @@ class PinyinDecoder(syllables: Set<String>) {
             body = book.applyContext(body, cjkContext)
         }
 
+        if (body.size > 1) {
+            body = book.applyExactDominance(body, letters, hasInformativeTouch)
+        }
+
         val single = primary != null && !primary.partial && primary.parts.size == 1 && body.isNotEmpty()
         val items = body.take(if (single) SINGLE_SYLLABLE_LIMIT else 40).toMutableList()
         if (!single) {
@@ -842,6 +846,9 @@ class PinyinDecoder(syllables: Set<String>) {
 
         // Inline English blending when LatinDecoder is attached (e.g., "wifi", "hello", "kotlin", "app")
         val en = latin
+        val exactWholeWord = body.firstOrNull { book.isExactWholeWord(it, letters) }
+        val protectChineseExact = exactWholeWord != null && exactWholeWord.freq >= EXACT_MIN_FREQ
+        val enHeadIndex = if (protectChineseExact) 1 else 0
         if (en != null && '\'' !in text && letters.length >= 2) {
             val typedCased = rawLettersOnly.ifEmpty { letters }
             val exactEnFreq = en.exactFreq(letters)
@@ -890,7 +897,7 @@ class PinyinDecoder(syllables: Set<String>) {
                     Scored(cased, "", cand.freq, 200.0, typedCased, false, letters.length)
                 }.filter { cand -> items.none { it.text.equals(cand.text, ignoreCase = true) } }
                 if (enItems.isNotEmpty()) {
-                    items.addAll(0, enItems)
+                    items.addAll(minOf(enHeadIndex, items.size), enItems)
                 }
             } else if (
                 !hadDirectFullOrAbbrevChinese &&
@@ -907,7 +914,7 @@ class PinyinDecoder(syllables: Set<String>) {
                     Scored(cased, "", cand.freq, 200.0, typedCased, false, letters.length)
                 }.filter { cand -> items.none { it.text.equals(cand.text, ignoreCase = true) } }
                 if (enItems.isNotEmpty()) {
-                    items.addAll(0, enItems)
+                    items.addAll(minOf(enHeadIndex, items.size), enItems)
                 }
             } else if (letters.length >= 2 && (exactEnFreq >= 1_000 || (exactEnFreq > 0 && rawLettersOnly.any { it.isUpperCase() }))) {
                 val cased = applyCase(letters, typedCased)
@@ -1181,6 +1188,7 @@ class PinyinDecoder(syllables: Set<String>) {
         private val fullLength: Int,
         private val keepWritten: Boolean,
         private val checkCurrent: () -> Unit,
+        private val typedLetters: String = "",
     ) {
         private val cache = HashMap<String, List<LexRow>>()
         private val abbrevCache = HashMap<String, List<LexRow>>()
@@ -2040,6 +2048,109 @@ class PinyinDecoder(syllables: Set<String>) {
             return emptyList()
         }
 
+        // Dictionary rows whose own spelling is exactly what the user typed.
+        private val exactRowFreq: Map<String, Int> by lazy {
+            if (typedLetters.isEmpty()) {
+                emptyMap()
+            } else {
+                val out = HashMap<String, Int>()
+                for (row in lexicon.exact(typedLetters, 24)) {
+                    val previous = out[row.text] ?: 0
+                    if (row.freq > previous) out[row.text] = row.freq
+                }
+                out
+            }
+        }
+
+        private fun exactFreqOf(item: Scored): Int = exactRowFreq[item.text] ?: item.freq
+
+        // True when this candidate is a dictionary word for exactly the letters the user typed.
+        fun isExactWholeWord(item: Scored, letters: String): Boolean {
+            if (item.typo || item.opened || item.shatteredTail) return false
+            if (item.consumed != letters.length) return false
+            if (item.syllables.isBlank()) return false
+            if (item.syllables.replace(" ", "") != letters) return false
+            if (item.preedit.filter { it in 'a'..'z' } != letters) return false
+            return exactRowFreq.containsKey(item.text)
+        }
+
+        // True when a typed syllable is read as its fuzzy twin (nei/na, zhei/zhe), even when another
+        // syllable of the same candidate is completed or repaired as well.
+        private fun isVariantReading(item: Scored): Boolean {
+            if (item.syllables.isBlank()) return false
+            val typedParts = item.preedit.split('\'').filter { it.isNotEmpty() }
+            val rowParts = item.syllables.split(' ').filter { it.isNotEmpty() }
+            if (typedParts.isEmpty() || typedParts.size != rowParts.size) return false
+            for (index in typedParts.indices) {
+                val typed = typedParts[index]
+                val row = rowParts[index]
+                if (typed != row && typed to row in fuzzySyllablePairs) return true
+            }
+            return false
+        }
+
+        private fun isUmlautReading(item: Scored): Boolean {
+            if (item.syllables.isBlank()) return false
+            val typedParts = item.preedit.split('\'').filter { it.isNotEmpty() }
+            val rowParts = item.syllables.split(' ').filter { it.isNotEmpty() }
+            if (typedParts.isEmpty() || typedParts.size != rowParts.size) return false
+            var changed = false
+            for (index in typedParts.indices) {
+                val typed = typedParts[index]
+                val row = rowParts[index]
+                if (typed == row) continue
+                if (typed to row !in umlautSyllablePairs) return false
+                changed = true
+            }
+            return changed
+        }
+
+        private fun demoteBelowExact(
+            item: Scored,
+            exact: Scored,
+            letters: String,
+            protectRepairs: Boolean,
+            allowGuesses: Boolean,
+        ): Boolean {
+            if (item.text == exact.text) return false
+            if (isExactWholeWord(item, letters)) return false
+            val rowLetters = item.syllables.replace(" ", "")
+            if (item.syllables.isNotBlank() && rowLetters == letters) {
+                // Same letters, more pieces: a fragmented composition never outranks the dictionary word
+                return item.pieces >= 2
+            }
+            // Touch evidence says the user hit a neighbouring key: leave repairs and completions alone
+            if (protectRepairs) return false
+            // Misreading of the typed syllable (nei/na, zhei/zhe): never outranks the exact word
+            if (isVariantReading(item)) return true
+            if (!allowGuesses) return false
+            // u typed for ü is a supported input habit, so the ü reading may stay ahead
+            if (isUmlautReading(item)) return false
+            // Completion or typo repair: only a far more frequent guess may stay ahead
+            return item.freq < exactFreqOf(exact) * EXACT_DOMINANCE_RATIO
+        }
+
+        // Exact-reading dominance: when the typed letters already spell a dictionary word, guesses that
+        // need different letters or a fragmented composition of the same letters must not outrank it.
+        // Only the candidates sitting ahead of that word are reordered; everything behind it is untouched.
+        fun applyExactDominance(items: List<Scored>, letters: String, protectRepairs: Boolean = false): List<Scored> {
+            if (items.size < 2) return items
+            val exactIndex = items.indexOfFirst { isExactWholeWord(it, letters) }
+            if (exactIndex <= 0) return items
+            val exact = items[exactIndex]
+            val rowFreq = exactFreqOf(exact)
+            if (rowFreq < EXACT_ROW_MIN_FREQ) return items
+            // Weaker dictionary rows only push back same-letter compositions and misreadings;
+            // outranking a completion or a typo repair needs a strong row.
+            val allowGuesses = rowFreq >= EXACT_MIN_FREQ
+            val ahead = items.subList(0, exactIndex)
+            val demoted = ahead.filter { demoteBelowExact(it, exact, letters, protectRepairs, allowGuesses) }
+            if (demoted.isEmpty()) return items
+            val kept = ahead.filter { !demoteBelowExact(it, exact, letters, protectRepairs, allowGuesses) }
+            val behind = items.subList(exactIndex + 1, items.size)
+            return kept + listOf(exact) + demoted + behind
+        }
+
         fun rank(items: List<Scored>): List<Scored> {
             checkCurrent()
             val best = LinkedHashMap<String, Scored>()
@@ -2645,7 +2756,20 @@ class PinyinDecoder(syllables: Set<String>) {
         const val SPLIT_PENALTY = 5.5
         const val SINGLE_SYLLABLE_SPLIT_PENALTY = 8.5
         const val OPENED_PENALTY = 3.0
+        const val EXACT_MIN_FREQ = 5_000
+        const val EXACT_ROW_MIN_FREQ = 300
+        const val EXACT_DOMINANCE_RATIO = 20
         val shengmu = setOf("zh", "ch", "sh")
+        // Readings the engine may substitute for what the user typed.
+        val fuzzySyllablePairs = setOf(
+            "nei" to "na", "na" to "nei",
+            "zhei" to "zhe", "zhe" to "zhei",
+        )
+        // u typed for ü is a supported input habit, not a misreading.
+        val umlautSyllablePairs = setOf(
+            "lu" to "lv", "lv" to "lu",
+            "nu" to "nv", "nv" to "nu",
+        )
         val grammaticalParticles = setOf("的", "了", "吗", "呢", "吧", "啊", "呀", "啦", "着", "过")
         val clauseFinalParticles = setOf("吧", "了", "吗", "呢", "啊", "呀", "啦")
         val resultativeComplements = setOf("到", "好", "完", "走", "来", "去", "给", "上", "下", "成", "住", "出")
