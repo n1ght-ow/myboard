@@ -504,6 +504,43 @@ private fun paragraphSource(all: String, cursor: Int, startOffset: Int): FieldSo
 
 class EditorBridge(private val connection: () -> InputConnection?) {
     private var composing = false
+    private var compositionSeenInEditor = false
+
+    internal fun compositionWasRemoved(
+        raw: String,
+        before: String,
+        remembered: EditorTextSpan?,
+    ): Boolean {
+        if (before.endsWith(raw)) {
+            compositionSeenInEditor = true
+            return false
+        }
+        if (!compositionSeenInEditor && remembered == null) {
+            // Some editors accept final text while declining the composing preview.
+            composing = false
+            return false
+        }
+        val input = connection() ?: return false
+        val extracted = runCatching {
+            input.getExtractedText(ExtractedTextRequest().apply { hintMaxChars = raw.length + 64 }, 0)
+        }.getOrNull() ?: return false
+        val document = extracted.text?.toString()
+        if (remembered != null && document != null && extracted.partialStartOffset < 0 &&
+            extracted.selectionStart == extracted.selectionEnd &&
+            absoluteEditorPosition(extracted.selectionEnd, extracted.startOffset) == remembered.end
+        ) {
+            val preview = textAtDocumentRange(document, extracted.startOffset, remembered.start, remembered.end)
+            if (preview != null && preview.length in 1 until raw.length && raw.startsWith(preview)) {
+                // A length filter can turn the composing span into plain text.
+                runCatching { input.setComposingRegion(remembered.start, remembered.end) }
+                return false
+            }
+        }
+        if (!compositionMissingFromEditor(raw, remembered, document, extracted.startOffset, extracted.selectionEnd)) return false
+        input.finishComposingText()
+        reset()
+        return true
+    }
 
     fun readTypingSnapshot(): TypingEditorSnapshot? {
         val input = connection() ?: return null
@@ -553,11 +590,11 @@ class EditorBridge(private val connection: () -> InputConnection?) {
             if (!finished) {
                 val after = runCatching { readTypingSnapshot() }.getOrNull()
                 if (after == null || after == current) return TypingSuggestionEditResult.Unchanged
-                composing = false
+                reset()
                 restoreTypingSelection(input, current.selection)
                 return TypingSuggestionEditResult.CompositionFinalizedWithoutReplacement
             }
-            composing = false
+            reset()
 
             val selected = runCatching {
                 input.setSelection(target.start, target.end)
@@ -628,7 +665,7 @@ class EditorBridge(private val connection: () -> InputConnection?) {
         if (!replacementApplied) {
             runCatching { input.finishComposingText() }
         }
-        composing = false
+        reset()
         val restored = if (replacementApplied) {
             remapSelectionAfterReplacement(selection, range, replacementLength)
         } else {
@@ -640,7 +677,7 @@ class EditorBridge(private val connection: () -> InputConnection?) {
     fun commitPaste(text: String): Boolean {
         val input = connection() ?: return false
         if (!runCatching { input.commitText(text, 1) }.getOrDefault(false)) return false
-        composing = false
+        reset()
         return true
     }
 
@@ -654,7 +691,7 @@ class EditorBridge(private val connection: () -> InputConnection?) {
             if (!runCatching { input.finishComposingText() }.getOrDefault(false)) {
                 return ClearInputOutcome(ClearInputResult.Unchanged)
             }
-            composing = false
+            reset()
             finalizedWithoutClear = true
         }
         val snapshot = if (privateField) null else readClearSnapshot(input)
@@ -697,7 +734,7 @@ class EditorBridge(private val connection: () -> InputConnection?) {
         val emptyAfter = runCatching { input.getTextAfterCursor(1, 0)?.isEmpty() == true }.getOrDefault(false)
         if (!emptyBefore || !emptyAfter) return false
         if (!runCatching { input.commitText(text, 1) }.getOrDefault(false)) return false
-        composing = false
+        reset()
         val start = selection.start.coerceIn(0, text.length)
         val end = selection.end.coerceIn(0, text.length)
         if (isUtf16Boundary(text, start) && isUtf16Boundary(text, end)) {
@@ -752,15 +789,15 @@ class EditorBridge(private val connection: () -> InputConnection?) {
             when (cmd) {
                 is Cmd.Commit -> {
                     if (smartCommit) commitSmart(input, cmd.text) else input.commitText(cmd.text, 1)
-                    composing = false
+                    reset()
                 }
                 is Cmd.Compose -> {
                     input.setComposingText(cmd.text, 1)
                     composing = true
                 }
-                Cmd.ClearCompose -> if (composing) {
-                    input.commitText("", 1)
-                    composing = false
+                Cmd.ClearCompose -> {
+                    if (composing) input.commitText("", 1)
+                    reset()
                 }
                 Cmd.DeleteOne -> deleteOne(input)
                 is Cmd.DeleteCount -> deleteBefore(input, cmd.count)
@@ -775,6 +812,7 @@ class EditorBridge(private val connection: () -> InputConnection?) {
 
     fun reset() {
         composing = false
+        compositionSeenInEditor = false
     }
 
     private fun commitSmart(input: InputConnection, text: String) {

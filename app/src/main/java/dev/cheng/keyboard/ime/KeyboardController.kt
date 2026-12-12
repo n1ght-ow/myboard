@@ -1486,15 +1486,7 @@ class KeyboardController(
 
     private fun synchronizeComposition(before: String) {
         val raw = engineState.raw
-        if (before.endsWith(raw)) return
-        val input = connection() ?: return
-        val extracted = input.getExtractedText(
-            android.view.inputmethod.ExtractedTextRequest().apply { hintMaxChars = raw.length + 64 },
-            0,
-        ) ?: return
-        if (!compositionMissingFromEditor(raw, lastComposingSpan, extracted.text?.toString(), extracted.startOffset, extracted.selectionEnd)) return
-        input.finishComposingText()
-        bridge.reset()
+        if (!bridge.compositionWasRemoved(raw, before, lastComposingSpan)) return
         token++
         lastComposingSpan = null
         candidateRaw = ""

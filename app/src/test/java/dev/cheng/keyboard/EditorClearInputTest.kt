@@ -10,6 +10,7 @@ import dev.cheng.keyboard.engine.LatinDecoder
 import dev.cheng.keyboard.engine.applyAskDraft
 import dev.cheng.keyboard.ime.ClearInputResult
 import dev.cheng.keyboard.ime.EditorBridge
+import dev.cheng.keyboard.ime.EditorTextSpan
 import dev.cheng.keyboard.model.Candidate
 import dev.cheng.keyboard.model.EnterKind
 import dev.cheng.keyboard.model.KeyboardPage
@@ -17,9 +18,63 @@ import dev.cheng.keyboard.model.Language
 import java.lang.reflect.Proxy
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class EditorClearInputTest {
+    @Test
+    fun editorThatFiltersPinyinCanStillReceiveTheSelectedHanzi() {
+        val input = FakeInput("", start = 0, end = 0)
+        val bridge = EditorBridge { input.connection }
+        val engine = InputEngine(LatinDecoder())
+        val start = EngineState(noLearn = true)
+
+        val q = engine.reduce(start, EngineAct.Letter('q', null, ""), EnterKind.Done)
+        bridge.apply(q.cmds)
+        assertFalse(bridge.compositionWasRemoved(q.state.raw, input.text, remembered = null))
+
+        val qi = engine.reduce(q.state, EngineAct.Letter('i', null, ""), EnterKind.Done)
+        assertEquals("qi", qi.state.raw)
+        bridge.apply(qi.cmds)
+        assertFalse(bridge.compositionWasRemoved(qi.state.raw, input.text, remembered = null))
+
+        val shown = qi.state.copy(candidates = listOf(Candidate("齐", "qi", 100, consumed = 2)))
+        val picked = engine.reduce(shown, EngineAct.Pick(0), EnterKind.Done)
+        bridge.apply(picked.cmds)
+
+        assertEquals("齐", input.text)
+        assertEquals(listOf("clear"), input.edits)
+    }
+
+    @Test
+    fun shortenedPinyinPreviewIsMadeReplaceableUntilTheVisibleTextIsRemoved() {
+        val input = FakeInput("q", start = 1, end = 1)
+        val bridge = EditorBridge { input.connection }
+        val span = EditorTextSpan(0, 1)
+        bridge.apply(listOf(Cmd.Compose("qi")))
+
+        assertFalse(bridge.compositionWasRemoved("qi", "q", span))
+        input.text = ""
+        input.start = 0
+        input.end = 0
+        assertTrue(bridge.compositionWasRemoved("qi", "", span))
+        assertEquals(listOf("compose-region:0..1", "finish"), input.edits)
+    }
+
+    @Test
+    fun pinyinPreviouslyReadFromEditorStillResetsWithoutAReportedSpan() {
+        val input = FakeInput("qi", start = 2, end = 2)
+        val bridge = EditorBridge { input.connection }
+        bridge.apply(listOf(Cmd.Compose("qi")))
+        assertFalse(bridge.compositionWasRemoved("qi", "qi", remembered = null))
+
+        input.text = ""
+        input.start = 0
+        input.end = 0
+        assertTrue(bridge.compositionWasRemoved("qi", "", remembered = null))
+        assertEquals(listOf("finish"), input.edits)
+    }
+
     @Test
     fun partialPickPublishesHeadCommitAndTailCompositionInOneBatch() {
         val edits = mutableListOf<String>()
@@ -150,6 +205,7 @@ class EditorClearInputTest {
                 "endBatchEdit" -> edits.add("end")
                 "finishComposingText" -> edits.add("finish")
                 "setComposingText" -> true
+                "setComposingRegion" -> edits.add("compose-region:${args[0]}..${args[1]}")
                 "performContextMenuAction" -> {
                     assertEquals(android.R.id.selectAll, args[0])
                     edits += "selectAll"
