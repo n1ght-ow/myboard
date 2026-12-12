@@ -820,18 +820,15 @@ class PinyinDecoder(syllables: Set<String>) {
         }
 
         val single = primary != null && !primary.partial && primary.parts.size == 1 && body.isNotEmpty()
-        val anchorSeg = primary ?: fallbackPrefixSeg
-        val chars = if (single) {
-            emptyList()
-        } else {
-            val anchored = book.anchor(anchorSeg).ifEmpty {
+        val items = body.take(if (single) SINGLE_SYLLABLE_LIMIT else 40).toMutableList()
+        if (!single) {
+            val anchored = book.anchor(primary ?: fallbackPrefixSeg).ifEmpty {
                 val anchorLetters = if (hasInternalSeparator) explicitChunks.first() else letters
                 book.firstLetterAnchor(anchorLetters)
             }
-            anchored.filter { item -> body.none { it.text == item.text } }.take(8)
+            val shownTexts = items.mapTo(HashSet()) { it.text }
+            items += anchored.filter { it.text !in shownTexts }
         }
-
-        val items = (if (single) body.take(200) else (body.take(40) + chars).take(48)).toMutableList()
 
         if ('\'' !in text) {
             val quick = quickExpressions(letters)
@@ -1197,7 +1194,7 @@ class PinyinDecoder(syllables: Set<String>) {
             val used = typedLength(seg.parts)
             val shattered = !keepWritten && !seg.partial && shattersIncompleteTail(seg.parts, trie)
             val items = ArrayList<Scored>()
-            val fetch = if (seg.parts.size == 1) 200 else 40
+            val fetch = if (seg.parts.size == 1) SINGLE_SYLLABLE_LIMIT else 40
             val exactRows = spell(seg.parts, boostUser = true, limit = fetch)
             for ((idx, row) in exactRows.withIndex()) {
                 val whole = if (!seg.partial && seg.parts.size >= 3 && row.text.codePointCount(0, row.text.length) >= 3) FULL_WORD_BONUS else 0.0
@@ -2022,9 +2019,10 @@ class PinyinDecoder(syllables: Set<String>) {
             val rows = if (seg.partial && seg.parts.size == 1) {
                 charsOf(syllable)
             } else {
-                spell(listOf(syllable), boostUser = true).filter { it.text.length == 1 }.take(8).ifEmpty {
-                    charsOf(syllable)
-                }
+                spell(listOf(syllable), boostUser = true, limit = SINGLE_SYLLABLE_LIMIT)
+                    .filter { it.text.codePointCount(0, it.text.length) == 1 }
+                    .take(SINGLE_SYLLABLE_LIMIT)
+                    .ifEmpty { charsOf(syllable) }
             }
             val preedit = syllable
             return rows.map { scored(it, wordScore(it.text, it.freq), preedit, false, syllable.length) }
@@ -2640,6 +2638,7 @@ class PinyinDecoder(syllables: Set<String>) {
     }
 
     private companion object {
+        const val SINGLE_SYLLABLE_LIMIT = 200
         const val FULL_WORD_BONUS = 50.0
         const val FRAGMENT_PENALTY = 10.0
         const val CONSUMED_WEIGHT = 25.0

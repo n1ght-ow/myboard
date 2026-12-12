@@ -2203,6 +2203,35 @@ class EngineBenchmarkTest {
     }
 
     @Test
+    fun lowerRankedFirstCharacterCanBePickedBeforeTheRemainingSyllable() {
+        val (syllables, lexicon, latin) = sharedEnv
+        val decoder = PinyinDecoder(syllables).also {
+            it.lexicon = lexicon
+            it.latin = latin
+            it.learn("鱼", "yu")
+        }
+        val engine = InputEngine(latin)
+
+        for (raw in listOf("yumeng", "yu'meng")) {
+            val decoded = decoder.decode(raw, fuzzy = false)
+            assertEquals(raw, 6, decoded.candidates.first().consumed)
+            val head = decoded.candidates.indexOfFirst { it.text == "欲" && it.syllables == "yu" && it.consumed == 2 }
+            assertTrue("missing 欲 for $raw", head >= 0)
+            val state = EngineState(raw = raw, preedit = decoded.preedit, candidates = decoded.candidates, noLearn = true)
+            val partial = engine.reduce(state, EngineAct.Pick(head), EnterKind.Newline)
+            assertEquals("meng", partial.state.raw)
+            assertEquals(listOf(Cmd.Commit("欲"), Cmd.Compose("meng")), partial.cmds)
+
+            val remaining = decoder.decode(partial.state.raw, fuzzy = false, context = "欲")
+            val tail = remaining.candidates.indexOfFirst { it.text == "梦" && it.consumed == 4 }
+            assertTrue("missing 梦 after picking 欲 for $raw", tail >= 0)
+            val complete = engine.reduce(partial.state.copy(candidates = remaining.candidates), EngineAct.Pick(tail), EnterKind.Newline)
+            assertEquals(listOf(Cmd.Commit("梦")), complete.cmds)
+            assertEquals("", complete.state.raw)
+        }
+    }
+
+    @Test
     fun fragmentRecoveryExposesWholeWordsWithoutReplacingExistingFirstChoice() {
         val (syllables, lexicon, latin) = sharedEnv
         val decoder = PinyinDecoder(syllables).also {
