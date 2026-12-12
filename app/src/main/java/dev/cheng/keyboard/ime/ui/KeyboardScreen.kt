@@ -38,6 +38,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -112,7 +113,6 @@ import dev.cheng.keyboard.model.Language
 import dev.cheng.keyboard.model.ShiftState
 import dev.cheng.keyboard.model.ThemeMode
 import kotlin.math.roundToInt
-import kotlinx.coroutines.CancellationException
 
 internal data class Palette(
     val board: Color,
@@ -692,6 +692,13 @@ private fun KeyArea(state: UiState, palette: Palette, controller: KeyboardContro
         CandidateGrid(state, palette, controller, keyHeight)
         return
     }
+    val orientation = LocalConfiguration.current.orientation
+    // A pointer-input handler can restart before Android delivers the finger's release.
+    val pointers = remember(controller, state.engine.page, state.engine.language, orientation) { KeyPointerTracker() }
+    val pressContexts = remember(pointers) { mutableMapOf<Long, HitContext>() }
+    DisposableEffect(pointers) {
+        onDispose { pointers.cancel(controller::onCancel) }
+    }
     val outerDensity = LocalDensity.current
     val topSafeMarginPx = with(outerDensity) { 2.dp.toPx() }
     val minTopClearancePx = with(outerDensity) { (ToolbarHeight - 2.dp).toPx() }
@@ -723,55 +730,46 @@ private fun KeyArea(state: UiState, palette: Palette, controller: KeyboardContro
             Modifier
                 .fillMaxWidth()
                 .height(with(density) { placement.height.toDp() })
-                .pointerInput(controller, state.engine.page, state.engine.language, widthPx, heightPx) {
-                    try {
-                        awaitPointerEventScope {
-                            val pointers = KeyPointerTracker()
-                            var touchContext: HitContext? = null
-                            val pressContexts = mutableMapOf<Long, HitContext>()
-                            while (true) {
-                                val event = awaitPointerEvent(PointerEventPass.Main)
-                                val cancel = event.hasPointerCancel()
-                                val keysNow = placementState.value.keys
-                                val time = event.changes.firstOrNull()?.uptimeMillis ?: SystemClock.uptimeMillis()
-                                fun press(pointer: KeyPointerChange, rollover: Boolean): Boolean {
-                                    val ctx = pressContexts.getOrPut(pointer.id) {
-                                        controller.hitContext(widthState.value, refWidthState.value, heightState.value)
-                                    }
-                                    val hit = hitKey(keysNow, pointer.x, pointer.y, ctx) ?: return false
-                                    val sample = touchSampleOf(keysNow, pointer.x, pointer.y, hit.model, ctx)
-                                    return if (rollover) {
-                                        controller.onRollover(hit.model, pointer.x, pointer.y, pointer.time, sample)
-                                            .also { if (it) touchContext = ctx }
-                                    } else {
-                                        controller.onDown(hit.model, pointer.x, pointer.y, pointer.time, sample)
-                                        touchContext = ctx
-                                        true
-                                    }
+                .pointerInput(pointers) {
+                    awaitPointerEventScope {
+                        while (true) {
+                            val event = awaitPointerEvent(PointerEventPass.Main)
+                            val cancel = event.hasPointerCancel()
+                            val keysNow = placementState.value.keys
+                            val time = event.changes.firstOrNull()?.uptimeMillis ?: SystemClock.uptimeMillis()
+                            fun press(pointer: KeyPointerChange, rollover: Boolean): Boolean {
+                                val ctx = pressContexts.getOrPut(pointer.id) {
+                                    controller.hitContext(widthState.value, refWidthState.value, heightState.value)
                                 }
-                                pointers.process(
-                                    changes = event.changes.map { it.asKeyPointerChange(cancel) },
-                                    onDown = { press(it, false) },
-                                    onRollover = { press(it, true) },
-                                    onMove = { pointer ->
-                                        val ctx = touchContext ?: controller.hitContext(widthState.value, refWidthState.value, heightState.value)
-                                        val hit = hitKey(keysNow, pointer.x, pointer.y, ctx)
-                                        controller.onMove(
-                                            pointer.x, pointer.y, pointer.time, hit?.model,
-                                            hit?.let { touchSampleOf(keysNow, pointer.x, pointer.y, it.model, ctx) },
-                                            released = !pointer.pressed,
-                                        )
-                                    },
-                                    onUp = { controller.onUp(time); touchContext = null },
-                                    onCancel = { controller.onCancel(); touchContext = null },
-                                )
-                                pressContexts.keys.retainAll(event.changes.filter { it.pressed }.map { it.id.value }.toSet())
-                                event.changes.forEach { it.consume() }
+                                val hit = hitKey(keysNow, pointer.x, pointer.y, ctx) ?: return false
+                                val sample = touchSampleOf(keysNow, pointer.x, pointer.y, hit.model, ctx)
+                                return if (rollover) {
+                                    controller.onRollover(hit.model, pointer.x, pointer.y, pointer.time, sample)
+                                } else {
+                                    controller.onDown(hit.model, pointer.x, pointer.y, pointer.time, sample)
+                                    true
+                                }
                             }
+                            pointers.process(
+                                changes = event.changes.map { it.asKeyPointerChange(cancel) },
+                                onDown = { press(it, false) },
+                                onRollover = { press(it, true) },
+                                onMove = { pointer ->
+                                    val ctx = pressContexts[pointer.id]
+                                        ?: controller.hitContext(widthState.value, refWidthState.value, heightState.value)
+                                    val hit = hitKey(keysNow, pointer.x, pointer.y, ctx)
+                                    controller.onMove(
+                                        pointer.x, pointer.y, pointer.time, hit?.model,
+                                        hit?.let { touchSampleOf(keysNow, pointer.x, pointer.y, it.model, ctx) },
+                                        released = !pointer.pressed,
+                                    )
+                                },
+                                onUp = { controller.onUp(time) },
+                                onCancel = controller::onCancel,
+                            )
+                            pressContexts.keys.retainAll(event.changes.filter { it.pressed }.map { it.id.value }.toSet())
+                            event.changes.forEach { it.consume() }
                         }
-                    } catch (cancelled: CancellationException) {
-                        controller.onCancel()
-                        throw cancelled
                     }
                 },
         ) {

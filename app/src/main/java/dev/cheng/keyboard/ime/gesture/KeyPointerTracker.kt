@@ -15,6 +15,13 @@ class KeyPointerTracker {
     private var activeId: Long? = null
     private val waiting = linkedMapOf<Long, KeyPointerChange>()
 
+    fun cancel(onCancel: () -> Unit) {
+        val hadActivePress = activeId != null
+        activeId = null
+        waiting.clear()
+        if (hadActivePress) onCancel()
+    }
+
     fun process(
         changes: List<KeyPointerChange>,
         onDown: (KeyPointerChange) -> Boolean,
@@ -24,9 +31,7 @@ class KeyPointerTracker {
         onCancel: () -> Unit,
     ) {
         if (changes.any { it.cancelled }) {
-            waiting.clear()
-            if (activeId != null) onCancel()
-            activeId = null
+            cancel(onCancel)
             return
         }
         waiting.keys.removeAll { id -> changes.none { it.id == id && it.pressed } }
@@ -36,9 +41,7 @@ class KeyPointerTracker {
             val change = changes.firstOrNull { it.id == active }
             when {
                 change == null -> {
-                    onCancel()
-                    activeId = null
-                    waiting.clear()
+                    cancel(onCancel)
                     return
                 }
                 !change.pressed -> {
