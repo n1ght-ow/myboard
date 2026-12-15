@@ -2,6 +2,7 @@ package dev.cheng.keyboard
 
 import dev.cheng.keyboard.engine.PinyinDecoder
 import dev.cheng.keyboard.model.TouchSample
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
@@ -14,6 +15,7 @@ class PinyinBadCaseMiningTest {
         return PinyinDecoder(env.syllables).also {
             it.lexicon = env.lexicon
             it.latin = env.latin
+            it.ngram = env.ngram
         }
     }
 
@@ -132,6 +134,32 @@ class PinyinBadCaseMiningTest {
             if (want !in top) broken += "$raw -> want $want in top3, got $top"
         }
         assertTrue("exact words must stay reachable: ${broken.joinToString("; ")}", broken.isEmpty())
+    }
+
+    @Test
+    fun learnedFragmentedWordNeverOutranksExactDictionaryWord() {
+        val d = decoder()
+        d.learn("感巨额", "gan ju e")
+        val decoded = d.decode(
+            "ganjue",
+            fuzzy = false,
+            touchHints = List(6) { "" },
+            touchSamples = "ganjue".map { TouchSample(primary = it) },
+        )
+        assertEquals("感觉", decoded.candidates.first().text)
+        assertEquals("gan'jue", decoded.preedit)
+        val texts = decoded.candidates.take(8).map { it.text }
+        assertTrue("learned fragment should still be offered: $texts", "感巨额" in decoded.candidates.map { it.text })
+        assertTrue("learned fragment must not stay ahead of the exact word: $texts", texts.firstOrNull() == "感觉")
+    }
+
+    @Test
+    fun bundledPhraseStatisticsAreLoaded() {
+        val ngram = LexiconTestEnv.shared.ngram
+        assertTrue("expected a broad local phrase table, got ${ngram.size}", ngram.size >= 9_000)
+        assertTrue("电子 -> 邮件 should be mined from dictionary phrases", ngram.weight("电子", "邮件") > 0.0)
+        assertTrue("重新 -> 启动 should be mined from dictionary phrases", ngram.weight("重新", "启动") > 0.0)
+        assertTrue("学习 -> 的 should be mined from dictionary phrases", ngram.weight("学习", "的") > 0.0)
     }
 
     @Test

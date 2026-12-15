@@ -1,0 +1,40 @@
+# id=medical
+# name=医疗健康
+# description=门诊、检查、用药与康复常用词
+# version=1
+# source=内置离线词包（人工整理）
+门诊	men zhen	80000
+急诊	ji zhen	80000
+住院	zhu yuan	80000
+处方	chu fang	80000
+病历	bing li	80000
+主诉	zhu su	70000
+现病史	xian bing shi	70000
+既往史	ji wang shi	70000
+过敏史	guo min shi	70000
+血压	xue ya	85000
+血糖	xue tang	85000
+血脂	xue zhi	80000
+心电图	xin dian tu	80000
+血常规	xue chang gui	75000
+尿常规	niao chang gui	70000
+影像检查	ying xiang jian cha	75000
+核磁共振	he ci gong zhen	75000
+超声检查	chao sheng jian cha	75000
+麻醉	ma zui	80000
+手术	shou shu	85000
+术后	shou shu	75000
+抗生素	kang sheng su	75000
+退烧药	tui shao yao	70000
+止痛药	zhi tong yao	70000
+降压药	jiang ya yao	70000
+降糖药	jiang tang yao	70000
+疫苗	yi miao	80000
+接种	jie zhong	75000
+复查	fu cha	75000
+随访	sui fang	75000
+医嘱	yi zhu	80000
+护理	hu li	80000
+康复	kang fu	80000
+医保	yi bao	85000
+挂号	gua hao	80000

@@ -6,7 +6,9 @@ The Chinese tables are GPL-3.0 (iDvel/rime-ice). The English list is MIT
 
 from __future__ import annotations
 
+import collections
 import gzip
+import math
 import sqlite3
 import urllib.request
 from pathlib import Path
@@ -186,6 +188,83 @@ def build_chinese() -> None:
     print(f"lexicon rows={len(rows)} syllables={len(syllables)} bytes={db_path.stat().st_size}")
 
 
+def build_ngrams() -> None:
+    """Mine local word-pair statistics from multi-word dictionary phrases.
+
+    Every multi-character dictionary entry is split into the most likely word
+    sequence using dictionary frequencies; adjacent tokens are then counted as
+    phrase evidence. The resulting compact table lets the decoder rank word
+    transitions (e.g. 电子 -> 邮件) without any network corpus.
+    """
+    db_path = OUT / "lexicon.db"
+    con = sqlite3.connect(db_path)
+    rows = con.execute("SELECT text, freq, nsy FROM entry").fetchall()
+    con.close()
+
+    word_freq: dict[str, int] = {}
+    for text, freq, nsy in rows:
+        if len(text) <= 8 and freq > word_freq.get(text, 0):
+            word_freq[text] = freq
+    total = sum(min(f, 20_000_000) for f in word_freq.values())
+    log_z = math.log(max(total, 1))
+    pair_weight: dict[tuple[str, str], float] = collections.defaultdict(float)
+    for text, freq, nsy in rows:
+        length = len(text)
+        if length < 3 or length > 10 or nsy < 2 or nsy > 7:
+            continue
+        dp_score = [float("-inf")] * (length + 1)
+        dp_tokens: list[list[str] | None] = [None] * (length + 1)
+        dp_score[0] = 0.0
+        dp_tokens[0] = []
+        for i in range(length):
+            if dp_tokens[i] is None:
+                continue
+            for j in range(i + 1, min(length, i + 8) + 1):
+                word = text[i:j]
+                f = word_freq.get(word)
+                if f is None or (i == 0 and j == length):
+                    continue
+                score = dp_score[i] + math.log(max(f, 1)) - log_z
+                if score > dp_score[j]:
+                    dp_score[j] = score
+                    dp_tokens[j] = dp_tokens[i] + [word]  # type: ignore[operator]
+        tokens = dp_tokens[length]
+        if not tokens or len(tokens) < 2 or all(len(w) == 1 for w in tokens):
+            continue
+        weight = math.log1p(freq)
+        for a, b in zip(tokens, tokens[1:]):
+            pair_weight[(a, b)] += weight
+
+    numeral = set("〇一二三四五六七八九十百千万亿零两")
+
+    def is_numeral(text: str) -> bool:
+        return all(ch in numeral for ch in text)
+
+    by_left: dict[str, list[tuple[float, str]]] = collections.defaultdict(list)
+    for (a, b), weight in pair_weight.items():
+        if not (2 <= len(a) <= 4) or not (1 <= len(b) <= 4):
+            continue
+        if weight < 10.0:
+            continue
+        if is_numeral(a) and is_numeral(b):
+            continue
+        if all("0" <= ch <= "9" for ch in a + b):
+            continue
+        by_left[a].append((weight, b))
+
+    records: list[tuple[str, str, float]] = []
+    for a, items in by_left.items():
+        items.sort(key=lambda item: (-item[0], item[1]))
+        for weight, b in items[:4]:
+            records.append((a, b, weight))
+    records.sort(key=lambda rec: (rec[0], -rec[2], rec[1]))
+
+    payload = "".join(f"{a}\t{b}\t{weight:.2f}\n" for a, b, weight in records)
+    dest = OUT / "ngrams.tsv.gz"
+    dest.write_bytes(gzip.compress(payload.encode("utf-8"), compresslevel=9, mtime=0))
+    print(f"ngram pairs={len(records)} lefts={len(by_left)} bytes={dest.stat().st_size}", flush=True)
+
+
 def build_english() -> None:
     path = CACHE / "en_50k.txt"
     lines: list[str] = []
@@ -237,6 +316,7 @@ def main() -> None:
         download(url, CACHE / name)
     download(ENGLISH, CACHE / "en_50k.txt")
     build_chinese()
+    build_ngrams()
     build_english()
     write_sources()
 

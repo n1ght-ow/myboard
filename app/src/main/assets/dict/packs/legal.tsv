@@ -1,0 +1,35 @@
+# id=legal
+# name=法律合规
+# description=合同、诉讼、知识产权与数据合规术语
+# version=1
+# source=内置离线词包（人工整理）
+民法典	min fa dian	80000
+劳动合同	lao dong he tong	80000
+租赁合同	zu lin he tong	75000
+买卖合同	mai mai he tong	75000
+保密协议	bao mi xie yi	75000
+竞业限制	jing ye xian zhi	70000
+知识产权	zhi shi chan quan	85000
+商标注册	shang biao zhu ce	75000
+专利申请	zhuan li shen qing	75000
+著作权	zhu zuo quan	80000
+侵权责任	qin quan ze ren	75000
+违约责任	wei yue ze ren	75000
+不可抗力	bu ke kang li	75000
+争议解决	zheng yi jie jue	75000
+仲裁委员会	zhong cai wei yuan hui	75000
+诉讼	su song	80000
+起诉状	qi su zhuang	70000
+答辩状	da bian zhuang	70000
+证据链	zheng ju lian	70000
+举证责任	ju zheng ze ren	70000
+合规审查	he gui shen cha	75000
+数据合规	shu ju he gui	75000
+个人信息	ge ren xin xi	80000
+隐私政策	yin si zheng ce	80000
+用户协议	yong hu xie yi	80000
+免责声明	mian ze sheng ming	75000
+公司章程	gong si zhang cheng	75000
+股权转让	gu quan zhuan rang	75000
+尽职调查	jin zhi diao cha	75000
+法律意见书	fa lv yi jian shu	75000

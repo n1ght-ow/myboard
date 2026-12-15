@@ -11,6 +11,8 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import androidx.security.crypto.EncryptedSharedPreferences
 import androidx.security.crypto.MasterKey
+import dev.cheng.keyboard.engine.UserLearningPolicy
+import dev.cheng.keyboard.engine.UserWordRecord
 import dev.cheng.keyboard.model.LexRow
 import dev.cheng.keyboard.model.Lexicon
 import dev.cheng.keyboard.model.ThemeMode
@@ -36,6 +38,8 @@ object PrefKeys {
     val fuzzy = booleanPreferencesKey("fuzzy")
     val askModel = stringPreferencesKey("ask_model")
     val userEpoch = longPreferencesKey("user_epoch")
+    val lexiconEpoch = longPreferencesKey("lexicon_epoch")
+    val disabledPacks = stringPreferencesKey("dict_packs_disabled")
     val calibLeft = floatPreferencesKey("calib_left")
     val calibRight = floatPreferencesKey("calib_right")
     val calibDy = floatPreferencesKey("calib_dy")
@@ -389,10 +393,37 @@ class UserStore(context: Context) {
     private val db = SQLiteDatabase.openOrCreateDatabase(File(context.filesDir, "user.db"), null)
 
     init {
-        db.execSQL("CREATE TABLE IF NOT EXISTS zh (text TEXT, syllables TEXT, letters TEXT, freq INTEGER, PRIMARY KEY(text, letters))")
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS zh (text TEXT, syllables TEXT, letters TEXT, freq INTEGER, " +
+                "evidence INTEGER NOT NULL DEFAULT 0, updated_at INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(text, letters))",
+        )
         db.execSQL("CREATE TABLE IF NOT EXISTS en (word TEXT PRIMARY KEY, freq INTEGER)")
         db.execSQL("CREATE TABLE IF NOT EXISTS zh_bigram (prev TEXT, next TEXT, count INTEGER, PRIMARY KEY(prev, next))")
         db.execSQL("CREATE TABLE IF NOT EXISTS en_bigram (prev TEXT, next TEXT, count INTEGER, PRIMARY KEY(prev, next))")
+        migrateZhEvidence()
+    }
+
+    private fun migrateZhEvidence() {
+        val columns = HashSet<String>()
+        db.rawQuery("PRAGMA table_info(zh)", null).use { cursor ->
+            val nameIndex = cursor.getColumnIndex("name")
+            while (cursor.moveToNext()) {
+                if (nameIndex >= 0) columns += cursor.getString(nameIndex)
+            }
+        }
+        if ("evidence" !in columns) {
+            db.execSQL("ALTER TABLE zh ADD COLUMN evidence INTEGER NOT NULL DEFAULT 0")
+            // Legacy rows came from automatic per-commit learning with huge fake frequencies.
+            // Keep at most the bounded window as neutral (zero-evidence) entries without boost.
+            db.execSQL(
+                "DELETE FROM zh WHERE rowid NOT IN (SELECT rowid FROM zh ORDER BY freq DESC LIMIT " +
+                    UserLearningPolicy.MAX_WORDS + ")",
+            )
+            db.execSQL("UPDATE zh SET freq = 0, evidence = 0")
+        }
+        if ("updated_at" !in columns) {
+            db.execSQL("ALTER TABLE zh ADD COLUMN updated_at INTEGER NOT NULL DEFAULT 0")
+        }
     }
 
     fun loadZh(): List<LexRow> {
@@ -405,10 +436,49 @@ class UserStore(context: Context) {
         return out
     }
 
+    fun loadZhEntries(): List<UserWordRecord> {
+        val out = ArrayList<UserWordRecord>()
+        db.rawQuery("SELECT text, syllables, letters, evidence, updated_at FROM zh ORDER BY evidence DESC, updated_at DESC", null).use { cursor ->
+            while (cursor.moveToNext()) {
+                val record = UserWordRecord(
+                    text = cursor.getString(0),
+                    syllables = cursor.getString(1),
+                    letters = cursor.getString(2),
+                    evidence = cursor.getInt(3),
+                    updatedAt = cursor.getLong(4),
+                )
+                UserLearningPolicy.normalize(record)?.let { out += it }
+            }
+        }
+        return out
+    }
+
+    fun listZh(limit: Int = 200): List<UserWordRecord> = loadZhEntries().take(limit.coerceAtLeast(0))
+
+    fun countZh(): Int {
+        db.rawQuery("SELECT COUNT(*) FROM zh", null).use { cursor ->
+            return if (cursor.moveToFirst()) cursor.getInt(0) else 0
+        }
+    }
+
     fun saveZh(row: LexRow) {
         db.execSQL(
-            "INSERT OR REPLACE INTO zh (text, syllables, letters, freq) VALUES (?, ?, ?, ?)",
-            arrayOf<Any>(row.text, row.syllables, row.letters, row.freq),
+            "INSERT OR REPLACE INTO zh (text, syllables, letters, freq, evidence, updated_at) VALUES (?, ?, ?, ?, ?, ?)",
+            arrayOf<Any>(row.text, row.syllables, row.letters, row.freq, 0, 0L),
+        )
+    }
+
+    fun saveZhEntry(record: UserWordRecord) {
+        db.execSQL(
+            "INSERT OR REPLACE INTO zh (text, syllables, letters, freq, evidence, updated_at) VALUES (?, ?, ?, ?, ?, ?)",
+            arrayOf<Any>(record.text, record.syllables, record.letters, 0, record.evidence, record.updatedAt),
+        )
+    }
+
+    fun pruneZh(maxRows: Int = UserLearningPolicy.MAX_WORDS) {
+        db.execSQL(
+            "DELETE FROM zh WHERE rowid NOT IN (SELECT rowid FROM zh ORDER BY evidence DESC, updated_at DESC LIMIT ?)",
+            arrayOf<Any>(maxRows.coerceAtLeast(0)),
         )
     }
 

@@ -27,6 +27,7 @@ import dev.cheng.keyboard.data.PrefKeys
 import dev.cheng.keyboard.data.Secrets
 import dev.cheng.keyboard.data.SqliteLexicon
 import dev.cheng.keyboard.data.UserStore
+import dev.cheng.keyboard.data.DictPackStore
 import dev.cheng.keyboard.data.decodeRecentClips
 import dev.cheng.keyboard.data.encodeRecentClips
 import dev.cheng.keyboard.data.installLexicon
@@ -36,7 +37,9 @@ import dev.cheng.keyboard.data.removeClip
 import dev.cheng.keyboard.data.settingsStore
 import dev.cheng.keyboard.data.themeMode
 import dev.cheng.keyboard.data.togglePinnedClip
+import dev.cheng.keyboard.engine.ChineseNgram
 import dev.cheng.keyboard.engine.Cmd
+import dev.cheng.keyboard.engine.CompositeLexicon
 import dev.cheng.keyboard.engine.Decode
 import dev.cheng.keyboard.engine.EngineAct
 import dev.cheng.keyboard.engine.EngineState
@@ -44,6 +47,7 @@ import dev.cheng.keyboard.engine.InputEngine
 import dev.cheng.keyboard.engine.LatinDecoder
 import dev.cheng.keyboard.engine.PinyinDecoder
 import dev.cheng.keyboard.engine.PoetryIndex
+import dev.cheng.keyboard.engine.UserLearningPolicy
 import dev.cheng.keyboard.engine.applyAskDraft
 import dev.cheng.keyboard.engine.dropLastGrapheme
 import dev.cheng.keyboard.engine.extractTrailingCjk
@@ -80,6 +84,7 @@ import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
@@ -160,6 +165,7 @@ class KeyboardController(
     private var fuzzy = false
     private var askModel = MODEL_FLASH
     private var userEpoch = 0L
+    private var lexiconEpoch = -1L
     private var calibLoaded = false
     private var calibEpoch = 0L
     @Volatile
@@ -192,8 +198,14 @@ class KeyboardController(
                 val epoch = prefs[PrefKeys.userEpoch] ?: 0L
                 if (epoch != userEpoch) {
                     userEpoch = epoch
-                    pinyin.clearUser()
-                    latin.clearUser()
+                    reloadUserState()
+                }
+                val nextLexiconEpoch = prefs[PrefKeys.lexiconEpoch] ?: 0L
+                if (lexiconEpoch < 0L) {
+                    lexiconEpoch = nextLexiconEpoch
+                } else if (nextLexiconEpoch != lexiconEpoch) {
+                    lexiconEpoch = nextLexiconEpoch
+                    reloadDictionaries()
                 }
                 val nextCalibEpoch = prefs[PrefKeys.calibEpoch] ?: 0L
                 if (!calibLoaded || nextCalibEpoch != calibEpoch) {
@@ -1331,6 +1343,7 @@ class KeyboardController(
         } else {
             action
         }
+        val explicitLearning = UserLearningPolicy.isExplicitLearning(act, engineState)
         val step = engine.reduce(engineState, act, enter)
         val clearOutcome = if (clearing) {
             bridge.clearInputWithOutcome(privateField = engineState.password || engineState.noLearn)
@@ -1407,14 +1420,22 @@ class KeyboardController(
         }
         if (!asking) {
             step.cmds.filterIsInstance<Cmd.LearnZh>().forEach { cmd ->
-                val letters = cmd.syllables.replace("'", "").replace(" ", "")
-                val freq = pinyin.learn(cmd.text, cmd.syllables, cmd.prevContext)
-                val bigrams = pinyin.bigramEntriesFor(cmd.prevContext, cmd.text)
-                if (freq > 0) {
-                    val row = dev.cheng.keyboard.model.LexRow(cmd.text, cmd.syllables.replace("'", " "), letters, freq)
-                    scope.launch(db) {
-                        users.saveZh(row)
-                        for ((prev, next, count) in bigrams) users.saveZhBigram(prev, next, count)
+                if (explicitLearning) {
+                    val record = pinyin.learnWord(cmd.text, cmd.syllables, cmd.prevContext)
+                    val bigrams = pinyin.bigramEntriesFor(cmd.prevContext, cmd.text)
+                    if (record != null) {
+                        scope.launch(db) {
+                            users.saveZhEntry(record)
+                            users.pruneZh()
+                            for ((prev, next, count) in bigrams) users.saveZhBigram(prev, next, count)
+                        }
+                    }
+                } else {
+                    val bigrams = pinyin.observeWord(cmd.text, cmd.syllables, cmd.prevContext)
+                    if (bigrams.isNotEmpty()) {
+                        scope.launch(db) {
+                            for ((prev, next, count) in bigrams) users.saveZhBigram(prev, next, count)
+                        }
                     }
                 }
             }
@@ -1668,12 +1689,26 @@ class KeyboardController(
                 PoetryIndex.parse(reader.readText())
             }
         }.getOrDefault(PoetryIndex.Empty)
+        fresh.ngram = runCatching {
+            val stream = runCatching { context.assets.open("dict/ngrams.tsv") }
+                .getOrElse { GZIPInputStream(context.assets.open("dict/ngrams.tsv.gz")) }
+            stream.bufferedReader(Charsets.UTF_8).use { reader ->
+                ChineseNgram.parse(reader.lineSequence())
+            }
+        }.getOrDefault(ChineseNgram.Empty)
         val file = installLexicon(context)
         if (file != null) {
             val sqlite = SQLiteDatabase.openDatabase(file.path, null, SQLiteDatabase.OPEN_READONLY)
-            fresh.lexicon = SqliteLexicon(sqlite)
+            val baseLexicon = SqliteLexicon(sqlite)
+            val disabled = runCatching {
+                val prefs = context.settingsStore.data.first()
+                DictPackStore.disabledSet(prefs[PrefKeys.disabledPacks])
+            }.getOrDefault(emptySet())
+            val packs = DictPackStore.loadAll(context, syllables)
+            val packRows = DictPackStore.enabledRows(packs, disabled)
+            fresh.lexicon = if (packRows.isEmpty()) baseLexicon else CompositeLexicon(baseLexicon, packRows)
         }
-        fresh.loadUser(users.loadZh())
+        fresh.loadUserEntries(users.loadZhEntries())
         fresh.loadUserBigrams(users.loadZhBigrams())
         pinyin = fresh
         runCatching {
@@ -1689,6 +1724,39 @@ class KeyboardController(
         }
         latin.loadUser(users.loadEn())
         latin.loadUserBigrams(users.loadEnBigrams())
+    }
+
+    private fun reloadUserState() {
+        pinyin.clearUser()
+        latin.clearUser()
+        scope.launch(db) {
+            val zh = runCatching { users.loadZhEntries() }.getOrDefault(emptyList())
+            val zhBigrams = runCatching { users.loadZhBigrams() }.getOrDefault(emptyList())
+            val en = runCatching { users.loadEn() }.getOrDefault(emptyList())
+            val enBigrams = runCatching { users.loadEnBigrams() }.getOrDefault(emptyList())
+            pinyin.loadUserEntries(zh)
+            pinyin.loadUserBigrams(zhBigrams)
+            latin.loadUser(en)
+            latin.loadUserBigrams(enBigrams)
+            withContext(Dispatchers.Main) {
+                if (engineState.raw.isNotEmpty() && engineState.language == Language.Chinese) {
+                    requestPinyin(engineState.raw)
+                }
+            }
+        }
+    }
+
+    private fun reloadDictionaries() {
+        scope.launch(db) {
+            runCatching { loadDictionaries() }
+            withContext(Dispatchers.Main) {
+                if (engineState.raw.isNotEmpty() && engineState.language == Language.Chinese) {
+                    requestPinyin(engineState.raw)
+                } else if (engineState.associating && engineState.candidates.isNotEmpty()) {
+                    publish()
+                }
+            }
+        }
     }
 
     private fun onClipboardChanged() {

@@ -59,6 +59,7 @@ class PinyinMiningTest {
         val d = PinyinDecoder(env.syllables).also {
             it.lexicon = lexicon
             it.latin = env.latin
+            it.ngram = env.ngram
         }
         val progress = File("build/reports/pinyin-progress.txt")
         progress.parentFile?.mkdirs()

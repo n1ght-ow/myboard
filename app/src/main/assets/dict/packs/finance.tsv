@@ -1,0 +1,43 @@
+# id=finance
+# name=金融理财
+# description=投资、财报、信贷与宏观经济术语
+# version=1
+# source=内置离线词包（人工整理）
+基金	ji jin	80000
+股票	gu piao	85000
+债券	zhai quan	80000
+理财	li cai	80000
+定期存款	ding qi cun kuan	75000
+活期存款	huo qi cun kuan	75000
+年化收益	nian hua shou yi	75000
+复利	fu li	80000
+净值型	jing zhi xing	70000
+风险评级	feng xian ping ji	70000
+资产配置	zi chan pei zhi	75000
+分散投资	fen san tou zi	70000
+止损	zhi sun	80000
+止盈	zhi ying	75000
+仓位	cang wei	75000
+加仓	jia cang	75000
+减仓	jian cang	75000
+市盈率	shi ying lv	80000
+市净率	shi jing lv	80000
+股息率	gu xi lv	75000
+资产负债表	zi chan fu zhai biao	75000
+利润表	li run biao	75000
+现金流量表	xian jin liu liang biao	75000
+毛利率	mao li lv	80000
+净利率	jing li lv	75000
+营收	ying shou	80000
+净利润	jing li run	80000
+融资融券	rong zi rong quan	70000
+杠杆	gang gan	75000
+通胀	tong zhang	80000
+降准	jiang zhun	75000
+加息	jia xi	80000
+汇率	hui lv	85000
+跨境支付	kua jing zhi fu	75000
+数字人民币	shu zi ren min bi	75000
+消费贷	xiao fei dai	70000
+房贷	fang dai	80000
+征信	zheng xin	80000

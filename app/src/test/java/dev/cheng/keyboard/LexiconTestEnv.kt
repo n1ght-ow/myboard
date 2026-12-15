@@ -1,5 +1,6 @@
 package dev.cheng.keyboard
 
+import dev.cheng.keyboard.engine.ChineseNgram
 import dev.cheng.keyboard.engine.LatinDecoder
 import dev.cheng.keyboard.model.LexRow
 import dev.cheng.keyboard.model.Lexicon
@@ -223,6 +224,7 @@ class LexiconTestEnv(
     val syllables: Set<String>,
     val lexicon: IndexedSqliteLexicon,
     val latin: LatinDecoder,
+    val ngram: ChineseNgram,
 ) {
     companion object {
         val shared: LexiconTestEnv by lazy { build() }
@@ -344,7 +346,10 @@ class LexiconTestEnv(
                     },
                 )
             }
-            return LexiconTestEnv(syllables, lexicon, latin)
+            val ngram = GZIPInputStream(resolveAsset("dict/ngrams.tsv.gz").inputStream()).bufferedReader(StandardCharsets.UTF_8).use { reader ->
+                ChineseNgram.parse(reader.lineSequence())
+            }
+            return LexiconTestEnv(syllables, lexicon, latin, ngram)
         }
     }
 }

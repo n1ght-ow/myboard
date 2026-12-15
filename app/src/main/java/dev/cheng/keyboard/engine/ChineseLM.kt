@@ -3,6 +3,7 @@ package dev.cheng.keyboard.engine
 import java.time.DayOfWeek
 import java.time.LocalDateTime
 import java.util.Locale
+import kotlin.math.ln
 
 /**
  * Local Chinese-language knowledge shared by candidate generation, sentence composition and
@@ -237,7 +238,7 @@ internal object ChineseLM {
         }
     }
 
-    fun associationHints(context: String): List<String> {
+    fun associationHints(context: String, ngram: ChineseNgram = ChineseNgram.Empty): List<String> {
         if (context.isBlank()) return emptyList()
         val ctx = extractTrailingCjk(context.trim(), maxChars = 4)
         if (ctx.isEmpty()) return emptyList()
@@ -252,13 +253,22 @@ internal object ChineseLM {
                 }
             }
         }
+        // Hand-curated hints come first; the local phrase table fills unseen contexts.
+        if (out.size < 16) {
+            for (hint in ngram.nextWords(context, 16)) {
+                if (hint != ctx && seen.add(hint)) {
+                    out += hint
+                    if (out.size >= 16) break
+                }
+            }
+        }
         return out
     }
 
     /** Bonus in effective score units for a candidate given the preceding Chinese context. */
-    fun contextBonus(context: String, text: String): Double {
+    fun contextBonus(context: String, text: String, ngram: ChineseNgram = ChineseNgram.Empty): Double {
         if (context.isEmpty() || text.isEmpty()) return 0.0
-        var bonus = collocationBonus(context, text)
+        var bonus = bestCollocation(context, text, ngram)
         val ctx = extractTrailingCjk(context, maxChars = 4)
         if (ctx.isNotEmpty()) {
             val last = ctx.last()
@@ -270,9 +280,9 @@ internal object ChineseLM {
     }
 
     /** Transition score used while composing sentences or abbreviated phrases. */
-    fun transitionBonus(prevText: String, nextText: String): Double {
+    fun transitionBonus(prevText: String, nextText: String, ngram: ChineseNgram = ChineseNgram.Empty): Double {
         if (prevText.isEmpty() || nextText.isEmpty()) return 0.0
-        return collocationBonus(prevText, nextText) + grammarTransition(prevText, nextText)
+        return bestCollocation(prevText, nextText, ngram) + grammarTransition(prevText, nextText)
     }
 
     /** Grammar score for de/地/得 inside a complete candidate sentence, in effective score units. */
@@ -311,6 +321,15 @@ internal object ChineseLM {
             if (text.startsWith(word, index)) return true
         }
         return false
+    }
+
+    private fun bestCollocation(prevText: String, nextText: String, ngram: ChineseNgram): Double {
+        val hand = collocationBonus(prevText, nextText)
+        if (ngram.size == 0) return hand
+        val weight = ngram.transition(prevText, nextText)
+        if (weight <= 0.0) return hand
+        val data = minOf(3.2, 0.45 + 0.62 * ln(1.0 + weight / 6.0))
+        return maxOf(hand, data)
     }
 
     private fun collocationBonus(prevText: String, nextText: String): Double {

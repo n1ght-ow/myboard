@@ -2,6 +2,7 @@ package dev.cheng.keyboard.settings
 
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
@@ -9,7 +10,9 @@ import android.os.Looper
 import android.provider.Settings
 import android.view.inputmethod.InputMethodManager
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -83,9 +86,13 @@ import androidx.datastore.preferences.core.edit
 import dev.cheng.keyboard.R
 import dev.cheng.keyboard.ai.MODEL_FLASH
 import dev.cheng.keyboard.ai.MODEL_PRO
+import dev.cheng.keyboard.data.DictPackStore
 import dev.cheng.keyboard.data.PrefKeys
 import dev.cheng.keyboard.data.Secrets
 import dev.cheng.keyboard.data.UserStore
+import dev.cheng.keyboard.engine.DictPack
+import dev.cheng.keyboard.engine.DictPackCodec
+import dev.cheng.keyboard.engine.UserWordRecord
 import dev.cheng.keyboard.data.settingsStore
 import dev.cheng.keyboard.data.themeMode
 import dev.cheng.keyboard.ime.ui.CheckIcon
@@ -293,6 +300,8 @@ private fun SettingsRoot(refreshTick: Int) {
                         SetupCard(context, imeStatus, colors)
                         TryFieldCard(colors)
                         LexiconAndUpdateSection(context, version, refreshTick, colors, scope)
+                        UserWordsCard(context, colors, scope)
+                        DictPacksCard(context, colors, scope)
                     }
                     Column(
                         Modifier.weight(1f),
@@ -311,6 +320,8 @@ private fun SettingsRoot(refreshTick: Int) {
                     AiConfigCard(context, current, scope, secrets, key, colors)
                 }
                 LexiconAndUpdateSection(context, version, refreshTick, colors, scope)
+                UserWordsCard(context, colors, scope)
+                DictPacksCard(context, colors, scope)
                 FooterNotice(colors)
             }
         }
@@ -918,6 +929,342 @@ private fun LexiconAndUpdateSection(
 
         CardDivider(colors)
         UpdateSection(context, version, refreshTick, colors)
+    }
+}
+
+@Composable
+private fun UserWordsCard(
+    context: Context,
+    colors: SettingsColors,
+    scope: CoroutineScope,
+) {
+    val prefs by context.settingsStore.data.collectAsState(initial = null)
+    val epoch = prefs?.get(PrefKeys.userEpoch) ?: 0L
+    var words by remember { mutableStateOf<List<UserWordRecord>>(emptyList()) }
+    var loaded by remember { mutableStateOf(false) }
+    var expanded by remember { mutableStateOf(false) }
+    var message by remember { mutableStateOf<String?>(null) }
+    var failure by remember { mutableStateOf<String?>(null) }
+
+    LaunchedEffect(epoch) {
+        words = withContext(Dispatchers.IO) {
+            runCatching { UserStore(context).listZh(300) }.getOrDefault(emptyList())
+        }
+        loaded = true
+    }
+
+    SettingsCard(colors) {
+        CardHeader(
+            title = "用户词管理",
+            subtitle = "只记录你主动纠正或手动组合的词；默认首选与空格上屏只更新上下文统计。",
+            colors = colors,
+        ) {
+            LockIcon(colors.accent, Modifier.size(17.dp), locked = true)
+        }
+        Spacer(Modifier.height(10.dp))
+        when {
+            !loaded -> StatusNote("正在读取本机用户词…", colors.subtle)
+            words.isEmpty() -> StatusNote("暂无用户词。", colors.subtle)
+            else -> {
+                val shown = if (expanded) words else words.take(12)
+                Text(
+                    if (expanded || words.size <= shown.size) "共 ${words.size} 条" else "共 ${words.size} 条，显示前 ${shown.size} 条",
+                    color = colors.subtle,
+                    fontSize = 12.5.sp,
+                )
+                Spacer(Modifier.height(6.dp))
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    for (word in shown) {
+                        Row(
+                            Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(10.dp))
+                                .background(colors.field)
+                                .padding(horizontal = 10.dp, vertical = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            Column(Modifier.weight(1f)) {
+                                Text(word.text, color = colors.text, fontSize = 14.5.sp, fontWeight = FontWeight.Medium)
+                                Text("${word.syllables} · 证据 ${word.evidence}", color = colors.subtle, fontSize = 11.5.sp)
+                            }
+                            Box(
+                                Modifier
+                                    .clip(RoundedCornerShape(8.dp))
+                                    .background(colors.dangerSoft)
+                                    .clickable {
+                                        failure = null
+                                        message = null
+                                        scope.launch {
+                                            val deleted = withContext(Dispatchers.IO) {
+                                                runCatching {
+                                                    UserStore(context).deleteZh(word.text)
+                                                    true
+                                                }.getOrDefault(false)
+                                            }
+                                            if (!deleted) {
+                                                failure = "删除失败，请稍后重试。"
+                                                return@launch
+                                            }
+                                            words = words.filterNot { it.text == word.text }
+                                            message = "已删除「${word.text}」"
+                                            val refreshed = runCatching {
+                                                context.settingsStore.edit { values ->
+                                                    values[PrefKeys.userEpoch] = (values[PrefKeys.userEpoch] ?: 0L) + 1L
+                                                }
+                                            }.isSuccess
+                                            if (!refreshed) {
+                                                failure = "词条已删除，但键盘刷新状态保存失败，请重新打开输入法。"
+                                            }
+                                        }
+                                    }
+                                    .padding(horizontal = 9.dp, vertical = 6.dp),
+                            ) {
+                                Text("删除", color = colors.danger, fontSize = 12.5.sp, fontWeight = FontWeight.Medium)
+                            }
+                        }
+                    }
+                }
+                if (words.size > 12) {
+                    Spacer(Modifier.height(8.dp))
+                    SmallChipButton(if (expanded) "收起" else "查看全部", colors) { expanded = !expanded }
+                }
+            }
+        }
+        failure?.let { StatusNote(it, colors.danger) }
+        message?.let { StatusNote(it, colors.accent) }
+    }
+}
+
+private fun readPackText(context: Context, uri: Uri): Pair<String?, String?> {
+    return runCatching {
+        val stream = context.contentResolver.openInputStream(uri) ?: return Pair(null, "无法读取所选文件")
+        stream.use { input ->
+            val buffer = java.io.ByteArrayOutputStream()
+            val chunk = ByteArray(8192)
+            var total = 0
+            while (true) {
+                val read = input.read(chunk)
+                if (read < 0) break
+                total += read
+                if (total > DictPackCodec.MAX_FILE_CHARS * 2) {
+                    return Pair(null, "词包文件过大（上限 ${DictPackCodec.MAX_FILE_CHARS / 1024} KB）")
+                }
+                buffer.write(chunk, 0, read)
+            }
+            if (buffer.size() == 0) return Pair(null, "所选文件为空")
+            val text = String(buffer.toByteArray(), Charsets.UTF_8)
+            if (text.length > DictPackCodec.MAX_FILE_CHARS) {
+                return Pair(null, "词包文件过大（上限 ${DictPackCodec.MAX_FILE_CHARS / 1024} KB）")
+            }
+            return Pair(text, null)
+        }
+    }.getOrElse { Pair(null, "读取文件失败，请重试") }
+}
+
+@Composable
+private fun DictPacksCard(
+    context: Context,
+    colors: SettingsColors,
+    scope: CoroutineScope,
+) {
+    val prefs by context.settingsStore.data.collectAsState(initial = null)
+    val disabledRaw = prefs?.get(PrefKeys.disabledPacks).orEmpty()
+    val disabled = remember(disabledRaw) { DictPackStore.disabledSet(disabledRaw) }
+    var packs by remember { mutableStateOf<List<DictPack>>(emptyList()) }
+    var loaded by remember { mutableStateOf(false) }
+    var refreshKey by remember { mutableIntStateOf(0) }
+    var message by remember { mutableStateOf<String?>(null) }
+    var failure by remember { mutableStateOf<String?>(null) }
+
+    LaunchedEffect(refreshKey) {
+        packs = withContext(Dispatchers.IO) {
+            runCatching {
+                val syllables = DictPackStore.readSyllables(context)
+                DictPackStore.loadAll(context, syllables)
+            }.getOrDefault(emptyList())
+        }
+        loaded = true
+    }
+
+    val importer = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        failure = null
+        message = null
+        scope.launch {
+            val (text, readError) = withContext(Dispatchers.IO) { readPackText(context, uri) }
+            if (text == null) {
+                failure = readError
+                return@launch
+            }
+            val parsed = withContext(Dispatchers.IO) {
+                runCatching {
+                    val syllables = DictPackStore.readSyllables(context)
+                    DictPackStore.importPack(context, text, syllables)
+                }.getOrNull()
+            }
+            val imported = parsed?.pack
+            if (parsed == null || imported == null) {
+                failure = parsed?.error ?: "保存词包失败，请检查存储空间"
+                return@launch
+            }
+            val saved = runCatching {
+                context.settingsStore.edit { values ->
+                    val next = DictPackStore.disabledSet(values[PrefKeys.disabledPacks]) - imported.id
+                    values[PrefKeys.disabledPacks] = DictPackStore.encodeDisabled(next)
+                    values[PrefKeys.lexiconEpoch] = (values[PrefKeys.lexiconEpoch] ?: 0L) + 1L
+                }
+            }.isSuccess
+            message = "已导入并启用「${imported.name}」（${imported.rows.size} 词）"
+            if (!saved) {
+                failure = "词包已导入，但启用状态保存失败，请重新打开输入法。"
+            }
+            refreshKey++
+        }
+    }
+
+    SettingsCard(colors) {
+        CardHeader(
+            title = "词库与热词",
+            subtitle = "离线场景词包，可启用或停用；支持导入本地 TSV 词包（不超过 ${DictPackCodec.MAX_FILE_CHARS / 1024} KB）。",
+            colors = colors,
+        ) {
+            GridIcon(colors.accent, Modifier.size(18.dp))
+        }
+        Spacer(Modifier.height(10.dp))
+        Row(
+            Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Text(
+                "共 ${packs.size} 个词包 · 已启用 ${packs.count { it.id !in disabled }} 个",
+                color = colors.subtle,
+                fontSize = 12.5.sp,
+                modifier = Modifier.weight(1f),
+            )
+            ActionButton("导入词包", primary = false, colors = colors) {
+                failure = null
+                message = null
+                importer.launch(arrayOf("*/*"))
+            }
+        }
+        Spacer(Modifier.height(8.dp))
+        if (!loaded) {
+            StatusNote("正在读取词包…", colors.subtle)
+        } else if (packs.isEmpty()) {
+            StatusNote("暂无可用词包。", colors.subtle)
+        } else {
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                for (pack in packs) {
+                    val enabled = pack.id !in disabled
+                    Column(
+                        Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(colors.field)
+                            .padding(horizontal = 11.dp, vertical = 9.dp),
+                    ) {
+                        Row(
+                            Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            Column(Modifier.weight(1f)) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                ) {
+                                    Text(pack.name, color = colors.text, fontSize = 14.5.sp, fontWeight = FontWeight.Medium)
+                                    StatusBadge(
+                                        label = if (pack.builtin) "内置" else "已导入",
+                                        bg = colors.accentSoft,
+                                        fg = colors.accent,
+                                    )
+                                    if (!enabled) {
+                                        StatusBadge(label = "已停用", bg = colors.field, fg = colors.subtle)
+                                    }
+                                }
+                                Text(
+                                    (if (pack.description.isNotBlank()) pack.description + " · " else "") + "${pack.rows.size} 词",
+                                    color = colors.subtle,
+                                    fontSize = 12.sp,
+                                    lineHeight = 17.sp,
+                                    modifier = Modifier.padding(top = 2.dp),
+                                )
+                            }
+                            Switch(
+                                checked = enabled,
+                                onCheckedChange = { nextEnabled ->
+                                    failure = null
+                                    message = null
+                                    scope.launch {
+                                        val saved = runCatching {
+                                            context.settingsStore.edit { values ->
+                                                val current = DictPackStore.disabledSet(values[PrefKeys.disabledPacks])
+                                                val next = if (nextEnabled) current - pack.id else current + pack.id
+                                                values[PrefKeys.disabledPacks] = DictPackStore.encodeDisabled(next)
+                                                values[PrefKeys.lexiconEpoch] = (values[PrefKeys.lexiconEpoch] ?: 0L) + 1L
+                                            }
+                                        }.isSuccess
+                                        if (saved) {
+                                            message = if (nextEnabled) "已启用「${pack.name}」" else "已停用「${pack.name}」"
+                                        } else {
+                                            failure = "保存词包状态失败，请稍后重试。"
+                                        }
+                                    }
+                                },
+                                colors = SwitchDefaults.colors(
+                                    checkedThumbColor = colors.onAccent,
+                                    checkedTrackColor = colors.accent,
+                                    uncheckedThumbColor = colors.subtle,
+                                    uncheckedTrackColor = colors.card,
+                                    uncheckedBorderColor = colors.fieldBorder,
+                                ),
+                            )
+                        }
+                        if (!pack.builtin) {
+                            Spacer(Modifier.height(6.dp))
+                            Box(
+                                Modifier
+                                    .clip(RoundedCornerShape(8.dp))
+                                    .background(colors.dangerSoft)
+                                    .clickable {
+                                        failure = null
+                                        message = null
+                                        scope.launch {
+                                            val removed = withContext(Dispatchers.IO) {
+                                                DictPackStore.deleteImported(context, pack.id)
+                                            }
+                                            if (!removed) {
+                                                failure = "移除失败，请稍后重试。"
+                                                return@launch
+                                            }
+                                            val saved = runCatching {
+                                                context.settingsStore.edit { values ->
+                                                    val next = DictPackStore.disabledSet(values[PrefKeys.disabledPacks]) - pack.id
+                                                    values[PrefKeys.disabledPacks] = DictPackStore.encodeDisabled(next)
+                                                    values[PrefKeys.lexiconEpoch] = (values[PrefKeys.lexiconEpoch] ?: 0L) + 1L
+                                                }
+                                            }.isSuccess
+                                            message = "已移除「${pack.name}」"
+                                            if (!saved) {
+                                                failure = "词包已移除，但键盘刷新状态保存失败，请重新打开输入法。"
+                                            }
+                                            refreshKey++
+                                        }
+                                    }
+                                    .padding(horizontal = 9.dp, vertical = 6.dp),
+                            ) {
+                                Text("移除", color = colors.danger, fontSize = 12.5.sp, fontWeight = FontWeight.Medium)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        failure?.let { StatusNote(it, colors.danger) }
+        message?.let { StatusNote(it, colors.accent) }
     }
 }
 

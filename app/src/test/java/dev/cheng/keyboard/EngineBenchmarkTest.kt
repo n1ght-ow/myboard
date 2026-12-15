@@ -1,5 +1,6 @@
 package dev.cheng.keyboard
 
+import dev.cheng.keyboard.engine.ChineseNgram
 import dev.cheng.keyboard.engine.Cmd
 import dev.cheng.keyboard.engine.EngineAct
 import dev.cheng.keyboard.engine.EngineState
@@ -356,6 +357,12 @@ class EngineBenchmarkTest {
             }
             Triple(syllables, lexicon, latin)
         }
+
+        private val sharedNgram by lazy {
+            GZIPInputStream(resolveAsset("dict/ngrams.tsv.gz").inputStream()).bufferedReader(StandardCharsets.UTF_8).use { reader ->
+                ChineseNgram.parse(reader.lineSequence())
+            }
+        }
     }
 
     private data class BenchCase(
@@ -373,6 +380,7 @@ class EngineBenchmarkTest {
         val decoder = PinyinDecoder(syllables).also {
             it.lexicon = lexicon
             it.latin = latin
+            it.ngram = sharedNgram
         }
 
         // 1. Automated corpus mining: top 2,000 multi-syllable phrases in lexicon.db
@@ -737,6 +745,7 @@ class EngineBenchmarkTest {
         val decoder = PinyinDecoder(syllables).also {
             it.lexicon = lexicon
             it.latin = latin
+            it.ngram = sharedNgram
         }
 
         // 1. Automated Mid-Typing Prefix Sweep on top 200 2..4-char phrases (last-letter-dropped & last-syllable-initial)
@@ -1038,6 +1047,7 @@ class EngineBenchmarkTest {
         val decoder = PinyinDecoder(syllables).also {
             it.lexicon = lexicon
             it.latin = latin
+            it.ngram = sharedNgram
         }
         val bestExact = HashMap<String, FullEntry>(180_000)
         val bestInitial = HashMap<String, FullEntry>(120_000)
@@ -1237,6 +1247,7 @@ class EngineBenchmarkTest {
         val decoder = PinyinDecoder(syllables).also {
             it.lexicon = lexicon
             it.latin = latin
+            it.ngram = sharedNgram
         }
 
         val report = ArrayList<String>(600)
@@ -1462,6 +1473,7 @@ class EngineBenchmarkTest {
         val decoder = PinyinDecoder(syllables).also {
             it.lexicon = lexicon
             it.latin = latin
+            it.ngram = sharedNgram
         }
         val report = ArrayList<String>(400)
         fun rate(hit: Int, total: Int): String =
@@ -1539,6 +1551,7 @@ class EngineBenchmarkTest {
         val decoder = PinyinDecoder(syllables).also {
             it.lexicon = lexicon
             it.latin = latin
+            it.ngram = sharedNgram
         }
         val cases = linkedMapOf(
             "bnquan" to "版权",
@@ -1591,6 +1604,7 @@ class EngineBenchmarkTest {
         val decoder = PinyinDecoder(syllables).also {
             it.lexicon = lexicon
             it.latin = latin
+            it.ngram = sharedNgram
             it.poetry = PoetryIndex.parse(poetryFile.readText())
         }
         assertEquals("床前明月光", decoder.decode("cqmyg", fuzzy = false).candidates.first().text)
@@ -1606,6 +1620,7 @@ class EngineBenchmarkTest {
         val decoder = PinyinDecoder(syllables).also {
             it.lexicon = lexicon
             it.latin = latin
+            it.ngram = sharedNgram
         }
         data class Probe(val split: String, val kind: String, val raw: String, val target: String)
         val best = lexicon.allEntries.asSequence()
@@ -1781,6 +1796,7 @@ class EngineBenchmarkTest {
         val decoder = PinyinDecoder(syllables).also {
             it.lexicon = counting
             it.latin = latin
+            it.ngram = sharedNgram
         }
         val report = listOf(
             "nihao", "women", "shijian", "zhongguo", "shijie", "jintian", "wangzhan",
@@ -1808,6 +1824,7 @@ class EngineBenchmarkTest {
         val decoder = PinyinDecoder(syllables).also {
             it.lexicon = lexicon
             it.latin = latin
+            it.ngram = sharedNgram
         }
         val entries = lexicon.allEntries.asSequence()
             .filter { it.nsy in 2..4 && it.row.letters.length in 5..16 && it.row.letters.all { c -> c in 'a'..'z' } && 'v' !in it.row.letters }
@@ -1860,6 +1877,7 @@ class EngineBenchmarkTest {
         val decoder = PinyinDecoder(syllables).also {
             it.lexicon = lexicon
             it.latin = latin
+            it.ngram = sharedNgram
         }
         val engine = InputEngine(latin)
         for ((raw, target) in listOf("woen" to "我们", "baoao" to "报告", "meyiou" to "没有", "buneeng" to "不能")) {
@@ -1891,6 +1909,7 @@ class EngineBenchmarkTest {
         val decoder = PinyinDecoder(syllables).also {
             it.lexicon = lexicon
             it.latin = latin
+            it.ngram = sharedNgram
         }
         data class Probe(val kind: String, val raw: String, val target: String)
         val entries = lexicon.allEntries.asSequence()
@@ -2011,6 +2030,7 @@ class EngineBenchmarkTest {
         val decoder = PinyinDecoder(syllables).also {
             it.lexicon = lexicon
             it.latin = latin
+            it.ngram = sharedNgram
         }
         val entries = lexicon.allEntries.asSequence()
             .filter { it.nsy in 2..4 && it.row.letters.length in 5..16 && it.row.letters.all { c -> c in 'a'..'z' } && 'v' !in it.row.letters }
@@ -2088,6 +2108,7 @@ class EngineBenchmarkTest {
         val decoder = PinyinDecoder(syllables).also {
             it.lexicon = lexicon
             it.latin = latin
+            it.ngram = sharedNgram
         }
         val entries = lexicon.allEntries.asSequence()
             .filter { it.nsy in 2..4 && it.row.letters.length in 5..16 && it.row.letters.all { c -> c in 'a'..'z' } && 'v' !in it.row.letters }
@@ -2142,6 +2163,7 @@ class EngineBenchmarkTest {
         val decoder = PinyinDecoder(syllables).also {
             it.lexicon = lexicon
             it.latin = latin
+            it.ngram = sharedNgram
         }
         val engine = InputEngine(latin)
         val phrases = lexicon.allEntries.asSequence()
@@ -2208,6 +2230,7 @@ class EngineBenchmarkTest {
         val decoder = PinyinDecoder(syllables).also {
             it.lexicon = lexicon
             it.latin = latin
+            it.ngram = sharedNgram
             it.learn("鱼", "yu")
         }
         val engine = InputEngine(latin)
@@ -2237,6 +2260,7 @@ class EngineBenchmarkTest {
         val decoder = PinyinDecoder(syllables).also {
             it.lexicon = lexicon
             it.latin = latin
+            it.ngram = sharedNgram
         }
         val cases = listOf(
             Triple("dianua", "地啊暖", "电话"),

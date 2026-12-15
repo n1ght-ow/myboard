@@ -440,10 +440,26 @@ class PinyinDecoder(syllables: Set<String>) {
     @Volatile
     var poetry: PoetryIndex = PoetryIndex.Empty
 
+    @Volatile
+    var ngram: ChineseNgram = ChineseNgram.Empty
+
     var nowProvider: () -> LocalDateTime = { LocalDateTime.now() }
 
-    private val user = mutableListOf<LexRow>()
+    private val user = LinkedHashMap<String, UserWordRecord>()
     private val userBigrams = HashMap<String, MutableMap<String, Int>>()
+
+    private fun nowMillis(): Long =
+        nowProvider().atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli()
+
+    private fun buildUserBoosts(records: List<UserWordRecord>, nowMs: Long): Map<String, Double> {
+        if (records.isEmpty()) return emptyMap()
+        val out = HashMap<String, Double>(records.size)
+        for (record in records) {
+            val boost = UserLearningPolicy.boost(record.evidence, record.updatedAt, nowMs)
+            if (boost > 0.0) out[UserLearningPolicy.key(record.text, record.letters)] = boost
+        }
+        return out
+    }
 
     fun decode(
         raw: String,
@@ -480,7 +496,16 @@ class PinyinDecoder(syllables: Set<String>) {
             .filter { keepWritten || !shattersIncompleteTail(it.parts, activeTrie) }
             .minOfOrNull { it.parts.size }
             ?: if (open.isEmpty()) letters.length.coerceAtLeast(1) else Int.MAX_VALUE
-        val book = Book(minFullSyllables, letters.length, keepWritten, checkCurrent, letters)
+        val userRecords = user.values.toList()
+        val book = Book(
+            minFullSyllables,
+            letters.length,
+            keepWritten,
+            checkCurrent,
+            letters,
+            userRecords,
+            buildUserBoosts(userRecords, nowMillis()),
+        )
 
         val chosen = ArrayList<Seg>(6)
         for (seg in full) {
@@ -989,13 +1014,16 @@ class PinyinDecoder(syllables: Set<String>) {
                 }
         }
 
-        user.asSequence()
+        val now = nowMillis()
+        user.values.asSequence()
             .filter { it.text.startsWith(text) && it.text.length > text.length }
-            .sortedByDescending { it.freq }
+            .sortedByDescending { ln(UserLearningPolicy.USER_BASE_FREQ.toDouble()) + UserLearningPolicy.boost(it.evidence, it.updatedAt, now) }
             .take(8)
-            .forEach { row ->
-                val tail = row.text.removePrefix(text)
-                if (tail.isNotEmpty() && seen.add(tail)) out += Candidate(tail, row.syllables, row.freq)
+            .forEach { record ->
+                val tail = record.text.removePrefix(text)
+                if (tail.isNotEmpty() && seen.add(tail)) {
+                    out += Candidate(tail, record.syllables, UserLearningPolicy.USER_BASE_FREQ)
+                }
             }
 
         lexicon.phrasesStarting(text, 20).forEach { row ->
@@ -1004,7 +1032,7 @@ class PinyinDecoder(syllables: Set<String>) {
         }
 
         if (out.size < 24) {
-            for (hint in ChineseLM.associationHints(text)) {
+            for (hint in ChineseLM.associationHints(text, ngram)) {
                 if (hint != text && seen.add(hint)) {
                     out += Candidate(hint, "", 500_000 - out.size)
                     if (out.size >= 24) break
@@ -1052,22 +1080,46 @@ class PinyinDecoder(syllables: Set<String>) {
         return out
     }
 
+    /** Explicit learning: evidence-bounded and kept separate from corpus frequency. */
     fun learn(text: String, syllables: String, prevContext: String = ""): Int {
-        val spelling = syllables.trim().replace("'", " ")
-        val letters = spelling.replace(" ", "")
-        if (text.isBlank() || letters.isBlank()) return 0
-        val prevFreq = user.firstOrNull { it.text == text && it.letters == letters }?.freq
-        val nextFreq = if (prevFreq == null) {
-            1_200_000_000
-        } else {
-            minOf(1_950_000_000, prevFreq + 2_000_000)
-        }
-        user.removeAll { it.text == text && it.letters == letters }
-        user.add(0, LexRow(text, spelling, letters, nextFreq))
+        val record = learnWord(text, syllables, prevContext) ?: return 0
+        return record.evidence
+    }
+
+    fun learnWord(text: String, syllables: String, prevContext: String = ""): UserWordRecord? {
+        val spelling = UserLearningPolicy.normalizeSyllables(syllables)
+        val letters = UserLearningPolicy.lettersOf(spelling)
+        if (text.isBlank() || letters.isBlank()) return null
+        val key = UserLearningPolicy.key(text.trim(), letters)
+        val now = nowMillis()
+        val next = UserLearningPolicy.reinforce(user[key], text, spelling, now) ?: return null
+        user.remove(key)
+        user[key] = next
+        pruneUser(now)
         val ctx = extractTrailingCjk(prevContext, maxChars = 4)
         if (ctx.isNotEmpty()) learnBigram(ctx, text)
-        return nextFreq
+        return user[key]
     }
+
+    /** Implicit commits only update bounded context statistics; no user word is created or boosted. */
+    fun observeWord(text: String, syllables: String, prevContext: String = ""): List<Triple<String, String, Int>> {
+        if (text.isBlank() || syllables.isBlank()) return emptyList()
+        val ctx = extractTrailingCjk(prevContext, maxChars = 4)
+        if (ctx.isEmpty()) return emptyList()
+        return learnBigram(ctx, text)
+    }
+
+    private fun pruneUser(now: Long) {
+        val kept = UserLearningPolicy.prune(user.values, now)
+        if (kept.size == user.size) return
+        val ids = kept.mapTo(HashSet()) { UserLearningPolicy.key(it.text, it.letters) }
+        val iterator = user.entries.iterator()
+        while (iterator.hasNext()) {
+            if (iterator.next().key !in ids) iterator.remove()
+        }
+    }
+
+    fun userWordRecords(): List<UserWordRecord> = user.values.toList()
 
     fun learnBigram(prevContext: String, text: String): List<Triple<String, String, Int>> {
         val ctx = extractTrailingCjk(prevContext, maxChars = 4)
@@ -1079,10 +1131,11 @@ class PinyinDecoder(syllables: Set<String>) {
         val updated = ArrayList<Triple<String, String, Int>>(keys.size)
         for (k in keys) {
             val bucket = userBigrams.getOrPut(k) { HashMap() }
-            val nextCount = (bucket[text] ?: 0) + 1
+            val nextCount = UserLearningPolicy.cappedBigramCount(bucket[text] ?: 0)
             bucket[text] = nextCount
             updated += Triple(k, text, nextCount)
         }
+        UserLearningPolicy.trimBigrams(userBigrams)
         return updated
     }
 
@@ -1104,13 +1157,14 @@ class PinyinDecoder(syllables: Set<String>) {
         for ((prev, next, count) in entries) {
             if (prev.isBlank() || next.isBlank() || count <= 0) continue
             val bucket = userBigrams.getOrPut(prev) { HashMap() }
-            bucket[next] = maxOf(bucket[next] ?: 0, count)
+            bucket[next] = minOf(UserLearningPolicy.MAX_BIGRAM_COUNT, maxOf(bucket[next] ?: 0, count))
         }
+        UserLearningPolicy.trimBigrams(userBigrams)
     }
 
     fun forget(text: String): Boolean {
         if (text.isBlank()) return false
-        val removedWord = user.removeAll { it.text == text }
+        val removedWord = user.values.removeAll { it.text == text }
         var removedBigram = userBigrams.remove(text) != null
         for (bucket in userBigrams.values) {
             if (bucket.remove(text) != null) removedBigram = true
@@ -1119,8 +1173,15 @@ class PinyinDecoder(syllables: Set<String>) {
     }
 
     fun loadUser(rows: List<LexRow>) {
+        loadUserEntries(rows.mapNotNull { UserLearningPolicy.fromLegacyRow(it) })
+    }
+
+    fun loadUserEntries(entries: List<UserWordRecord>) {
+        val kept = UserLearningPolicy.prune(entries, nowMillis())
         user.clear()
-        user.addAll(rows.sortedByDescending { it.freq })
+        for (record in kept) {
+            user[UserLearningPolicy.key(record.text, record.letters)] = record
+        }
     }
 
     fun clearUser() {
@@ -1160,6 +1221,8 @@ class PinyinDecoder(syllables: Set<String>) {
         private val keepWritten: Boolean,
         private val checkCurrent: () -> Unit,
         private val typedLetters: String = "",
+        private val userRecords: List<UserWordRecord> = emptyList(),
+        private val userBoosts: Map<String, Double> = emptyMap(),
     ) {
         private val cache = HashMap<String, List<LexRow>>()
         private val abbrevCache = HashMap<String, List<LexRow>>()
@@ -1401,7 +1464,7 @@ class PinyinDecoder(syllables: Set<String>) {
                                 val transitionBonus = if (prev.text.isEmpty()) {
                                     0.0
                                 } else {
-                                    ChineseLM.transitionBonus(prev.text, row.text) + userBigramTransition(prev.text, row.text)
+                                    ChineseLM.transitionBonus(prev.text, row.text, ngram) + userBigramTransition(prev.text, row.text)
                                 }
                                 found += AbbrevPiece(
                                     prev.text + row.text,
@@ -1479,14 +1542,39 @@ class PinyinDecoder(syllables: Set<String>) {
             return out.sortedByDescending { it.second }
         }
 
+        private fun baseUserRow(record: UserWordRecord): LexRow =
+            LexRow(record.text, record.syllables, record.letters, UserLearningPolicy.USER_BASE_FREQ)
+
+        private fun rowOrder(row: LexRow): Double {
+            val boost = userBoosts[UserLearningPolicy.key(row.text, row.letters)] ?: 0.0
+            return ln(row.freq.coerceAtLeast(1).toDouble()) + boost
+        }
+
+        private fun mergeUserRows(dict: List<LexRow>, extra: List<LexRow>): List<LexRow> {
+            if (extra.isEmpty()) return dict
+            val merged = LinkedHashMap<String, LexRow>(dict.size + extra.size)
+            for (row in dict) merged[row.text] = row
+            for (row in extra) if (row.text !in merged) merged[row.text] = row
+            return merged.values.sortedByDescending { rowOrder(it) }
+        }
+
         private fun initialsQuery(key: String, limit: Int, exactOnly: Boolean): List<LexRow> {
             checkCurrent()
             return abbrevCache.getOrPut("$exactOnly:$limit:$key") {
-                val fromUser = user.filter {
-                    val init = dev.cheng.keyboard.model.initialsOf(it.syllables)
+                val dict = lexicon.byInitials(key, limit, exactOnly = exactOnly)
+                val fromUser = userRecords.filter { record ->
+                    val init = dev.cheng.keyboard.model.initialsOf(record.syllables)
                     if (exactOnly) init == key else init.startsWith(key)
-                }
-                (fromUser + lexicon.byInitials(key, limit, exactOnly = exactOnly)).distinctBy { it.text to it.syllables }
+                }.map { baseUserRow(it) }
+                val merged = LinkedHashMap<String, LexRow>()
+                for (row in dict) merged[row.text + "\u0000" + row.syllables] = row
+                for (row in fromUser) merged.putIfAbsent(row.text + "\u0000" + row.syllables, row)
+                merged.values
+                    .sortedWith(
+                        compareByDescending<LexRow> { dev.cheng.keyboard.model.initialsOf(it.syllables) == key }
+                            .thenByDescending { rowOrder(it) },
+                    )
+                    .take(limit)
             }
         }
 
@@ -1503,7 +1591,11 @@ class PinyinDecoder(syllables: Set<String>) {
         // within the same syllable count and penalizing unrequested syllable splits or untyped extensions.
         fun effective(item: Scored): Double {
             val k = syllableCount(item).coerceAtLeast(1)
-            val perSyl = (item.score - FRAGMENT_PENALTY * (item.pieces - 1).coerceAtLeast(0)) / (k.toDouble() * k)
+            val boostKey = if (item.syllables.isBlank()) "" else {
+                UserLearningPolicy.key(item.text, item.syllables.replace(" ", ""))
+            }
+            val userBoost = if (boostKey.isEmpty()) 0.0 else (userBoosts[boostKey] ?: 0.0)
+            val perSyl = (item.score - FRAGMENT_PENALTY * (item.pieces - 1).coerceAtLeast(0)) / (k.toDouble() * k) + userBoost
             val minSyl = if (item.consumed == fullLength) minFullSyllables else Int.MAX_VALUE
             val extraSplits = if (minSyl < Int.MAX_VALUE && k > minSyl) k - minSyl else 0
             val splitUnit = if (minSyl == 1) SINGLE_SYLLABLE_SPLIT_PENALTY else SPLIT_PENALTY
@@ -1655,7 +1747,7 @@ class PinyinDecoder(syllables: Set<String>) {
                 if (reduplicatedAdverb && item.text == "地" && item.syllables == "de") {
                     bonus = maxOf(bonus, 18.0)
                 }
-                val chineseBonus = ChineseLM.contextBonus(cjkContext, item.text)
+                val chineseBonus = ChineseLM.contextBonus(cjkContext, item.text, ngram)
                 if (chineseBonus > 0.0) {
                     bonus += chineseBonus * k * k
                 }
@@ -2132,8 +2224,10 @@ class PinyinDecoder(syllables: Set<String>) {
             if (isExactWholeWord(item, letters)) return false
             val rowLetters = item.syllables.replace(" ", "")
             if (item.syllables.isNotBlank() && rowLetters == letters) {
-                // Same letters, more pieces: a fragmented composition never outranks the dictionary word
-                return item.pieces >= 2
+                // Same letters with extra pieces or a different syllable split (e.g. a learned
+                // "gan ju e" row for "ganjue"): a fragmented composition never outranks the
+                // exact dictionary word, regardless of how large its learned frequency is.
+                return item.pieces >= 2 || item.syllables != exact.syllables
             }
             // Touch evidence says the user hit a neighbouring key: leave repairs and completions alone
             if (protectRepairs) return false
@@ -2142,7 +2236,9 @@ class PinyinDecoder(syllables: Set<String>) {
             if (!allowGuesses) return false
             // u typed for ü is a supported input habit, so the ü reading may stay ahead
             if (isUmlautReading(item)) return false
-            // Completion or typo repair: only a far more frequent guess may stay ahead
+            // Completion or typo repair: only a far more frequent corpus word may stay ahead.
+            // User evidence is a bounded ranking boost and never inflates row frequency, so a
+            // learned word cannot bypass exact-word protection.
             return item.freq < exactFreqOf(exact) * EXACT_DOMINANCE_RATIO
         }
 
@@ -2278,7 +2374,7 @@ class PinyinDecoder(syllables: Set<String>) {
             if (bareInitialTail && normalizedParts.size < 6) {
                 longer += lexicon.spellingStarting(prefix, normalizedParts.size + 1, 12)
             }
-            longer += user.filter { extends(it, normalizedParts) }
+            longer += userRecords.filter { extends(baseUserRow(it), normalizedParts) }.map { baseUserRow(it) }
             for (row in longer) {
                 if (!extends(row, normalizedParts)) continue
                 val untyped = if (bareInitialTail) {
@@ -2459,7 +2555,7 @@ class PinyinDecoder(syllables: Set<String>) {
                             val transitionBonus = if (prev.text.isEmpty()) {
                                 0.0
                             } else {
-                                ChineseLM.transitionBonus(prev.text, row.text) + userBigramTransition(prev.text, row.text)
+                                ChineseLM.transitionBonus(prev.text, row.text, ngram) + userBigramTransition(prev.text, row.text)
                             }
                             val linearStep = spanLen * ln(row.freq.coerceAtLeast(1).toDouble()) + cohesion + timeBonus + clauseEndAdj + transitionBonus - singleCharPen - variantPen - stepPenalty
                             found += Piece(
@@ -2478,7 +2574,7 @@ class PinyinDecoder(syllables: Set<String>) {
                     for (prev in dp[end - 1]) {
                         for (row in bridgeRows) {
                             val stepPenalty = if (prev.pieces == 0) 0.0 else 5.5
-                            val transitionBonus = if (prev.text.isEmpty()) 0.0 else ChineseLM.transitionBonus(prev.text, row.text)
+                            val transitionBonus = if (prev.text.isEmpty()) 0.0 else ChineseLM.transitionBonus(prev.text, row.text, ngram)
                             val linearStep = ln(row.freq.coerceAtLeast(1).toDouble()) - 6.0 + transitionBonus - stepPenalty
                             found += Piece(
                                 prev.text + row.text,
@@ -2605,8 +2701,8 @@ class PinyinDecoder(syllables: Set<String>) {
                 if (!boostUser && dict.isNotEmpty()) {
                     dict
                 } else {
-                    val extra = user.filter { it.syllables == key }
-                    (extra + dict).distinctBy { it.text }.sortedByDescending { it.freq }
+                    val extra = userRecords.filter { it.syllables == key }.map { baseUserRow(it) }
+                    mergeUserRows(dict, extra)
                 }
             }
         }
@@ -2615,14 +2711,15 @@ class PinyinDecoder(syllables: Set<String>) {
             checkCurrent()
             val normalized = normalizePrefix(prefix)
             if (normalized.isEmpty()) return emptyList()
-            val fromUser = user.asSequence()
-                .filter { it.text.length == 1 && it.syllables.indexOf(' ') < 0 && it.syllables.startsWith(normalized) }
-                .toList()
             val fromDict = lexicon.charsStarting(normalized, 10)
                 .filter { it.text.length == 1 && it.syllables.startsWith(normalized) }
-            return (fromUser + fromDict)
+            val fromUser = userRecords.asSequence()
+                .filter { it.text.length == 1 && it.syllables.indexOf(' ') < 0 && it.syllables.startsWith(normalized) }
+                .map { baseUserRow(it) }
+                .toList()
+            return mergeUserRows(fromDict, fromUser)
                 .distinctBy { it.text }
-                .sortedByDescending { it.freq }
+                .sortedByDescending { rowOrder(it) }
                 .take(6)
         }
 
