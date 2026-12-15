@@ -4,10 +4,8 @@ import dev.cheng.keyboard.model.Candidate
 import dev.cheng.keyboard.model.LexRow
 import dev.cheng.keyboard.model.Lexicon
 import dev.cheng.keyboard.model.TouchSample
-import java.time.DayOfWeek
 import java.time.LocalDateTime
 import java.util.ArrayDeque
-import java.util.Locale
 import kotlin.math.ln
 
 data class Seg(val parts: List<String>, val partial: Boolean)
@@ -818,6 +816,9 @@ class PinyinDecoder(syllables: Set<String>) {
         if (cjkContext.isNotEmpty() && body.size > 1) {
             body = book.applyContext(body, cjkContext)
         }
+        if (body.size > 1) {
+            body = book.applyGrammar(body)
+        }
 
         if (body.size > 1) {
             body = book.applyExactDominance(body, letters, hasInformativeTouch)
@@ -966,7 +967,8 @@ class PinyinDecoder(syllables: Set<String>) {
             else -> best.preedit
         }
         val shown = if (text.endsWith("'") && !preedit.endsWith("'")) "$preedit'" else preedit
-        return Decode(shown, items.map { Candidate(it.text, it.syllables, it.freq, it.consumed) })
+        val distinctItems = items.distinctBy { it.text }
+        return Decode(shown, distinctItems.map { Candidate(it.text, it.syllables, it.freq, it.consumed) })
     }
 
     fun associate(text: String): List<Candidate> {
@@ -1001,12 +1003,11 @@ class PinyinDecoder(syllables: Set<String>) {
             if (tail.isNotEmpty() && seen.add(tail)) out += Candidate(tail, row.syllables, row.freq)
         }
 
-        if (out.size < 8) {
-            val hints = commonContinuations[text] ?: commonContinuations[text.takeLast(1)].orEmpty()
-            for (hint in hints) {
+        if (out.size < 24) {
+            for (hint in ChineseLM.associationHints(text)) {
                 if (hint != text && seen.add(hint)) {
-                    out += Candidate(hint, "", 100)
-                    if (out.size >= 12) break
+                    out += Candidate(hint, "", 500_000 - out.size)
+                    if (out.size >= 24) break
                 }
             }
         }
@@ -1128,37 +1129,7 @@ class PinyinDecoder(syllables: Set<String>) {
     }
 
     private fun quickExpressions(letters: String): List<String> {
-        return when (letters) {
-            "rq", "riqi" -> {
-                val now = nowProvider()
-                listOf(
-                    String.format(Locale.ROOT, "%04d-%02d-%02d", now.year, now.monthValue, now.dayOfMonth),
-                    "${now.year}年${now.monthValue}月${now.dayOfMonth}日",
-                    String.format(Locale.ROOT, "%04d/%02d/%02d", now.year, now.monthValue, now.dayOfMonth),
-                )
-            }
-            "sj", "shijian" -> {
-                val now = nowProvider()
-                listOf(
-                    String.format(Locale.ROOT, "%02d:%02d", now.hour, now.minute),
-                    String.format(Locale.ROOT, "%02d:%02d:%02d", now.hour, now.minute, now.second),
-                )
-            }
-            "xq", "xingqi" -> {
-                val day = when (nowProvider().dayOfWeek) {
-                    DayOfWeek.MONDAY -> "一"
-                    DayOfWeek.TUESDAY -> "二"
-                    DayOfWeek.WEDNESDAY -> "三"
-                    DayOfWeek.THURSDAY -> "四"
-                    DayOfWeek.FRIDAY -> "五"
-                    DayOfWeek.SATURDAY -> "六"
-                    DayOfWeek.SUNDAY -> "日"
-                }
-                val zhou = if (day == "日") "天" else day
-                listOf("星期$day", "周$zhou")
-            }
-            else -> emptyList()
-        }
+        return ChineseLM.quickPhrases(letters, nowProvider())
     }
 
     private data class Scored(
@@ -1427,11 +1398,16 @@ class PinyinDecoder(syllables: Set<String>) {
                             val prevIsDay = prev.text in dayPrefixes
                             for ((row, spanScore, spanExtra) in candidatesForSpan) {
                                 val collocationBonus = if (prevIsDay && row.text in dayCollocations) 4.2 else 0.0
+                                val transitionBonus = if (prev.text.isEmpty()) {
+                                    0.0
+                                } else {
+                                    ChineseLM.transitionBonus(prev.text, row.text) + userBigramTransition(prev.text, row.text)
+                                }
                                 found += AbbrevPiece(
                                     prev.text + row.text,
                                     joinSyl(prev.syllables, row.syllables),
                                     if (prev.text.isEmpty()) row.freq else minOf(prev.freq, row.freq),
-                                    prev.linearScore + spanScore + collocationBonus - stepPen,
+                                    prev.linearScore + spanScore + collocationBonus + transitionBonus - stepPen,
                                     prev.hasMulti || isMultiSpan,
                                     prev.pieces + 1,
                                     prev.extra + spanExtra,
@@ -1599,6 +1575,42 @@ class PinyinDecoder(syllables: Set<String>) {
             }
         }
 
+        private fun userBigramTransition(prevText: String, nextText: String): Double {
+            if (prevText.isEmpty() || nextText.isEmpty() || userBigrams.isEmpty()) return 0.0
+            var best = 0.0
+            val maxLen = minOf(2, prevText.length)
+            for (len in maxLen downTo 1) {
+                val bucket = userBigrams[prevText.takeLast(len)] ?: continue
+                val count = bucket[nextText] ?: continue
+                if (count > 0) {
+                    val bonus = 2.6 + 1.1 * ln((count + 1).toDouble())
+                    if (bonus > best) best = bonus
+                }
+            }
+            return best
+        }
+
+        fun applyGrammar(items: List<Scored>): List<Scored> {
+            if (items.size < 2) return items
+            val maxConsumed = items.maxOfOrNull { it.consumed } ?: return items
+            var changed = false
+            val rescored = items.mapIndexed { idx, item ->
+                if (idx >= 40 || item.typo || item.consumed < maxConsumed || item.text.length < 3) {
+                    item
+                } else {
+                    val gram = ChineseLM.grammarScore(item.text)
+                    if (gram == 0.0) {
+                        item
+                    } else {
+                        changed = true
+                        val k = syllableCount(item).coerceAtLeast(1)
+                        item.copy(score = item.score + gram * k * k)
+                    }
+                }
+            }
+            return if (changed) rank(rescored) else items
+        }
+
         fun applyContext(items: List<Scored>, cjkContext: String): List<Scored> {
             val maxConsumed = items.maxOfOrNull { it.consumed } ?: return items
             val suffixLengths = (1..minOf(3, cjkContext.length)).toList()
@@ -1642,6 +1654,10 @@ class PinyinDecoder(syllables: Set<String>) {
                 }
                 if (reduplicatedAdverb && item.text == "地" && item.syllables == "de") {
                     bonus = maxOf(bonus, 18.0)
+                }
+                val chineseBonus = ChineseLM.contextBonus(cjkContext, item.text)
+                if (chineseBonus > 0.0) {
+                    bonus += chineseBonus * k * k
                 }
                 if (bonus > 0.0) item.copy(score = item.score + bonus) else item
             }
@@ -2423,7 +2439,7 @@ class PinyinDecoder(syllables: Set<String>) {
                         var singleAddedForPrev = 0
                         for ((row, variantPen) in spanOptions) {
                             if (spanLen == 1 && parts.size > 1) {
-                                if (singleAddedForPrev >= 2) continue
+                                if (singleAddedForPrev >= 3) continue
                                 singleAddedForPrev++
                             }
                             val stepPenalty = if (prev.pieces == 0) 0.0 else 5.5
@@ -2440,7 +2456,12 @@ class PinyinDecoder(syllables: Set<String>) {
                             val cohesion = 1.8 * (spanLen - 1) + if (spanLen >= 4) 7.5 * (spanLen - 2) else 0.0
                             val timeBonus = if (spanLen == 2 && isTemporalPrefix(prev.text) && isClockHourWord(row.text)) 5.5 else 0.0
                             val clauseEndAdj = if (end == parts.size && parts.size >= 3 && spanLen == 1 && row.text == "把") -1.5 else 0.0
-                            val linearStep = spanLen * ln(row.freq.coerceAtLeast(1).toDouble()) + cohesion + timeBonus + clauseEndAdj - singleCharPen - variantPen - stepPenalty
+                            val transitionBonus = if (prev.text.isEmpty()) {
+                                0.0
+                            } else {
+                                ChineseLM.transitionBonus(prev.text, row.text) + userBigramTransition(prev.text, row.text)
+                            }
+                            val linearStep = spanLen * ln(row.freq.coerceAtLeast(1).toDouble()) + cohesion + timeBonus + clauseEndAdj + transitionBonus - singleCharPen - variantPen - stepPenalty
                             found += Piece(
                                 prev.text + row.text,
                                 joinSyl(prev.syllables, row.syllables),
@@ -2457,7 +2478,8 @@ class PinyinDecoder(syllables: Set<String>) {
                     for (prev in dp[end - 1]) {
                         for (row in bridgeRows) {
                             val stepPenalty = if (prev.pieces == 0) 0.0 else 5.5
-                            val linearStep = ln(row.freq.coerceAtLeast(1).toDouble()) - 6.0 - stepPenalty
+                            val transitionBonus = if (prev.text.isEmpty()) 0.0 else ChineseLM.transitionBonus(prev.text, row.text)
+                            val linearStep = ln(row.freq.coerceAtLeast(1).toDouble()) - 6.0 + transitionBonus - stepPenalty
                             found += Piece(
                                 prev.text + row.text,
                                 joinSyl(prev.syllables, row.syllables),
