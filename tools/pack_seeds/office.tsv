@@ -1,0 +1,41 @@
+# id=office
+# name=办公职场
+# description=会议、项目、审批等办公常用词
+# version=1
+# source=内置离线词包（人工整理）
+会议纪要	hui yi ji yao	80000
+项目排期	xiang mu pai qi	75000
+需求文档	xu qiu wen dang	80000
+上线时间	shang xian shi jian	75000
+迭代计划	die dai ji hua	75000
+任务拆解	ren wu chai jie	70000
+进度同步	jin du tong bu	75000
+风险预案	feng xian yu an	70000
+复盘报告	fu pan bao gao	75000
+周报	zhou bao	70000
+月报	yue bao	70000
+述职报告	shu zhi bao gao	75000
+绩效评估	ji xiao ping gu	75000
+年度总结	nian du zong jie	75000
+请假申请	qing jia shen qing	70000
+报销单	bao xiao dan	70000
+发票	fa piao	80000
+采购申请	cai gou shen qing	70000
+合同审批	he tong shen pi	75000
+日程安排	ri cheng an pai	75000
+待办事项	dai ban shi xiang	75000
+里程碑	li cheng bei	75000
+交付物	jiao fu wu	70000
+验收标准	yan shou biao zhun	75000
+需求评审	xu qiu ping shen	75000
+代码评审	dai ma ping shen	75000
+联调	lian tiao	70000
+灰度发布	hui du fa bu	75000
+回滚	hui gun	70000
+值班	zhi ban	70000
+工单	gong dan	70000
+客户成功	ke hu cheng gong	70000
+售前方案	shou qian fang an	70000
+商务谈判	shang wu tan pan	75000
+邮件抄送	you jian chao song	70000
+会议邀请	hui yi yao qing	70000

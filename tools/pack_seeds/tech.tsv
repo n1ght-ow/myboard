@@ -1,0 +1,44 @@
+# id=tech
+# name=科技数码
+# description=人工智能、软件工程与硬件术语
+# version=1
+# source=内置离线词包（人工整理）
+人工智能	ren gong zhi neng	90000
+机器学习	ji qi xue xi	85000
+深度学习	shen du xue xi	85000
+神经网络	shen jing wang luo	80000
+大语言模型	da yu yan mo xing	90000
+提示词	ti shi ci	80000
+向量数据库	xiang liang shu ju ku	75000
+检索增强	jian suo zeng qiang	70000
+微调	wei tiao	75000
+推理引擎	tui li yin qing	70000
+训练数据	xun lian shu ju	75000
+模型蒸馏	mo xing zheng liu	70000
+量化压缩	liang hua ya suo	70000
+端侧部署	duan ce bu shu	70000
+云原生	yun yuan sheng	75000
+容器编排	rong qi bian pai	70000
+微服务	wei fu wu	75000
+分布式	fen bu shi	80000
+消息队列	xiao xi dui lie	75000
+缓存穿透	huan cun chuan tou	65000
+数据库索引	shu ju ku suo yin	70000
+接口文档	jie kou wen dang	70000
+前端框架	qian duan kuang jia	70000
+后端服务	hou duan fu wu	70000
+持续集成	chi xu ji cheng	70000
+自动化测试	zi dong hua ce shi	75000
+代码仓库	dai ma cang ku	70000
+版本控制	ban ben kong zhi	75000
+开源协议	kai yuan xie yi	70000
+隐私计算	yin si ji suan	70000
+联邦学习	lian bang xue xi	70000
+区块链	qu kuai lian	80000
+物联网	wu lian wang	80000
+智能驾驶	zhi neng jia shi	75000
+激光雷达	ji guang lei da	70000
+芯片制程	xin pian zhi cheng	65000
+半导体	ban dao ti	80000
+操作系统	cao zuo xi tong	85000
+编译器	bian yi qi	75000

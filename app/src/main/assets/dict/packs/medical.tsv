@@ -1,8 +1,8 @@
 # id=medical
 # name=医疗健康
-# description=门诊、检查、用药与康复常用词
-# version=1
-# source=内置离线词包（人工整理）
+# description=临床、药品、检查与医疗常用词
+# version=2
+# source=内置离线词包（人工整理 + 雾凇拼音/THUOCL 扩展）
 门诊	men zhen	80000
 急诊	ji zhen	80000
 住院	zhu yuan	80000
@@ -38,3 +38,1768 @@
 康复	kang fu	80000
 医保	yi bao	85000
 挂号	gua hao	80000
+精神	jing shen	90000
+医院	yi yuan	89978
+死亡	si wang	89955
+医疗	yi liao	89932
+治疗	zhi liao	89910
+卫生	wei sheng	89887
+患者	huan zhe	89864
+疾病	ji bing	89842
+病人	bing ren	89819
+人体	ren ti	89796
+感染	gan ran	89774
+症状	zheng zhuang	89751
+医学	yi xue	89728
+诊断	zhen duan	89706
+医药	yi yao	89683
+防治	fang zhi	89660
+辐射	fu she	89638
+生物	sheng wu	89615
+吸收	xi shou	89592
+药物	yao wu	89570
+人民医院	ren min yi yuan	89547
+自杀	zi sha	89524
+医疗机构	yi liao ji gou	89502
+急救	ji jiu	89479
+残疾人	can ji ren	89456
+婴儿	ying er	89434
+血液	xue ye	89411
+皮肤	pi fu	89388
+复苏	fu su	89366
+临床	lin chuang	89343
+保健	bao jian	89320
+残疾	can ji	89298
+救护车	jiu hu che	89275
+抑制	yi zhi	89252
+视觉	shi jue	89230
+良性	liang xing	89207
+疫情	yi qing	89184
+身高	shen gao	89161
+多发	duo fa	89139
+中医	zhong yi	89116
+重组	chong zu	89093
+体内	ti nei	89071
+损伤	sun shang	89048
+消化	xiao hua	89025
+怀孕	huai yun	89003
+积水	ji shui	88980
+病毒	bing du	88957
+诊疗	zhen liao	88935
+心脏	xin zang	88912
+计划生育	ji hua sheng yu	88889
+体重	ti zhong	88867
+视角	shi jiao	88844
+恶性	e xing	88821
+神经	shen jing	88799
+癌症	ai zheng	88776
+骨折	gu zhe	88753
+致死	zhi si	88731
+消毒	xiao du	88708
+疲劳	pi lao	88685
+呼吸	hu xi	88663
+公共卫生	gong gong wei sheng	88640
+疼痛	teng tong	88617
+孕妇	yun fu	88595
+基因	ji yin	88572
+瘫痪	tan huan	88549
+昏迷	hun mi	88527
+伤口	shang kou	88504
+检疫	jian yi	88481
+糖尿病	tang niao bing	88459
+外科	wai ke	88436
+高血压	gao xue ya	88413
+心脏病	xin zang bing	88391
+卫生局	wei sheng ju	88368
+样品	yang pin	88345
+中毒	zhong du	88322
+肢体	zhi ti	88300
+睡眠	shui mian	88277
+生命力	sheng ming li	88254
+中药	zhong yao	88232
+生理	sheng li	88209
+大脑	da nao	88186
+肿瘤	zhong liu	88164
+发育	fa yu	88141
+按摩	an mo	88118
+乏力	fa li	88096
+呼吸道	hu xi dao	88073
+萎缩	wei suo	88050
+肌肉	ji rou	88028
+体质	ti zhi	88005
+器官	qi guan	87982
+发热	fa re	87960
+呕吐	ou tu	87937
+出血	chu xie	87914
+咳嗽	ke sou	87892
+发作	fa zuo	87869
+轮椅	lun yi	87846
+发烧	fa shao	87824
+传染病	chuan ran bing	87801
+头痛	tou tong	87778
+移植	yi zhi	87756
+细菌	xi jun	87733
+注射	zhu she	87710
+负荷	fu he	87688
+慢性	man xing	87665
+急性	ji xing	87642
+血管	xue guan	87620
+颈部	jing bu	87597
+视力	shi li	87574
+植入	zhi ru	87552
+诊治	zhen zhi	87529
+二氧化碳	er yang hua tan	87506
+监护	jian hu	87483
+维生素	wei sheng su	87461
+烧伤	shao shang	87438
+急救车	ji jiu che	87415
+创伤	chuang shang	87393
+分化	fen hua	87370
+细胞	xi bao	87347
+发病率	fa bing lv	87325
+头晕	tou yun	87302
+恶心	e xin	87279
+白血病	bai xue bing	87257
+外伤	wai shang	87234
+医疗保障	yi liao bao zhang	87211
+死亡率	si wang lv	87189
+新生儿	xin sheng er	87166
+艾滋病	ai zi bing	87143
+大腿	da tui	87121
+背部	bei bu	87098
+流泪	liu lei	87075
+腹泻	fu xie	87053
+抽样	chou yang	87030
+水污染	shui wu ran	87007
+医疗器械	yi liao qi xie	86985
+内科	nei ke	86962
+大拇指	da mu zhi	86939
+精神病	jing shen bing	86917
+脂肪	zhi fang	86894
+激光	ji guang	86871
+化验	hua yan	86849
+儿科	er ke	86826
+根治	gen zhi	86803
+生命体征	sheng ming ti zheng	86781
+防疫	fang yi	86758
+传染	chuan ran	86735
+窒息	zhi xi	86713
+体温	ti wen	86690
+畸形	ji xing	86667
+硬化	ying hua	86644
+蛋白质	dan bai zhi	86622
+骨头	gu tou	86599
+标本	biao ben	86576
+口腔	kou qiang	86554
+晚期	wan qi	86531
+错位	cuo wei	86508
+四肢	si zhi	86486
+肝脏	gan zang	86463
+主任医师	zhu ren yi shi	86440
+确诊病例	que zhen bing li	86418
+阳性	yang xing	86395
+高危	gao wei	86372
+献血	xian xue	86350
+后遗症	hou yi zheng	86327
+免疫力	mian yi li	86304
+鉴别	jian bie	86282
+胎儿	tai er	86259
+急诊科	ji zhen ke	86236
+低位	di wei	86214
+骨科	gu ke	86191
+复发	fu fa	86168
+遗传	yi chuan	86146
+输血	shu xie	86123
+慢性病	man xing bing	86100
+中风	zhong feng	86078
+失眠	shi mian	86055
+病因	bing yin	86032
+舌尖	she jian	86010
+脉络	mai luo	85987
+微生物	wei sheng wu	85964
+开裂	kai lie	85942
+竞争性	jing zheng xing	85919
+急救中心	ji jiu zhong xin	85896
+病变	bing bian	85874
+包扎	bao za	85851
+猝死	cu si	85828
+关节	guan jie	85805
+心痛	xin tong	85783
+衰竭	shuai jie	85760
+失明	shi ming	85737
+疗法	liao fa	85715
+剂量	ji liang	85692
+肾脏	shen zang	85669
+紧急救援	jin ji jiu yuan	85647
+擦伤	ca shang	85624
+低压	di ya	85601
+基本药物	ji ben yao wu	85579
+分娩	fen mian	85556
+缺氧	que yang	85533
+诱因	you yin	85511
+眼科	yan ke	85488
+眼眶	yan kuang	85465
+担架	dan jia	85443
+精神疾病	jing shen ji bing	85420
+挫伤	cuo shang	85397
+取样	qu yang	85375
+肠胃	chang wei	85352
+意外伤害	yi wai shang hai	85329
+安全防护	an quan fang hu	85307
+胶囊	jiao nang	85284
+应急办	ying ji ban	85261
+支架	zhi jia	85239
+妇产科	fu chan ke	85216
+综合征	zong he zheng	85193
+流产	liu chan	85171
+刺伤	ci shang	85148
+防风	fang feng	85125
+肺癌	fei ai	85103
+麻木	ma mu	85080
+解剖	jie pou	85057
+纱布	sha bu	85035
+抵抗力	di kang li	85012
+肺炎	fei yan	84989
+心血管	xin xue guan	84966
+免疫	mian yi	84944
+超负荷	chao fu he	84921
+隐性	yin xing	84898
+妇科	fu ke	84876
+食物中毒	shi wu zhong du	84853
+抑郁症	yi yu zheng	84830
+消退	xiao tui	84808
+抽样调查	chou yang diao cha	84785
+感染者	gan ran zhe	84762
+红肿	hong zhong	84740
+激素	ji su	84717
+分泌	fen mi	84694
+苍白	cang bai	84672
+炎症	yan zheng	84649
+乳腺癌	ru xian ai	84626
+咬伤	yao shang	84604
+残障	can zhang	84581
+异物	yi wu	84558
+烫伤	tang shang	84536
+腹痛	fu tong	84513
+骨骼	gu ge	84490
+疫病	yi bing	84468
+胸闷	xiong men	84445
+甲醛	jia quan	84422
+指甲	zhi jia	84400
+紊乱	wen luan	84377
+呼吸系统	hu xi xi tong	84354
+下肢	xia zhi	84332
+咽喉	yan hou	84309
+卫生监督	wei sheng jian du	84286
+内分泌	nei fen mi	84264
+疗程	liao cheng	84241
+休克	xiu ke	84218
+住院部	zhu yuan bu	84196
+软组织	ruan zu zhi	84173
+主治医师	zhu zhi yi shi	84150
+机能	ji neng	84127
+产后	chan hou	84105
+产科	chan ke	84082
+生物技术	sheng wu ji shu	84059
+复活	fu huo	84037
+大动脉	da dong mai	84014
+月经	yue jing	83991
+截肢	jie zhi	83969
+无偿献血	wu chang xian xie	83946
+性行为	xing xing wei	83923
+变异	bian yi	83901
+共生	gong sheng	83878
+肤色	fu se	83855
+针灸	zhen jiu	83833
+药物治疗	yao wu zhi liao	83810
+预防措施	yu fang cuo shi	83787
+生殖	sheng zhi	83765
+抽搐	chou chu	83742
+水灾	shui zai	83719
+麻痹	ma bi	83697
+肠道	chang dao	83674
+游离	you li	83651
+紫外线	zi wai xian	83629
+反射	fan she	83606
+血流	xue liu	83583
+先天性	xian tian xing	83561
+直接接触	zhi jie jie chu	83538
+撕裂	si lie	83515
+骨髓	gu sui	83493
+专科医院	zhuan ke yi yuan	83470
+肝癌	gan ai	83447
+毒素	du su	83425
+凹陷	ao xian	83402
+金门	jin men	83379
+阴性	yin xing	83357
+病理	bing li	83334
+白内障	bai nei zhang	83311
+伤疤	shang ba	83288
+脱水	tuo shui	83266
+刺痛	ci tong	83243
+职业病	zhi ye bing	83220
+药剂	yao ji	83198
+拇指	mu zhi	83175
+缝合	feng he	83152
+呼吸机	hu xi ji	83130
+制剂	zhi ji	83107
+县医院	xian yi yuan	83084
+神经系统	shen jing xi tong	83062
+敏感性	min gan xing	83039
+妊娠	ren shen	83016
+放射	fang she	82994
+止血	zhi xue	82971
+协和医院	xie he yi yuan	82948
+动脉	dong mai	82926
+幻觉	huan jue	82903
+便秘	bian mi	82880
+光滑	guang hua	82858
+生长发育	sheng zhang fa yu	82835
+黏膜	nian mo	82812
+尿液	niao ye	82790
+微量元素	wei liang yuan su	82767
+失调	shi tiao	82744
+高危人群	gao wei ren qun	82722
+医学观察	yi xue guan cha	82699
+知觉	zhi jue	82676
+颈椎	jing zhui	82654
+医德	yi de	82631
+疑似病例	yi si bing li	82608
+贫血	pin xue	82586
+气囊	qi nang	82563
+食指	shi zhi	82540
+坏死	huai si	82518
+嗅觉	xiu jue	82495
+生物学	sheng wu xue	82472
+突变	tu bian	82449
+营养不良	ying yang bu liang	82427
+神经外科	shen jing wai ke	82404
+气管	qi guan	82381
+皮肤病	pi fu bing	82359
+肋骨	lei gu	82336
+村卫生室	cun wei sheng shi	82313
+中枢	zhong shu	82291
+疫区	yi qu	82268
+重症监护	zhong zheng jian hu	82245
+社区医院	she qu yi yuan	82223
+人参	ren shen	82200
+近视	jin shi	82177
+口服	kou fu	82155
+精神障碍	jing shen zhang ai	82132
+医疗事故	yi liao shi gu	82109
+挥发性	hui fa xing	82087
+摄取	she qu	82064
+流行病学	liu xing bing xue	82041
+子宫	zi gong	82019
+早产	zao chan	81996
+灼伤	zhuo shang	81973
+临床表现	lin chuang biao xian	81951
+愈合	yu he	81928
+颅脑损伤	lu nao sun shang	81905
+软化	ruan hua	81883
+腰椎	yao zhui	81860
+超生	chao sheng	81837
+乙醇	yi chun	81815
+皮肤科	pi fu ke	81792
+临床医学	lin chuang yi xue	81769
+生物科技	sheng wu ke ji	81747
+肺结核	fei jie he	81724
+中草药	zhong cao yao	81701
+血型	xie xing	81679
+核酸	he suan	81656
+降压	jiang ya	81633
+矫治	jiao zhi	81610
+咀嚼	ju jue	81588
+采血	cai xie	81565
+健康档案	jian kang dang an	81542
+体征	ti zheng	81520
+胃癌	wei ai	81497
+预防为主	yu fang wei zhu	81474
+胆固醇	dan gu chun	81452
+推拿	tui na	81429
+传染性	chuan ran xing	81406
+听觉	ting jue	81384
+接种疫苗	jie zhong yi miao	81361
+微循环	wei xun huan	81338
+难产	nan chan	81316
+器官移植	qi guan yi zhi	81293
+病毒感染	bing du gan ran	81270
+中指	zhong zhi	81248
+静脉	jing mai	81225
+临界点	lin jie dian	81202
+薄膜	bo mo	81180
+干细胞	gan xi bao	81157
+理疗	li liao	81134
+临床试验	lin chuang shi yan	81112
+透析	tou xi	81089
+乡村医生	xiang cun yi sheng	81066
+间歇性	jian xie xing	81044
+免疫系统	mian yi xi tong	81021
+喷雾	pen wu	80998
+烧死	shao si	80976
+神经内科	shen jing nei ke	80953
+心率	xin lv	80930
+水肿	shui zhong	80908
+土壤污染	tu rang wu ran	80885
+县级医院	xian ji yi yuan	80862
+淋浴	lin yu	80840
+头皮	tou pi	80817
+失能	shi neng	80794
+伸展	shen zhan	80771
+变性	bian xing	80749
+抗体	kang ti	80726
+流感疫苗	liu gan yi miao	80703
+癫痫	dian xian	80681
+亚健康	ya jian kang	80658
+猕猴桃	mi hou tao	80635
+胃肠道	wei chang dao	80613
+溃疡	kui yang	80590
+塑化剂	su hua ji	80567
+血站	xie zhan	80545
+乳房	ru fang	80522
+性病	xing bing	80499
+潜意识	qian yi shi	80477
+避孕	bi yun	80454
+精子	jing zi	80431
+面罩	mian zhao	80409
+安眠药	an mian yao	80386
+控制措施	kong zhi cuo shi	80363
+绷带	beng dai	80341
+同源	tong yuan	80318
+神志不清	shen zhi bu qing	80295
+优生	you sheng	80273
+海豹	hai bao	80250
+兴奋剂	xing fen ji	80227
+体外	ti wai	80205
+脑出血	nao chu xie	80182
+精神科	jing shen ke	80159
+眩晕	xuan yun	80137
+四强	si qiang	80114
+氨基酸	an ji suan	80091
+挂号费	gua hao fei	80069
+心脑血管	xin nao xue guan	80046
+疫苗接种	yi miao jie zhong	80023
+复诊	fu zhen	80000
+植物人	zhi wu ren	79978
+聋哑	long ya	79955
+酸痛	suan tong	79932
+处方药	chu fang yao	79910
+偶发	ou fa	79887
+潜伏期	qian fu qi	79864
+解毒	jie du	79842
+传播途径	chuan bo tu jing	79819
+毛发	mao fa	79796
+消化系统	xiao hua xi tong	79774
+肾病	shen bing	79751
+浸润	jin run	79728
+外科手术	wai ke shou shu	79706
+肺病	fei bing	79683
+筋骨	jin gu	79660
+肩部	jian bu	79638
+表皮	biao pi	79615
+二氧化氮	er yang hua dan	79592
+鼻涕	bi ti	79570
+血小板	xue xiao ban	79547
+胃病	wei bing	79524
+角膜	jiao mo	79502
+骨髓移植	gu sui yi zhi	79479
+肝病	gan bing	79456
+裂纹	lie wen	79434
+喘息	chuan xi	79411
+鼻腔	bi qiang	79388
+心肺复苏	xin fei fu su	79366
+二级医院	er ji yi yuan	79343
+哺乳期	bu ru qi	79320
+变态	bian tai	79298
+产前	chan qian	79275
+胸腔	xiong qiang	79252
+功能障碍	gong neng zhang ai	79230
+登革热	deng ge re	79207
+绝症	jue zheng	79184
+口渴	kou ke	79161
+疼痛难忍	teng tong nan ren	79139
+无意识	wu yi shi	79116
+消炎	xiao yan	79093
+颜面	yan mian	79071
+宫颈癌	gong jing ai	79048
+瘙痒	sao yang	79025
+排泄	pai xie	79003
+胰岛素	yi dao su	78980
+泌尿外科	mi niao wai ke	78957
+心理治疗	xin li zhi liao	78935
+出生率	chu sheng lv	78912
+关节炎	guan jie yan	78889
+综合防治	zong he fang zhi	78867
+鼻梁	bi liang	78844
+乳腺	ru xian	78821
+肝硬化	gan ying hua	78799
+执业医师	zhi ye yi shi	78776
+空腹	kong fu	78753
+韩启德	han qi de	78731
+换气	huan qi	78708
+鼻炎	bi yan	78685
+成活	cheng huo	78663
+扭伤	niu shang	78640
+排泄物	pai xie wu	78617
+腹腔	fu qiang	78595
+脾胃	pi wei	78572
+综合症	zong he zheng	78549
+颈椎病	jing zhui bing	78527
+肝炎	gan yan	78504
+学名	xue ming	78481
+昏厥	hun jue	78459
+携带者	xie dai zhe	78436
+结核病	jie he bing	78413
+移位	yi wei	78391
+温度计	wen du ji	78368
+菌落总数	jun luo zong shu	78345
+梗阻	geng zu	78322
+疾患	ji huan	78300
+痉挛	jing luan	78277
+手足口病	shou zu kou bing	78254
+海马	hai ma	78232
+用药安全	yong yao an quan	78209
+毁容	hui rong	78186
+临床经验	lin chuang jing yan	78164
+试剂	shi ji	78141
+脑震荡	nao zhen dang	78118
+流行病	liu xing bing	78096
+经络	jing luo	78073
+鼻孔	bi kong	78050
+骨质疏松	gu zhi shu song	78028
+生育率	sheng yu lv	78005
+无菌	wu jun	77982
+健脾	jian pi	77960
+肋骨骨折	lei gu gu zhe	77937
+疗养院	liao yang yuan	77914
+甲醇	jia chun	77892
+显微镜	xian wei jing	77869
+甲状腺	jia zhuang xian	77846
+肺部感染	fei bu gan ran	77824
+味蕾	wei lei	77801
+疟疾	nve ji	77778
+缺血	que xie	77756
+寄生虫	ji sheng chong	77733
+窗口期	chuang kou qi	77710
+呼气	hu qi	77688
+药学	yao xue	77665
+湿热	shi re	77642
+成熟期	cheng shu qi	77620
+葡萄糖	pu tao tang	77597
+止痛	zhi tong	77574
+阴道	yin dao	77552
+盲道	mang dao	77529
+味觉	wei jue	77506
+显性	xian xing	77483
+亲子关系	qin zi guan xi	77461
+斑点	ban dian	77438
+血性	xie xing	77415
+脐带	qi dai	77393
+血栓	xie shuan	77370
+晕厥	yun jue	77347
+健康证	jian kang zheng	77325
+排便	pai bian	77302
+预防接种	yu fang jie zhong	77279
+张璐	zhang lu	77257
+充血	chong xue	77234
+皮疹	pi zhen	77211
+腹胀	fu zhang	77189
+气泡	qi pao	77166
+婚姻状况	hun yin zhuang kuang	77143
+膝关节	xi guan jie	77121
+假肢	jia zhi	77098
+橄榄油	gan lan you	77075
+润滑油	run hua you	77053
+退烧	tui shao	77030
+偏瘫	pian tan	77007
+血量	xie liang	76985
+真皮	zhen pi	76962
+中医科	zhong yi ke	76939
+交叉感染	jiao cha gan ran	76917
+前列腺	qian lie xian	76894
+卫生保健	wei sheng bao jian	76871
+肝功能	gan gong neng	76849
+食欲不振	shi yu bu zhen	76826
+脑血管	nao xue guan	76803
+毛细血管	mao xi xue guan	76781
+免疫功能	mian yi gong neng	76758
+血浆	xue jiang	76735
+肌腱	ji jian	76713
+大肠杆菌	da chang gan jun	76690
+耳鸣	er ming	76667
+抗菌	kang jun	76644
+药箱	yao xiang	76622
+告知义务	gao zhi yi wu	76599
+对症治疗	dui zheng zhi liao	76576
+肾功能	shen gong neng	76554
+检定	jian ding	76531
+增生	zeng sheng	76508
+口腔科	kou qiang ke	76486
+肿块	zhong kuai	76463
+放射线	fang she xian	76440
+雌激素	ci ji su	76418
+可卡因	ke ka yin	76395
+补肾	bu shen	76372
+肛门	gang men	76350
+亲子鉴定	qin zi jian ding	76327
+细菌感染	xi jun gan ran	76304
+疫情监测	yi qing jian ce	76282
+优生优育	you sheng you yu	76259
+结石	jie shi	76236
+头骨	tou gu	76214
+血库	xue ku	76191
+支气管炎	zhi qi guan yan	76168
+健康促进	jian kang cu jin	76146
+合作医疗	he zuo yi liao	76123
+基因组	ji yin zu	76100
+后脑	hou nao	76078
+冻伤	dong shang	76055
+医疗设施	yi liao she shi	76032
+生殖器	sheng zhi qi	76010
+病程	bing cheng	75987
+血清	xue qing	75964
+唾液	tuo ye	75942
+烧伤面积	shao shang mian ji	75919
+缓冲区	huan chong qu	75896
+颅骨	lu gu	75874
+淋巴	lin ba	75851
+颅内出血	lu nei chu xue	75828
+脑死亡	nao si wang	75805
+消化内科	xiao hua nei ke	75783
+病死率	bing si lv	75760
+梅毒	mei du	75737
+生理学	sheng li xue	75715
+狂犬病	kuang quan bing	75692
+体液	ti ye	75669
+心悸	xin ji	75647
+抗衰老	kang shuai lao	75624
+动脉硬化	dong mai ying hua	75601
+气短	qi duan	75579
+清热解毒	qing re jie du	75556
+高原反应	gao yuan fan ying	75533
+脑梗塞	nao geng se	75511
+性功能	xing gong neng	75488
+五脏	wu zang	75465
+转角	zhuan jiao	75443
+致病菌	zhi bing jun	75420
+吞咽	tun yan	75397
+卵巢	luan chao	75375
+鼻塞	bi sai	75352
+淤血	yu xue	75329
+霉菌	mei jun	75307
+霍乱	huo luan	75284
+传染源	chuan ran yuan	75261
+乙肝疫苗	yi gan yi miao	75239
+卵子	luan zi	75216
+补血	bu xie	75193
+注射器	zhu she qi	75171
+视网膜	shi wang mo	75148
+癌变	ai bian	75125
+避孕套	bi yun tao	75103
+大肠菌群	da chang jun qun	75080
+整形手术	zheng xing shou shu	75057
+暴饮暴食	bao yin bao shi	75035
+耳聋	er long	75012
+整形外科	zheng xing wai ke	74989
+触觉	chu jue	74966
+慢病	man bing	74944
+耐药性	nai yao xing	74921
+盆腔	pen qiang	74898
+膀胱	pang guang	74876
+活血	huo xie	74853
+胎盘	tai pan	74830
+医风	yi feng	74808
+湿疹	shi zhen	74785
+胸痛	xiong tong	74762
+节育	jie yu	74740
+食道	shi dao	74717
+羊水	yang shui	74694
+低血糖	di xue tang	74672
+心绞痛	xin jiao tong	74649
+生物医学	sheng wu yi xue	74626
+主动脉	zhu dong mai	74604
+检出率	jian chu lv	74581
+脂肪肝	zhi fang gan	74558
+循环系统	xun huan xi tong	74536
+麻疹	ma zhen	74513
+适应症	shi ying zheng	74490
+中医学	zhong yi xue	74468
+生物安全	sheng wu an quan	74445
+高位截瘫	gao wei jie tan	74422
+胃痛	wei tong	74400
+水生植物	shui sheng zhi wu	74377
+肠梗阻	chang geng zu	74354
+生长期	sheng zhang qi	74332
+白细胞	bai xi bao	74309
+耐药	nai yao	74286
+社区医疗	she qu yi liao	74264
+精液	jing ye	74241
+软骨	ruan gu	74218
+医院感染	yi yuan gan ran	74196
+营养学	ying yang xue	74173
+失语	shi yu	74150
+迈步	mai bu	74127
+心肺功能	xin fei gong neng	74105
+真菌	zhen jun	74082
+大肠	da chang	74059
+韧带	ren dai	74037
+三七	san qi	74014
+剖宫产	pou gong chan	73991
+小肠	xiao chang	73969
+超声波	chao sheng bo	73946
+尿素	niao su	73923
+消毒液	xiao du ye	73901
+药膏	yao gao	73878
+家族史	jia zu shi	73855
+排尿	pai niao	73833
+抗病毒	kang bing du	73810
+青紫	qing zi	73787
+灵芝	ling zhi	73765
+结核	jie he	73742
+带状	dai zhuang	73719
+加温	jia wen	73697
+蒲公英	pu gong ying	73674
+盐酸	yan suan	73651
+产卵	chan luan	73629
+脾脏	pi zang	73606
+腰痛	yao tong	73583
+痛风	tong feng	73561
+氯胺酮	lv an tong	73538
+前列腺癌	qian lie xian ai	73515
+腰围	yao wei	73493
+复位	fu wei	73470
+枝条	zhi tiao	73447
+精神失常	jing shen shi chang	73425
+当归	dang gui	73402
+狂躁	kuang zao	73379
+冬虫夏草	dong chong xia cao	73357
+粘膜	zhan mo	73334
+受体	shou ti	73311
+消毒剂	xiao du ji	73288
+易感人群	yi gan ren qun	73266
+肌肉萎缩	ji rou wei suo	73243
+肾结石	shen jie shi	73220
+光谱	guang pu	73198
+纤维素	xian wei su	73175
+板蓝根	ban lan gen	73152
+流涕	liu ti	73130
+结肠癌	jie chang ai	73107
+皮炎	pi yan	73084
+肾移植	shen yi zhi	73062
+瞳孔	tong kong	73039
+骨盆	gu pen	73016
+风湿病	feng shi bing	72994
+胃酸	wei suan	72971
+心肌	xin ji	72948
+染色体	ran se ti	72926
+致命伤	zhi ming shang	72903
+虚脱	xu tuo	72880
+碘盐	dian yan	72858
+神经病	shen jing bing	72835
+胃溃疡	wei kui yang	72812
+前臂	qian bi	72790
+免疫规划	mian yi gui hua	72767
+气喘	qi chuan	72744
+引子	yin zi	72722
+白加黑	bai jia hei	72699
+虎口	hu kou	72676
+血液透析	xue ye tou xi	72654
+牙龈	ya yin	72631
+黄芪	huang qi	72608
+遗传学	yi chuan xue	72586
+营养液	ying yang ye	72563
+市立医院	shi li yi yuan	72540
+抗菌药物	kang jun yao wu	72518
+避孕药	bi yun yao	72495
+拉塞尔	la sai er	72472
+基因突变	ji yin tu bian	72449
+供体	gong ti	72427
+条件反射	tiao jian fan she	72404
+狂犬疫苗	kuang quan yi miao	72381
+脱发	tuo fa	72359
+内伤	nei shang	72336
+血肿	xue zhong	72313
+安乐死	an le si	72291
+性状	xing zhuang	72268
+肺气肿	fei qi zhong	72245
+灭菌	mie jun	72223
+心衰	xin shuai	72200
+五行	wu xing	72177
+体格检查	ti ge jian cha	72155
+酵母	jiao mu	72132
+肿瘤科	zhong liu ke	72109
+高血糖	gao xue tang	72087
+社区康复	she qu kang fu	72064
+神经衰弱	shen jing shuai ruo	72041
+腹腔镜	fu qiang jing	72019
+枇杷	pi pa	71996
+红细胞	hong xi bao	71973
+药丸	yao wan	71951
+肿痛	zhong tong	71928
+陈冯富珍	chen feng fu zhen	71905
+痛经	tong jing	71883
+眼睑	yan jian	71860
+结扎	jie za	71837
+脱皮	tuo pi	71815
+糜烂	mi lan	71792
+野花	ye hua	71769
+感染率	gan ran lv	71747
+沉积物	chen ji wu	71724
+叶酸	ye suan	71701
+安神	an shen	71679
+青光眼	qing guang yan	71656
+创可贴	chuang ke tie	71633
+桑国卫	sang guo wei	71610
+口干	kou gan	71588
+传播媒介	chuan bo mei jie	71565
+胶原蛋白	jiao yuan dan bai	71542
+心律失常	xin lv shi chang	71520
+远程会诊	yuan cheng hui zhen	71497
+截面	jie mian	71474
+生存率	sheng cun lv	71452
+血友病	xue you bing	71429
+放射科	fang she ke	71406
+败血症	bai xue zheng	71384
+健忘	jian wang	71361
+青霉素	qing mei su	71338
+胆囊	dan nang	71316
+临床诊断	lin chuang zhen duan	71293
+眼药水	yan yao shui	71270
+生殖系统	sheng zhi xi tong	71248
+心理科	xin li ke	71225
+痢疾	li ji	71202
+脑膜炎	nao mo yan	71180
+白求恩	bai qiu en	71157
+支气管	zhi qi guan	71134
+黄疸	huang dan	71112
+憋气	bie qi	71089
+王卫平	wang wei ping	71066
+产前检查	chan qian jian cha	71044
+天花	tian hua	71021
+尿频	niao pin	70998
+脑病	nao bing	70976
+传统医学	chuan tong yi xue	70953
+尿急	niao ji	70930
+接触者	jie chu zhe	70908
+泌尿系统	mi niao xi tong	70885
+早期诊断	zao qi zhen duan	70862
+骨伤	gu shang	70840
+基因库	ji yin ku	70817
+阿胶	e jiao	70794
+食管	shi guan	70771
+世界卫生组织	shi jie wei sheng zu zhi	70749
+特异性	te yi xing	70726
+脊柱	ji zhu	70703
+内环境	nei huan jing	70681
+尿道	niao dao	70658
+黑芝麻	hei zhi ma	70635
+催眠	cui mian	70613
+子宫肌瘤	zi gong ji liu	70590
+归口管理	gui kou guan li	70567
+关节疼痛	guan jie teng tong	70545
+混浊	hun zhuo	70522
+宫颈	gong jing	70499
+非处方药	fei chu fang yao	70477
+原发性	yuan fa xing	70454
+海龙	hai long	70431
+糖浆	tang jiang	70409
+耐性	nai xing	70386
+喷嚏	pen ti	70363
+后放	hou fang	70341
+皮质	pi zhi	70318
+病原学	bing yuan xue	70295
+医学美容	yi xue mei rong	70273
+骨质	gu zhi	70250
+排卵	pai luan	70227
+脏腑	zang fu	70205
+红斑	hong ban	70182
+冠状动脉	guan zhuang dong mai	70159
+定神	ding shen	70137
+输卵管	shu luan guan	70114
+消化科	xiao hua ke	70091
+口蹄疫	kou ti yi	70069
+震颤	zhen chan	70046
+陈皮	chen pi	70023
+遗传性	yi chuan xing	70000
+注射剂	zhu she ji	69978
+血压计	xue ya ji	69955
+夹板	jia ban	69932
+洗胃	xi wei	69910
+改水	gai shui	69887
+沉香	chen xiang	69864
+法医学	fa yi xue	69842
+溺死	ni si	69819
+风油精	feng you jing	69796
+起病	qi bing	69774
+二甲苯	er jia ben	69751
+直肠	zhi chang	69728
+厌食	yan shi	69706
+化脓	hua nong	69683
+水解	shui jie	69660
+烦躁不安	fan zao bu an	69638
+纹身	wen shen	69615
+甲苯	jia ben	69592
+胃镜	wei jing	69570
+西京医院	xi jing yi yuan	69547
+安全范围	an quan fan wei	69524
+乳头	ru tou	69502
+胰腺	yi xian	69479
+嘉德	jia de	69456
+防疫站	fang yi zhan	69434
+股骨头	gu gu tou	69411
+遗传病	yi chuan bing	69388
+肾内科	shen nei ke	69366
+鼻咽癌	bi yan ai	69343
+党参	dang shen	69320
+介入治疗	jie ru zhi liao	69298
+治疗措施	zhi liao cuo shi	69275
+锁骨	suo gu	69252
+抑制剂	yi zhi ji	69230
+防护用品	fang hu yong pin	69207
+肉毒杆菌	rou du gan jun	69184
+肺活量	fei huo liang	69161
+沙门氏菌	sha men shi jun	69139
+妊娠期	ren shen qi	69116
+肩周炎	jian zhou yan	69093
+酒精中毒	jiu jing zhong du	69071
+胃炎	wei yan	69048
+前列腺炎	qian lie xian yan	69025
+硫化物	liu hua wu	69003
+化痰	hua tan	68980
+院前急救	yuan qian ji jiu	68957
+白痴	bai chi	68935
+母婴传播	mu ying chuan bo	68912
+阴茎	yin jing	68889
+咽拭子	yan shi zi	68867
+康复护理	kang fu hu li	68844
+气管炎	qi guan yan	68821
+甲状腺癌	jia zhuang xian ai	68799
+薄片	bao pian	68776
+人工授精	ren gong shou jing	68753
+阿司匹林	a si pi lin	68731
+上吐下泻	shang tu xia xie	68708
+黑豆	hei dou	68685
+根茎	gen jing	68663
+病征	bing zheng	68640
+半身不遂	ban shen bu sui	68617
+颧骨	quan gu	68595
+结痂	jie jia	68572
+龙骨	long gu	68549
+胆汁	dan zhi	68527
+阑尾炎	lan wei yan	68504
+阳痿	yang wei	68481
+肌肉酸痛	ji rou suan tong	68459
+颈动脉	jing dong mai	68436
+鼠疫	shu yi	68413
+脑神经	nao shen jing	68391
+硫化氢	liu hua qing	68368
+脑干	nao gan	68345
+咳痰	ke tan	68322
+静脉注射	jing mai zhu she	68300
+血红蛋白	xue hong dan bai	68277
+五官科	wu guan ke	68254
+致病性	zhi bing xing	68232
+自由基	zi you ji	68209
+睡眠障碍	shui mian zhang ai	68186
+神经末梢	shen jing mo shao	68164
+医疗废物	yi liao fei wu	68141
+受精卵	shou jing luan	68118
+神经细胞	shen jing xi bao	68096
+生物化学	sheng wu hua xue	68073
+生殖器官	sheng zhi qi guan	68050
+肿瘤细胞	zhong liu xi bao	68028
+医用耗材	yi yong hao cai	68005
+朱砂	zhu sha	67982
+经脉	jing mai	67960
+伤寒	shang han	67937
+冠状病毒	guan zhuang bing du	67914
+串珠	chuan zhu	67892
+心力衰竭	xin li shuai jie	67869
+人工流产	ren gong liu chan	67846
+高气压	gao qi ya	67824
+神经科	shen jing ke	67801
+缝针	feng zhen	67778
+便血	bian xie	67756
+治疗室	zhi liao shi	67733
+鼻部	bi bu	67710
+淋巴瘤	lin ba liu	67688
+茯苓	fu ling	67665
+妇科检查	fu ke jian cha	67642
+颅骨骨折	lu gu gu zhe	67620
+囊肿	nang zhong	67597
+血管收缩	xue guan shou suo	67574
+腹肌	fu ji	67552
+泌尿	mi niao	67529
+基底	ji di	67506
+咽炎	yan yan	67483
+黏液	nian ye	67461
+髋关节	kuan guan jie	67438
+晒伤	shai shang	67415
+椎间盘	zhui jian pan	67393
+血液制品	xue ye zhi pin	67370
+青蒿素	qing hao su	67347
+阴虚	yin xu	67325
+尿酸	niao suan	67302
+肾上腺素	shen shang xian su	67279
+凝血	ning xie	67257
+尸体解剖	shi ti jie pou	67234
+裂隙	lie xi	67211
+黄帝内经	huang di nei jing	67189
+云南白药	yun nan bai yao	67166
+冻疮	dong chuang	67143
+黑头	hei tou	67121
+肛肠	gang chang	67098
+反胃	fan wei	67075
+宿主	su zhu	67053
+劳损	lao sun	67030
+梦游	meng you	67007
+麻黄碱	ma huang jian	66985
+基因工程	ji yin gong cheng	66962
+复方	fu fang	66939
+膀胱癌	pang guang ai	66917
+拔牙	ba ya	66894
+百部	bai bu	66871
+伤风	shang feng	66849
+荨麻疹	xun ma zhen	66826
+钛合金	tai he jin	66803
+刮痧	gua sha	66781
+散光	san guang	66758
+血块	xie kuai	66735
+呼吸衰竭	hu xi shuai jie	66713
+常山	chang shan	66690
+物理治疗	wu li zhi liao	66667
+张琦	zhang qi	66644
+股骨	gu gu	66622
+截瘫	jie tan	66599
+结膜炎	jie mo yan	66576
+胆囊炎	dan nang yan	66554
+整形科	zheng xing ke	66531
+皮肤癌	pi fu ai	66508
+心肌炎	xin ji yan	66486
+骨关节	gu guan jie	66463
+骨病	gu bing	66440
+自律性	zi lv xing	66418
+五脏六腑	wu zang liu fu	66395
+冲剂	chong ji	66372
+气管插管	qi guan cha guan	66350
+血尿	xie niao	66327
+畏寒	wei han	66304
+生理盐水	sheng li yan shui	66282
+祛斑	qu ban	66259
+悬浮物	xuan fu wu	66236
+铅中毒	qian zhong du	66214
+大血管	da xue guan	66191
+脑炎	nao yan	66168
+内窥镜	nei kui jing	66146
+发育迟缓	fa yu chi huan	66123
+脊椎动物	ji zhui dong wu	66100
+上星	shang xing	66078
+大钟	da zhong	66055
+结肠	jie chang	66032
+听诊器	ting zhen qi	66010
+医学检验	yi xue jian yan	65987
+口臭	kou chou	65964
+干咳	gan ke	65942
+反渗透	fan shen tou	65919
+物理化学	wu li hua xue	65896
+药酒	yao jiu	65874
+静脉曲张	jing mai qu zhang	65851
+沃森	wo sen	65828
+命门	ming men	65805
+疱疹	pao zhen	65783
+体外循环	ti wai xun huan	65760
+应激	ying ji	65737
+地方病	di fang bing	65715
+斑块	ban kuai	65692
+保胎	bao tai	65669
+血吸虫病	xue xi chong bing	65647
+雪莲	xue lian	65624
+淋巴结	lin ba jie	65601
+肾炎	shen yan	65579
+肺水肿	fei shui zhong	65556
+质控	zhi kong	65533
+医疗垃圾	yi liao la ji	65511
+热敷	re fu	65488
+椎体	zhui ti	65465
+酸碱度	suan jian du	65443
+穿山甲	chuan shan jia	65420
+栓塞	shuan se	65397
+诊断试剂	zhen duan shi ji	65375
+破伤风	po shang feng	65352
+乳酸	ru suan	65329
+李时珍	li shi zhen	65307
+鹿角	lu jiao	65284
+腹股沟	fu gu gou	65261
+扇形	shan xing	65239
+肠炎	chang yan	65216
+水禽	shui qin	65193
+牙痛	ya tong	65171
+扁豆	bian dou	65148
+抗原	kang yuan	65125
+保护膜	bao hu mo	65103
+腋窝	ye wo	65080
+麻醉药	ma zui yao	65057
+椎骨	zhui gu	65035
+单发	dan fa	65012
+膨大	peng da	64989
+中耳炎	zhong er yan	64966
+性激素	xing ji su	64944
+高度近视	gao du jin shi	64921
+白果	bai guo	64898
+牡蛎	mu li	64876
+肺泡	fei pao	64853
+补液	bu ye	64830
+肾脏病	shen zang bing	64808
+造影	zao ying	64785
+外翻	wai fan	64762
+牙根	ya gen	64740
+鼻尖	bi jian	64717
+原种	yuan zhong	64694
+自由组合	zi you zu he	64672
+药盒	yao he	64649
+热水袋	re shui dai	64626
+样本量	yang ben liang	64604
+水痘	shui dou	64581
+活血化瘀	huo xue hua yu	64558
+麻醉剂	ma zui ji	64536
+禁忌症	jin ji zheng	64513
+人文地理	ren wen di li	64490
+蜈蚣	wu gong	64468
+接触面	jie chu mian	64445
+海星	hai xing	64422
+生命质量	sheng ming zhi liang	64400
+鼠药	shu yao	64377
+腰腿痛	yao tui tong	64354
+放射治疗	fang she zhi liao	64332
+早泄	zao xie	64309
+病从口入	bing cong kou ru	64286
+胸围	xiong wei	64264
+内出血	nei chu xue	64241
+医案	yi an	64218
+痤疮	cuo chuang	64196
+腰椎骨折	yao zhui gu zhe	64173
+精神萎靡	jing shen wei mi	64150
+频谱	pin pu	64127
+极化	ji hua	64105
+合家欢	he jia huan	64082
+现场研究	xian chang yan jiu	64059
+自我保健	zi wo bao jian	64037
+当阳	dang yang	64014
+麦芽	mai ya	63991
+泌尿科	mi niao ke	63969
+装死	zhuang si	63946
+受精	shou jing	63923
+声带	sheng dai	63901
+生长激素	sheng zhang ji su	63878
+帕金森病	pa jin sen bing	63855
+长生	chang sheng	63833
+心电监护	xin dian jian hu	63810
+扁桃体	bian tao ti	63787
+体温计	ti wen ji	63765
+胎记	tai ji	63742
+免疫细胞	mian yi xi bao	63719
+凝胶	ning jiao	63697
+慢性胃炎	man xing wei yan	63674
+口服液	kou fu ye	63651
+外展	wai zhan	63629
+口腔疾病	kou qiang ji bing	63606
+节律	jie lv	63583
+感染源	gan ran yuan	63561
+口腔医学	kou qiang yi xue	63538
+精神病学	jing shen bing xue	63515
+麻风病	ma feng bing	63493
+急性中毒	ji xing zhong du	63470
+免疫接种	mian yi jie zhong	63447
+退热	tui re	63425
+预防医学	yu fang yi xue	63402
+假体	jia ti	63379
+显微	xian wei	63357
+祛风	qu feng	63334
+胸骨	xiong gu	63311
+阉割	yan ge	63288
+抑菌	yi jun	63266
+望闻问切	wang wen wen qie	63243
+阈值	yu zhi	63220
+安睡	an shui	63198
+踝关节	huai guan jie	63175
+数据整理	shu ju zheng li	63152
+胰腺炎	yi xian yan	63130
+艾叶	ai ye	63107
+连翘	lian qiao	63084
+半衰期	ban shuai qi	63062
+雄黄	xiong huang	63039
+产前诊断	chan qian zhen duan	63016
+自卑感	zi bei gan	62994
+交叉点	jiao cha dian	62971
+打鼾	da han	62948
+低血压	di xue ya	62926
+盗汗	dao han	62903
+苯甲酸	ben jia suan	62880
+天麻	tian ma	62858
+亲缘关系	qin yuan guan xi	62835
+脱毛	tuo mao	62812
+安眠	an mian	62790
+淋病	lin bing	62767
+神威	shen wei	62744
+毒液	du ye	62722
+麻疹疫苗	ma zhen yi miao	62699
+基质	ji zhi	62676
+疝气	shan qi	62654
+阳虚	yang xu	62631
+活检	huo jian	62608
+碳酸钙	tan suan gai	62586
+罂粟壳	ying su ke	62563
+喷雾剂	pen wu ji	62540
+手杖	shou zhang	62518
+瘢痕	ban hen	62495
+西洋参	xi yang shen	62472
+鹿茸	lu rong	62449
+枸杞子	gou qi zi	62427
+毕业设计	bi ye she ji	62404
+麦冬	mai dong	62381
+脱出	tuo chu	62359
+撕裂伤	si lie shang	62336
+藏药	zang yao	62313
+死胎	si tai	62291
+哨点医院	shao dian yi yuan	62268
+磁石	ci shi	62245
+脑梗死	nao geng si	62223
+桑叶	sang ye	62200
+偏头痛	pian tou tong	62177
+协同作用	xie tong zuo yong	62155
+咽喉炎	yan hou yan	62132
+放血	fang xie	62109
+茴香	hui xiang	62087
+体虚	ti xu	62064
+钙化	gai hua	62041
+急性期	ji xing qi	62019
+胫骨	jing gu	61996
+顶盖	ding gai	61973
+果糖	guo tang	61951
+低热	di re	61928
+檀香	tan xiang	61905
+硫酸盐	liu suan yan	61883
+牙槽骨	ya cao gu	61860
+灌肠	guan chang	61837
+总氮	zong dan	61815
+蔷薇	qiang wei	61792
+转氨酶	zhuan an mei	61769
+气胸	qi xiong	61747
+口腔卫生	kou qiang wei sheng	61724
+酒窝	jiu wo	61701
+丹参	dan shen	61679
+耳鼻咽喉	er bi yan hou	61656
+黄连	huang lian	61633
+病毒病	bing du bing	61610
+会阴	hui yin	61588
+泻药	xie yao	61565
+食管癌	shi guan ai	61542
+柠檬酸	ning meng suan	61520
+水疱	shui pao	61497
+沙丁鱼	sha ding yu	61474
+华佗	hua tuo	61452
+菌株	jun zhu	61429
+发情	fa qing	61406
+多糖	duo tang	61384
+佩兰	pei lan	61361
+头盖骨	tou gai gu	61338
+外阴	wai yin	61316
+脑积水	nao ji shui	61293
+抗菌素	kang jun su	61270
+白喉	bai hou	61248
+血管瘤	xue guan liu	61225
+动物学	dong wu xue	61202
+牙周病	ya zhou bing	61180
+毛囊	mao nang	61157
+感染性	gan ran xing	61134
+粒细胞	li xi bao	61112
+蠕虫	ru chong	61089
+女贞	nv zhen	61066
+汗腺	han xian	61044
+瓣膜	ban mo	61021
+腹水	fu shui	60998
+肝细胞	gan xi bao	60976
+虚汗	xu han	60953
+人口学	ren kou xue	60930
+神道	shen dao	60908
+笑靥	xiao ye	60885
+脐带血	qi dai xue	60862
+油彩	you cai	60840
+脱敏	tuo min	60817
+中间体	zhong jian ti	60794
+脑水肿	nao shui zhong	60771
+苔藓	tai xian	60749
+硼砂	peng sha	60726
+静脉输液	jing mai shu ye	60703
+尖头	jian tou	60681
+雀斑	que ban	60658
+鼻翼	bi yi	60635
+心电	xin dian	60613
+白带	bai dai	60590
+衍生物	yan sheng wu	60567
+步态	bu tai	60545
+视神经	shi shen jing	60522
+石蜡	shi la	60499
+脱位	tuo wei	60477
+脾胃虚寒	pi wei xu han	60454
+十二指肠	shi er zhi chang	60431
+危害因素	wei hai yin su	60409
+靶点	ba dian	60386
+位点	wei dian	60363
+松脱	song tuo	60341
+溶化	rong hua	60318
+纤维化	xian wei hua	60295
+葛根	ge gen	60273
+骨龄	gu ling	60250
+虚寒	xu han	60227
+红眼病	hong yan bing	60205
+光点	guang dian	60182
+护理学	hu li xue	60159
+健康评估	jian kang ping gu	60137
+应激反应	ying ji fan ying	60114
+胸椎	xiong zhui	60091
+自发行为	zi fa xing wei	60069
+脑萎缩	nao wei suo	60046
+高脂血症	gao zhi xue zheng	60023
+病状	bing zhuang	60000
+拔火罐	ba huo guan	59978
+腰肌劳损	yao ji lao sun	59955
+免疫学	mian yi xue	59932
+心脏移植	xin zang yi zhi	59910
+肝火	gan huo	59887
+全身乏力	quan shen fa li	59864
+前庭	qian ting	59842
+美沙酮	mei sha tong	59819
+发情期	fa qing qi	59796
+空心胶囊	kong xin jiao nang	59774
+射精	she jing	59751
+母婴护理	mu ying hu li	59728
+蛋白粉	dan bai fen	59706
+软胶囊	ruan jiao nang	59683
+伊蚊	yi wen	59660
+脾胃虚弱	pi wei xu ruo	59638
+交感神经	jiao gan shen jing	59615
+关节点	guan jie dian	59592
+风疹	feng zhen	59570
+乳腺增生	ru xian zeng sheng	59547
+继发性	ji fa xing	59524
+阻遏	zu e	59502
+疯牛病	feng niu bing	59479
+血细胞	xue xi bao	59456
+绞痛	jiao tong	59434
+尿路感染	niao lu gan ran	59411
+吞咽困难	tun yan kun nan	59388
+小卫星	xiao wei xing	59366
+计划免疫	ji hua mian yi	59343
+基因变异	ji yin bian yi	59320
+肩胛骨	jian jia gu	59298
+触手	chu shou	59275
+阴囊	yin nang	59252
+杆菌	gan jun	59230
+毒理学	du li xue	59207
+麝香	she xiang	59184
+银翘片	yin qiao pian	59161
+漂白粉	piao bai fen	59139
+阴道炎	yin dao yan	59116
+副主任医师	fu zhu ren yi shi	59093
+克伦特罗	ke lun te luo	59071
+喉癌	hou ai	59048
+眼窝	yan wo	59025
+静脉血	jing mai xue	59003
+遗传疾病	yi chuan ji bing	58980
+耳垂	er chui	58957
+胰岛	yi dao	58935
+乳牙	ru ya	58912
+王冰	wang bing	58889
+乌鸡	wu ji	58867
+生地	sheng di	58844
+舌苔	she tai	58821
+黄芩	huang qin	58799
+中间层	zhong jian ceng	58776
+上段	shang duan	58753
+锁骨骨折	suo gu gu zhe	58731
+寄生虫病	ji sheng chong bing	58708
+防伪标志	fang wei biao zhi	58685
+鱼油	yu you	58663
+心律	xin lv	58640
+心律不齐	xin lv bu qi	58617
+聚氯乙烯	ju lv yi xi	58595
+肾癌	shen ai	58572
+侏儒	zhu ru	58549
+化学试剂	hua xue shi ji	58527
+浊度	zhuo du	58504
+蜂胶	feng jiao	58481
+打哈欠	da ha qian	58459
+筛检	shai jian	58436
+色盲	se mang	58413
+体重减轻	ti zhong jian qing	58391
+硝酸	xiao suan	58368
+输尿管	shu niao guan	58345
+螨虫	man chong	58322
+解剖学	jie pou xue	58300
+走行	zou xing	58277
+耐受性	nai shou xing	58254
+贴面	tie mian	58232
+氯霉素	lv mei su	58209
+胶囊剂	jiao nang ji	58186
+痱子	fei zi	58164
+解热	jie re	58141
+全身麻醉	quan shen ma zui	58118
+瓷牙	ci ya	58096
+螺钉	luo ding	58073
+抓痕	zhua hen	58050
+果胶	guo jiao	58028
+背板	bei ban	58005
+腹壁	fu bi	57982
+驱虫	qu chong	57960
+乳糖	ru tang	57937
+感冒咳嗽	gan mao ke sou	57914
+气孔	qi kong	57892
+血流量	xue liu liang	57869
+许强	xu qiang	57846
+尿失禁	niao shi jin	57824
+鼻咽	bi yan	57801
+自身免疫	zi shen mian yi	57778
+酒友	jiu you	57756
+上皮	shang pi	57733
+亚种	ya zhong	57710
+小脑	xiao nao	57688
+药物过敏	yao wu guo min	57665
+桔梗	jie geng	57642
+冷敷	leng fu	57620
+肺叶	fei ye	57597
+银杏叶	yin xing ye	57574
+生物制剂	sheng wu zhi ji	57552
+舒张	shu zhang	57529
+骨痛	gu tong	57506
+自然选择	zi ran xuan ze	57483
+菌落	jun luo	57461
+黑色素	hei se su	57438
+牙龈出血	ya yin chu xie	57415
+脾虚	pi xu	57393
+多指	duo zhi	57370
+白术	bai zhu	57347
+对照组	dui zhao zu	57325
+艾草	ai cao	57302
+红斑狼疮	hong ban lang chuang	57279
+胡桃	hu tao	57257
+早孕	zao yun	57234
+包皮	bao pi	57211
+地理学	di li xue	57189
+精神错乱	jing shen cuo luan	57166
+肠胃病	chang wei bing	57143
+黄柏	huang bai	57121
+黄飞鸿	huang fei hong	57098
+强化免疫	qiang hua mian yi	57075
+三阳	san yang	57053
+疫苗注射	yi miao zhu she	57030
+闭锁	bi suo	57007
+胃镜检查	wei jing jian cha	56985
+结节	jie jie	56962
+病理学	bing li xue	56939
+惊厥	jing jue	56917
+阿莫西林	a mo xi lin	56894
+刀柄	dao bing	56871
+牙齿松动	ya chi song dong	56849
+月经周期	yue jing zhou qi	56826
+远视	yuan shi	56803
+丘疹	qiu zhen	56781
+大英雄	da ying xiong	56758
+甘油三酯	gan you san zhi	56735
+螺旋藻	luo xuan zao	56713
+咯血	ka xie	56690
+盐度	yan du	56667
+接种率	jie zhong lv	56644
+胃胀	wei zhang	56622
+郁结	yu jie	56599
+小海	xiao hai	56576
+祛痘	qu dou	56554
+方剂	fang ji	56531
+成瘾性	cheng yin xing	56508
+相互交叉	xiang hu jiao cha	56486
+运动强度	yun dong qiang du	56463
+淮山	huai shan	56440
+莲蓬	lian peng	56418
+藏医	zang yi	56395
+麻黄	ma huang	56372
+氯化钠	lv hua na	56350
+苯酚	ben fen	56327
+西布曲明	xi bu qu ming	56304
+代谢紊乱	dai xie wen luan	56282
+学校卫生	xue xiao wei sheng	56259
+单眼	dan yan	56236
+广谱	guang pu	56214
+蒸馏水	zheng liu shui	56191
+息肉	xi rou	56168
+牙周炎	ya zhou yan	56146
+角膜移植	jiao mo yi zhi	56123
+通透性	tong tou xing	56100
+淋巴细胞	lin ba xi bao	56078
+基板	ji ban	56055
+心肌缺血	xin ji que xue	56032
+梗塞	geng se	56010
+内衬	nei chen	55987
+性腺	xing xian	55964
+熟地	shu di	55942
+黄金搭档	huang jin da dang	55919
+耳廓	er kuo	55896
+鼻骨	bi gu	55874
+十滴水	shi di shui	55851
+小儿外科	xiao er wai ke	55828
+水平面	shui ping mian	55805
+适者生存	shi zhe sheng cun	55783
+免疫反应	mian yi fan ying	55760
+蟾蜍	chan chu	55737
+虹膜	hong mo	55715
+闭经	bi jing	55692
+冷藏车	leng cang che	55669
+安慰剂	an wei ji	55647
+心理评估	xin li ping gu	55624
+硬膜	ying mo	55601
+核子	he zi	55579
+黄斑	huang ban	55556
+全科医学	quan ke yi xue	55533
+卒中	cu zhong	55511
+遗传物质	yi chuan wu zhi	55488
+神经损伤	shen jing sun shang	55465
+临床死亡	lin chuang si wang	55443
+血液传播	xie ye chuan bo	55420
+髋部	kuan bu	55397
+临床检验	lin chuang jian yan	55375
+人际沟通	ren ji gou tong	55352
+尿量	niao liang	55329
+血气胸	xue qi xiong	55307
+二代病例	er dai bing li	55284
+白蛋白	bai dan bai	55261
+出血点	chu xie dian	55239
+脓肿	nong zhong	55216
+眼压	yan ya	55193
+卵巢囊肿	luan chao nang zhong	55171
+夜尿	ye niao	55148
+肉桂	rou gui	55125
+心室	xin shi	55103
+鱼肝油	yu gan you	55080
+放射性物质	fang she xing wu zhi	55057
+剪接	jian jie	55035
+肠道病毒	chang dao bing du	55012
+杜仲	du zhong	54989
+肛肠科	gang chang ke	54966
+阑尾	lan wei	54944
+孙思邈	sun si miao	54921
+听诊	ting zhen	54898
+情绪反应	qing xu fan ying	54876
+王台	wang tai	54853
+疾病监测	ji bing jian ce	54830
+佛手	fo shou	54808
+子宫内膜	zi gong nei mo	54785
+松香	song xiang	54762
+平衡膳食	ping heng shan shi	54740
+发色	fa se	54717
+紧密连接	jin mi lian jie	54694
+食肉动物	shi rou dong wu	54672
+发汗	fa han	54649
+毒蛇咬伤	du she yao shang	54626
+水解蛋白	shui jie dan bai	54604
+出血热	chu xie re	54581
+乌梅	wu mei	54558
+病媒生物	bing mei sheng wu	54536
+李斯特	li si te	54513
+雄性激素	xiong xing ji su	54490
+无害化处理	wu hai hua chu li	54468
+七匹狼	qi pi lang	54445
+雪线	xue xian	54422
+鼻骨骨折	bi gu gu zhe	54400
+扁桃体炎	bian tao ti yan	54377
+指缝	zhi feng	54354
+红唇	hong chun	54332
+发育不全	fa yu bu quan	54309
+肝衰竭	gan shuai jie	54286
+肉瘤	rou liu	54264
+地理分布	di li fen bu	54241
+腰膝酸软	yao xi suan ruan	54218
+意识丧失	yi shi sang shi	54196
+瘀血	yu xie	54173
+肺挫伤	fei cuo shang	54150
+孕激素	yun ji su	54127
+探针	tan zhen	54105
+激光手术	ji guang shou shu	54082
+白癜风	bai dian feng	54059
+基础医学	ji chu yi xue	54037
+药物滥用	yao wu lan yong	54014
+救护站	jiu hu zhan	53991
+末梢神经	mo shao shen jing	53969
+结膜	jie mo	53946
+遗精	yi jing	53923
+多普勒	duo pu le	53901
+槐花	huai hua	53878
+汗毛	han mao	53855
+矫形	jiao xing	53833
+异型	yi xing	53810
+意识障碍	yi shi zhang ai	53787
+甲骨	jia gu	53765
+组织培养	zu zhi pei yang	53742
+电离辐射	dian li fu she	53719
+脑电图	nao dian tu	53697
+真菌感染	zhen jun gan ran	53674
+加碘盐	jia dian yan	53651
+嘌呤	piao ling	53629
+胆管	dan guan	53606
+湍流	tuan liu	53583
+补中益气	bu zhong yi qi	53561
+生命活动	sheng ming huo dong	53538
+异质	yi zhi	53515
+溶血	rong xie	53493
+煤尘	mei chen	53470
+干扰素	gan rao su	53447
+氢氧化钠	qing yang hua na	53425
+滑石粉	hua shi fen	53402
+组织细胞	zu zhi xi bao	53379
+骨外科	gu wai ke	53357
+卫生行政部门	wei sheng xing zheng bu men	53334
+乡镇卫生院	xiang zhen wei sheng yuan	53311
+疫点	yi dian	53288
+粘附	zhan fu	53266
+蛇咬伤	she yao shang	53243
+铸件	zhu jian	53220
+分蘖	fen nie	53198
+皮层	pi ceng	53175
+白芷	bai zhi	53152
+白纹伊蚊	bai wen yi wen	53130
+接触传播	jie chu chuan bo	53107
+青稞酒	qing ke jiu	53084
+前体	qian ti	53062
+甘薯	gan shu	53039
+肿瘤学	zhong liu xue	53016
+滑脱	hua tuo	52994
+热价	re jia	52971
+银屑病	yin xie bing	52948
+生活力	sheng huo li	52926
+皮下组织	pi xia zu zhi	52903
+共培养	gong pei yang	52880
+肺栓塞	fei shuan se	52858
+搏动	bo dong	52835
+碘缺乏病	dian que fa bing	52812
+川芎	chuan xiong	52790
+有机化学	you ji hua xue	52767
+肝损伤	gan sun shang	52744
+尿痛	niao tong	52722
+氟化物	fu hua wu	52699
+润肠通便	run chang tong bian	52676
+荣枯	rong ku	52654
+排尿困难	pai niao kun nan	52631
+良性肿瘤	liang xing zhong liu	52608
+鉴真	jian zhen	52586
+刘沅	liu yuan	52563
+何首乌	he shou wu	52540
+成熟阶段	cheng shu jie duan	52518
+双性恋	shuang xing lian	52495
+防护口罩	fang hu kou zhao	52472
+兴奋性	xing fen xing	52449
+局部麻醉	ju bu ma zui	52427
+康复医学	kang fu yi xue	52404
+房颤	fang chan	52381
+畸变	ji bian	52359
+腮腺炎	sai xian yan	52336
+咳喘	ke chuan	52313
+唇裂	chun lie	52291
+内径	nei jing	52268
+毒力	du li	52245
+濒死	bin si	52223
+运动区	yun dong qu	52200
+氧饱和度	yang bao he du	52177
+肿物	zhong wu	52155
+药理学	yao li xue	52132
+骨关节炎	gu guan jie yan	52109
+发际	fa ji	52087
+医学隔离	yi xue ge li	52064
+弯折	wan zhe	52041
+拔管	ba guan	52019
+参茸	shen rong	51996
+类固醇	lei gu chun	51973
+老死	lao si	51951
+青蒿	qing hao	51928
+颌骨	he gu	51905
+茎叶	jing ye	51883
+角膜炎	jiao mo yan	51860
+上唇	shang chun	51837
+尿血	niao xie	51815
+干尸	gan shi	51792
+角质层	jiao zhi ceng	51769
+软膏	ruan gao	51747
+副产物	fu chan wu	51724
+吴孟超	wu meng chao	51701
+病毒学	bing du xue	51679
+营养支持	ying yang zhi chi	51656
+心包	xin bao	51633
+热带鱼	re dai yu	51610
+神农氏	shen nong shi	51588
+依从性	yi cong xing	51565
+初潮	chu chao	51542
+多肽	duo tai	51520
+布洛芬	bu luo fen	51497
+拉丁语	la ding yu	51474
+肌肉注射	ji rou zhu she	51452
+冷冻保存	leng dong bao cun	51429
+止点	zhi dian	51406
+血色素	xue se su	51384
+风蚀	feng shi	51361
+牙冠	ya guan	51338
+脊柱炎	ji zhu yan	51316
+风寒感冒	feng han gan mao	51293
+吴谦	wu qian	51270
+热带农业	re dai nong ye	51248
+培养基	pei yang ji	51225
+慢性肝炎	man xing gan yan	51202
+百日咳	bai ri ke	51180
+热射病	re she bing	51157
+肾衰	shen shuai	51134
+张仲景	zhang zhong jing	51112
+芡实	qian shi	51089
+脑疝	nao shan	51066
+上皮细胞	shang pi xi bao	51044
+下颌骨	xia he gu	51021
+横断面	heng duan mian	50998
+链球菌	lian qiu jun	50976
+细丝	xi si	50953
+麦芽糖	mai ya tang	50930
+骨性	gu xing	50908
+柴胡	chai hu	50885
+癌前病变	ai qian bing bian	50862
+碘缺乏	dian que fa	50840
+脑干出血	nao gan chu xie	50817
+胸腔积液	xiong qiang ji ye	50794
+药品标准	yao pin biao zhun	50771
+安胎	an tai	50749
+骨盆骨折	gu pen gu zhe	50726
+决明子	jue ming zi	50703
+灼痛	zhuo tong	50681
+胸肌	xiong ji	50658
+皮肤感染	pi fu gan ran	50635
+临床护理	lin chuang hu li	50613
+人工晶体	ren gong jing ti	50590
+偏航	pian hang	50567
+卵磷脂	luan lin zhi	50545
+复合体	fu he ti	50522
+狂犬病毒	kuang quan bing du	50499
+循证医学	xun zheng yi xue	50477
+肺动脉	fei dong mai	50454
+试剂盒	shi ji he	50431
+封口机	feng kou ji	50409
+带状疱疹	dai zhuang pao zhen	50386
+煎药	jian yao	50363
+肾上腺	shen shang xian	50341
+酸败	suan bai	50318
+颈椎骨折	jing zhui gu zhe	50295
+麻风	ma feng	50273
+减脂	jian zhi	50250
+厚朴	hou po	50227
+曲美	qu mei	50205
+乙醚	yi mi	50182
+五味子	wu wei zi	50159
+心肌病	xin ji bing	50137
+黄皮	huang pi	50114
+失禁	shi jin	50091
+炎症反应	yan zheng fan ying	50069
+抽样误差	chou yang wu cha	50046
+显微外科	xian wei wai ke	50023
+蛇毒	she du	50000

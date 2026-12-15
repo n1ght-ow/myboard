@@ -1,0 +1,1993 @@
+# id=legal_ext
+# name=法律术语扩展包
+# description=官方扩展离线词包：民商、刑事、诉讼与合规法律术语
+# version=1
+# source=官方扩展离线词包（雾凇拼音/THUOCL 等开放词表整理）
+民法典	min fa dian	80000
+劳动合同	lao dong he tong	80000
+租赁合同	zu lin he tong	75000
+买卖合同	mai mai he tong	75000
+保密协议	bao mi xie yi	75000
+竞业限制	jing ye xian zhi	70000
+知识产权	zhi shi chan quan	85000
+商标注册	shang biao zhu ce	75000
+专利申请	zhuan li shen qing	75000
+著作权	zhu zuo quan	80000
+侵权责任	qin quan ze ren	75000
+违约责任	wei yue ze ren	75000
+不可抗力	bu ke kang li	75000
+争议解决	zheng yi jie jue	75000
+仲裁委员会	zhong cai wei yuan hui	75000
+诉讼	su song	80000
+起诉状	qi su zhuang	70000
+答辩状	da bian zhuang	70000
+证据链	zheng ju lian	70000
+举证责任	ju zheng ze ren	70000
+合规审查	he gui shen cha	75000
+数据合规	shu ju he gui	75000
+个人信息	ge ren xin xi	80000
+隐私政策	yin si zheng ce	80000
+用户协议	yong hu xie yi	80000
+免责声明	mian ze sheng ming	75000
+公司章程	gong si zhang cheng	75000
+股权转让	gu quan zhuan rang	75000
+尽职调查	jin zhi diao cha	75000
+法律意见书	fa lv yi jian shu	75000
+法律	fa lv	90000
+法院	fa yuan	89961
+法官	fa guan	89922
+律师	lv shi	89883
+仲裁	zhong cai	89843
+裁决	cai jue	89804
+判决	pan jue	89765
+起诉	qi su	89726
+辩护	bian hu	89686
+证据	zheng ju	89647
+罪名	zui ming	89608
+刑法	xing fa	89569
+民法	min fa	89529
+商法	shang fa	89490
+宪法	xian fa	89451
+行政法	xing zheng fa	89412
+赔偿	pei chang	89372
+侵权	qin quan	89333
+违约	wei yue	89294
+专利	zhuan li	89255
+商标	shang biao	89215
+公证	gong zheng	89176
+婚姻	hun yin	89137
+收养	shou yang	89098
+抵押	di ya	89058
+质押	zhi ya	89019
+担保	dan bao	88980
+债权	zhai quan	88941
+债务	zhai wu	88901
+条例	tiao li	88862
+法规	fa gui	88823
+规章	gui zhang	88784
+司法	si fa	88744
+合规	he gui	88705
+监管	jian guan	88666
+刑罚	xing fa	88627
+拘留	ju liu	88587
+逮捕	dai bu	88548
+取保候审	qu bao hou shen	88509
+缓刑	huan xing	88470
+减刑	jian xing	88430
+假释	jia shi	88391
+犯罪	fan zui	88352
+嫌疑	xian yi	88313
+受害	shou hai	88273
+管辖	guan xia	88234
+上诉	shang su	88195
+再审	zai shen	88156
+查封	cha feng	88116
+冻结	dong jie	88077
+拍卖	pai mai	88038
+破产	po chan	87999
+清算	qing suan	87959
+立法	li fa	87920
+执法	zhi fa	87881
+守法	shou fa	87842
+普法	pu fa	87802
+法治	fa zhi	87763
+法制	fa zhi	87724
+法典	fa dian	87685
+条款	tiao kuan	87645
+条文	tiao wen	87606
+签署	qian shu	87567
+履行	lv xing	87527
+解除	jie chu	87488
+撤销	che xiao	87449
+无效	wu xiao	87410
+效力	xiao li	87370
+期限	qi xian	87331
+时效	shi xiao	87292
+责任	ze ren	87253
+义务	yi wu	87213
+权利	quan li	87174
+权益	quan yi	87135
+纠纷	jiu fen	87096
+调解	tiao jie	87056
+和解	he jie	87017
+补偿	bu chang	86978
+罚金	fa jin	86939
+罚款	fa kuan	86899
+没收	mo shou	86860
+追缴	zhui jiao	86821
+抄袭	chao xi	86782
+盗版	dao ban	86742
+保密	bao mi	86703
+竞业	jing ye	86664
+劳动	lao dong	86625
+雇佣	gu yong	86585
+工伤	gong shang	86546
+抚养	fu yang	86507
+赡养	shan yang	86468
+财产	cai chan	86428
+分割	fen ge	86389
+遗嘱	yi zhu	86350
+遗产	yi chan	86311
+信托	xin tuo	86271
+鉴定	jian ding	86232
+勘验	kan yan	86193
+庭审	ting shen	86154
+陪审	pei shen	86114
+检察	jian cha	86075
+公安	gong an	86036
+警察	jing cha	85997
+监狱	jian yu	85957
+引渡	yin du	85918
+条约	tiao yue	85879
+国际法	guo ji fa	85840
+涉外	she wai	85800
+海商	hai shang	85761
+保险	bao xian	85722
+票据	piao ju	85683
+证券	zheng quan	85643
+期货	qi huo	85604
+银行	yin hang	85565
+招标	zhao biao	85526
+投标	tou biao	85486
+承包	cheng bao	85447
+租赁	zu lin	85408
+买卖	mai mai	85369
+借款	jie kuan	85329
+赠与	zeng yu	85290
+委托	wei tuo	85251
+代理	dai li	85211
+居间	ju jian	85172
+行纪	hang ji	85133
+合伙	he huo	85094
+公司	gong si	85054
+股东	gu dong	85015
+董事	dong shi	84976
+监事	jian shi	84937
+章程	zhang cheng	84897
+注册资本	zhu ce zi ben	84858
+转让	zhuan rang	84819
+增资	zeng zi	84780
+减资	jian zi	84740
+解散	jie san	84701
+注销	zhu xiao	84662
+登记	deng ji	84623
+许可	xu ke	84583
+处罚	chu fa	84544
+强制	qiang zhi	84505
+复议	fu yi	84466
+申诉	shen su	84426
+信访	xin fang	84387
+国家赔偿	guo jia pei chang	84348
+版权	ban quan	84309
+专利权	zhuan li quan	84269
+商标权	shang biao quan	84230
+肖像权	xiao xiang quan	84191
+隐私权	yin si quan	84152
+名誉权	ming yu quan	84112
+继承权	ji cheng quan	84073
+监护权	jian hu quan	84034
+抚养权	fu yang quan	83995
+赡养义务	shan yang yi wu	83955
+劳动法	lao dong fa	83916
+合同法	he tong fa	83877
+物权法	wu quan fa	83838
+侵权法	qin quan fa	83798
+知识产权法	zhi shi chan quan fa	83759
+民事	min shi	83720
+刑事	xing shi	83681
+行政诉讼	xing zheng su song	83641
+民事诉讼	min shi su song	83602
+刑事诉讼	xing shi su song	83563
+仲裁协议	zhong cai xie yi	83524
+调解协议	tiao jie xie yi	83484
+和解协议	he jie xie yi	83445
+补充协议	bu chong xie yi	83406
+保密条款	bao mi tiao kuan	83367
+竞业协议	jing ye xie yi	83327
+劳动合同法	lao dong he tong fa	83288
+社会保险法	she hui bao xian fa	83249
+公司法	gong si fa	83210
+破产法	po chan fa	83170
+证券法	zheng quan fa	83131
+银行法	yin hang fa	83092
+税法	shui fa	83053
+宪法修正案	xian fa xiu zheng an	83013
+行政法规	xing zheng fa gui	82974
+地方性法规	di fang xing fa gui	82935
+部门规章	bu men gui zhang	82895
+司法解释	si fa jie shi	82856
+指导案例	zhi dao an li	82817
+判例	pan li	82778
+案例	an li	82738
+法条	fa tiao	82699
+法理	fa li	82660
+法学家	fa xue jia	82621
+律师费	lv shi fei	82581
+诉讼费	su song fei	82542
+保全	bao quan	82503
+财产保全	cai chan bao quan	82464
+强制执行	qiang zhi zhi xing	82424
+失信	shi xin	82385
+被执行人	bei zhi xing ren	82346
+限制高消费	xian zhi gao xiao fei	82307
+失信被执行人	shi xin bei zhi xing ren	82267
+刑事责任	xing shi ze ren	82228
+民事责任	min shi ze ren	82189
+行政责任	xing zheng ze ren	82150
+连带责任	lian dai ze ren	82110
+过错责任	guo cuo ze ren	82071
+无过错责任	wu guo cuo ze ren	82032
+举证	ju zheng	81993
+质证	zhi zheng	81953
+证人	zheng ren	81914
+证言	zheng yan	81875
+鉴定结论	jian ding jie lun	81836
+勘验笔录	kan yan bi lu	81796
+庭审笔录	ting shen bi lu	81757
+判决书	pan jue shu	81718
+裁定书	cai ding shu	81679
+调解书	tiao jie shu	81639
+上诉状	shang su zhuang	81600
+规定	gui ding	81561
+监督	jian du	81522
+审查	shen cha	81482
+调查	diao cha	81443
+取证	qu zheng	81404
+争议	zheng yi	81365
+制裁	zhi cai	81325
+生效	sheng xiao	81286
+文书	wen shu	81247
+保险公司	bao xian gong si	81208
+上市公司	shang shi gong si	81168
+董事长	dong shi zhang	81129
+承担责任	cheng dan ze ren	81090
+责任感	ze ren gan	81051
+权利人	quan li ren	81011
+国家法律	guo jia fa lv	80972
+侵权行为	qin quan xing wei	80933
+证券市场	zheng quan shi chang	80894
+有限责任公司	you xian ze ren gong si	80854
+执法人员	zhi fa ren yuan	80815
+医疗保险	yi liao bao xian	80776
+保险合同	bao xian he tong	80737
+执行董事	zhi xing dong shi	80697
+侵犯版权	qin fan ban quan	80658
+注册商标	zhu ce shang biao	80619
+刑事辩护	xing shi bian hu	80579
+招标投标	zhao biao tou biao	80540
+证券交易所	zheng quan jiao yi suo	80501
+债权人	zhai quan ren	80462
+履行合同	lv xing he tong	80422
+责任保险	ze ren bao xian	80383
+债权债务	zhai quan zhai wu	80344
+保险代理	bao xian dai li	80305
+母公司	mu gong si	80265
+公司债	gong si zhai	80226
+公司董事会	gong si dong shi hui	80187
+债务人	zhai wu ren	80148
+合同约定	he tong yue ding	80108
+违约金	wei yue jin	80069
+法院强制执行	fa yuan qiang zhi zhi xing	80030
+仲裁裁决	zhong cai cai jue	79991
+转让合同	zhuan rang he tong	79951
+注销登记	zhu xiao deng ji	79912
+公司债券	gong si zhai quan	79873
+代理协议	dai li xie yi	79834
+中级人民法院	zhong ji ren min fa yuan	79794
+法律文件	fa lv wen jian	79755
+专利权人	zhuan li quan ren	79716
+变更登记	bian geng deng ji	79677
+保险条款	bao xian tiao kuan	79637
+民事纠纷	min shi jiu fen	79598
+承包经营	cheng bao jing ying	79559
+委托合同	wei tuo he tong	79520
+保险监管	bao xian jian guan	79480
+财产分割	cai chan fen ge	79441
+专利产品	zhuan li chan pin	79402
+股权转让协议	gu quan zhuan rang xie yi	79363
+最高人民法院	zui gao ren min fa yuan	79323
+专利侵权	zhuan li qin quan	79284
+犯罪团伙	fan zui tuan huo	79245
+遗产继承	yi chan ji cheng	79206
+法制办	fa zhi ban	79166
+强制措施	qiang zhi cuo shi	79127
+法律监督	fa lv jian du	79088
+登记制度	deng ji zhi du	79049
+保险单	bao xian dan	79009
+承担连带责任	cheng dan lian dai ze ren	78970
+商业保险	shang ye bao xian	78931
+公司合并	gong si he bing	78892
+中级法院	zhong ji fa yuan	78852
+保险金额	bao xian jin e	78813
+经济犯罪	jing ji fan zui	78774
+判决生效	pan jue sheng xiao	78735
+委托代理人	wei tuo dai li ren	78695
+民事案件	min shi an jian	78656
+仲裁机构	zhong cai ji gou	78617
+保险法	bao xian fa	78578
+继承遗产	ji cheng yi chan	78538
+专利法	zhuan li fa	78499
+保险经纪	bao xian jing ji	78460
+执行公务	zhi xing gong wu	78421
+产权登记	chan quan deng ji	78381
+执行逮捕	zhi xing dai bu	78342
+保险事故	bao xian shi gu	78303
+执法行为	zhi fa xing wei	78264
+转让方	zhuan rang fang	78224
+权利要求	quan li yao qiu	78185
+法律地位	fa lv di wei	78146
+法律职业	fa lv zhi ye	78106
+土地登记	tu di deng ji	78067
+诉讼保全	su song bao quan	78028
+剥夺政治权利	bo duo zheng zhi quan li	77989
+协议无效	xie yi wu xiao	77949
+民事裁定	min shi cai ding	77910
+执行和解	zhi xing he jie	77871
+法治国家	fa zhi guo jia	77832
+违约行为	wei yue xing wei	77792
+劳动用工	lao dong yong gong	77753
+法律文化	fa lv wen hua	77714
+遗产税	yi chan shui	77675
+妇女权益	fu nv quan yi	77635
+民事行为能力	min shi xing wei neng li	77596
+执行判决	zhi xing pan jue	77557
+判决执行	pan jue zhi xing	77518
+信用保险	xin yong bao xian	77478
+国际条约	guo ji tiao yue	77439
+侵权产品	qin quan chan pin	77400
+二审法院	er shen fa yuan	77361
+专利权无效	zhuan li quan wu xiao	77321
+债务承担	zhai wu cheng dan	77282
+保险费率	bao xian fei lv	77243
+无性婚姻	wu xing hun yin	77204
+国家开发银行	guo jia kai fa yin hang	77164
+合同诈骗	he tong zha pian	77125
+执法为民	zhi fa wei min	77086
+信访办	xin fang ban	77047
+婚前财产	hun qian cai chan	77007
+地方法规	di fang fa gui	76968
+治安处罚	zhi an chu fa	76929
+网络犯罪	wang luo fan zui	76890
+承包经营权	cheng bao jing ying quan	76850
+司法改革	si fa gai ge	76811
+贿赂犯罪	hui lu fan zui	76772
+强制拆迁	qiang zhi chai qian	76733
+委托辩护	wei tuo bian hu	76693
+继承法	ji cheng fa	76654
+抵押品	di ya pin	76615
+实施强制	shi shi qiang zhi	76576
+犯罪构成	fan zui gou cheng	76536
+转移登记	zhuan yi deng ji	76497
+经济担保	jing ji dan bao	76458
+强制执行效力	qiang zhi zhi xing xiao li	76419
+秉公执法	bing gong zhi fa	76379
+失业登记	shi ye deng ji	76340
+发生法律效力	fa sheng fa lv xiao li	76301
+证券业协会	zheng quan ye xie hui	76262
+强制性规定	qiang zhi xing gui ding	76222
+实用新型专利	shi yong xin xing zhuan li	76183
+海事法院	hai shi fa yuan	76144
+重新鉴定	chong xin jian ding	76105
+婚前协议	hun qian xie yi	76065
+执行机关	zhi xing ji guan	76026
+全权代理	quan quan dai li	75987
+银行承兑汇票	yin hang cheng dui hui piao	75948
+竞业禁止	jing ye jin zhi	75908
+辩护与代理	bian hu yu dai li	75869
+保险代理人	bao xian dai li ren	75830
+信托贷款	xin tuo dai kuan	75790
+专利制度	zhuan li zhi du	75751
+遗产分割	yi chan fen ge	75712
+刑事诉讼程序	xing shi su song cheng xu	75673
+著作权侵权	zhu zuo quan qin quan	75633
+保险范围	bao xian fan wei	75594
+专利申请权	zhuan li shen qing quan	75555
+执行监督	zhi xing jian du	75516
+许可证制度	xu ke zheng zhi du	75476
+法律网站	fa lv wang zhan	75437
+连带责任保证	lian dai ze ren bao zheng	75398
+委托执行	wei tuo zhi xing	75359
+次要责任	ci yao ze ren	75319
+房地产抵押	fang di chan di ya	75280
+履行地	lv xing de	75241
+强制执行措施	qiang zhi zhi xing cuo shi	75202
+赔偿范围	pei chang fan wei	75162
+农村土地承包	nong cun tu di cheng bao	75123
+网络警察	wang luo jing cha	75084
+证券承销	zheng quan cheng xiao	75045
+犯罪手段	fan zui shou duan	75005
+企业章程	qi ye zhang cheng	74966
+离婚协议书	li hun xie yi shu	74927
+供应合同	gong ying he tong	74888
+委托下单	wei tuo xia dan	74848
+首席律师	shou xi lv shi	74809
+委托授权	wei tuo shou quan	74770
+补偿贸易	bu chang mao yi	74731
+党员权利	dang yuan quan li	74691
+执行刑	zhi xing xing	74652
+下级法院	xia ji fa yuan	74613
+委托开发	wei tuo kai fa	74574
+缺席判决	que xi pan jue	74534
+委托招标	wei tuo zhao biao	74495
+专利信息	zhuan li xin xi	74456
+法制科	fa zhi ke	74417
+制度规范	zhi du gui fan	74377
+仲裁协议效力	zhong cai xie yi xiao li	74338
+指定管辖	zhi ding guan xia	74299
+专利权利要求	zhuan li quan li yao qiu	74260
+中止执行	zhong zhi zhi xing	74220
+立法宗旨	li fa zong zhi	74181
+抵押物登记	di ya wu deng ji	74142
+现场勘验	xian chang kan yan	74103
+婚姻继承纠纷	hun yin ji cheng jiu fen	74063
+工伤保险待遇	gong shang bao xian dai yu	74024
+执行通知书	zhi xing tong zhi shu	73985
+招标投标法	zhao biao tou biao fa	73946
+合同煤	he tong mei	73906
+委托物	wei tuo wu	73867
+执行员	zhi xing yuan	73828
+共同债务	gong tong zhai wu	73789
+委托调查	wei tuo diao cha	73749
+债务转移	zhai wu zhuan yi	73710
+回购协议	hui gou xie yi	73671
+信访制度	xin fang zhi du	73632
+股权转让款	gu quan zhuan rang kuan	73592
+协议收购	xie yi shou gou	73553
+行纪人	hang ji ren	73514
+诉前财产保全	su qian cai chan bao quan	73474
+中国知识产权	zhong guo zhi shi chan quan	73435
+部门管辖	bu men guan xia	73396
+犯罪未遂	fan zui wei sui	73357
+财产保全费	cai chan bao quan fei	73317
+加工合同	jia gong he tong	73278
+医疗事故鉴定	yi liao shi gu jian ding	73239
+市场分割	shi chang fen ge	73200
+假冒商标	jia mao shang biao	73160
+董事会授权	dong shi hui shou quan	73121
+合同示范文本	he tong shi fan wen ben	73082
+行纪合同	hang ji he tong	73043
+劳动争议处理	lao dong zheng yi chu li	73003
+委托关系	wei tuo guan xi	72964
+保险经纪人	bao xian jing ji ren	72925
+商业银行法	shang ye yin hang fa	72886
+受让股权	shou rang gu quan	72846
+行政强制执行	xing zheng qiang zhi zhi xing	72807
+民事法律行为	min shi fa lv xing wei	72768
+无效协议	wu xiao xie yi	72729
+时效制度	shi xiao zhi du	72689
+次代理	ci dai li	72650
+保险案例	bao xian an li	72611
+离婚财产分割	li hun cai chan fen ge	72572
+无形财产	wu xing cai chan	72532
+委托人民法院	wei tuo ren min fa yuan	72493
+公司债券发行	gong si zhai quan fa xing	72454
+执行担保	zhi xing dan bao	72415
+委托代理合同	wei tuo dai li he tong	72375
+合伙企业法	he huo qi ye fa	72336
+辩护词	bian hu ci	72297
+权利冲突	quan li chong tu	72258
+转让债权	zhuan rang zhai quan	72218
+银行保函	yin hang bao han	72179
+登记过户	deng ji guo hu	72140
+法律思维	fa lv si wei	72101
+权利和利益	quan li he li yi	72061
+房地产登记	fang di chan deng ji	72022
+承包经营合同	cheng bao jing ying he tong	71983
+履行法定职责	lv xing fa ding zhi ze	71944
+法律英语	fa lv ying yu	71904
+辩护权	bian hu quan	71865
+承包金	cheng bao jin	71826
+仲裁地	zhong cai di	71787
+直接代理	zhi jie dai li	71747
+犯罪中止	fan zui zhong zhi	71708
+外贸代理	wai mao dai li	71669
+法律价值	fa lv jia zhi	71630
+侵权行为法	qin quan xing wei fa	71590
+行政诉讼案件	xing zheng su song an jian	71551
+指定辩护	zhi ding bian hu	71512
+转委托	zhuan wei tuo	71473
+陪审员制度	pei shen yuan zhi du	71433
+终结执行	zhong jie zhi xing	71394
+责任分担	ze ren fen dan	71355
+诉讼参与人	su song can yu ren	71316
+执行罚	zhi xing fa	71276
+保险责任范围	bao xian ze ren fan wei	71237
+反渎职侵权	fan du zhi qin quan	71198
+财产保险合同	cai chan bao xian he tong	71158
+时效中断	shi xiao zhong duan	71119
+路政执法	lu zheng zhi fa	71080
+权利范围	quan li fan wei	71041
+专利合作条约	zhuan li he zuo tiao yue	71001
+强制法	qiang zhi fa	70962
+自己代理	zi ji dai li	70923
+刑事裁定书	xing shi cai ding shu	70884
+权利本位	quan li ben wei	70844
+瑕疵担保	xia ci dan bao	70805
+委托监护	wei tuo jian hu	70766
+律师收费	lv shi shou fei	70727
+撤销判决	che xiao pan jue	70687
+权利要求书	quan li yao qiu shu	70648
+法律事件	fa lv shi jian	70609
+抵押权登记	di ya quan deng ji	70570
+欧洲法院	ou zhou fa yuan	70530
+下级人民法院	xia ji ren min fa yuan	70491
+具体犯罪	ju ti fan zui	70452
+国际工程承包	guo ji gong cheng cheng bao	70413
+侵犯商标权	qin fan shang biao quan	70373
+国家补偿	guo jia bu chang	70334
+商标抢注	shang biao qiang zhu	70295
+司法工作人员	si fa gong zuo ren yuan	70256
+司法体制改革	si fa ti zhi gai ge	70216
+建设工程合同	jian she gong cheng he tong	70177
+侵犯专利权	qin fan zhuan li quan	70138
+诉前保全	su qian bao quan	70099
+终局裁决	zhong ju cai jue	70059
+分承包	fen cheng bao	70020
+法院改革	fa yuan gai ge	69981
+抄袭剽窃	chao xi piao qie	69942
+国际刑事法院	guo ji xing shi fa yuan	69902
+专利文件	zhuan li wen jian	69863
+发明专利权	fa ming zhuan li quan	69824
+证券法律制度	zheng quan fa lv zhi du	69785
+证券交易清算	zheng quan jiao yi qing suan	69745
+约定解除	yue ding jie chu	69706
+时效中止	shi xiao zhong zhi	69667
+根本违约	gen ben wei yue	69628
+许可证协议	xu ke zheng xie yi	69588
+经济合同法	jing ji he tong fa	69549
+执业登记	zhi ye deng ji	69510
+无效行为	wu xiao xing wei	69471
+遗产继承权	yi chan ji cheng quan	69431
+委托拍卖合同	wei tuo pai mai he tong	69392
+技术转让合同	ji shu zhuan rang he tong	69353
+刑事科学技术	xing shi ke xue ji shu	69314
+物权效力	wu quan xiao li	69274
+铁路运输法院	tie lu yun shu fa yuan	69235
+委托开发合同	wei tuo kai fa he tong	69196
+代理收付款项	dai li shou fu kuan xiang	69157
+强制执行法	qiang zhi zhi xing fa	69117
+法律移植	fa lv yi zhi	69078
+股权转让纠纷	gu quan zhuan rang jiu fen	69039
+首席大法官	shou xi da fa guan	69000
+债权行为	zhai quan xing wei	68960
+权利瑕疵	quan li xia ci	68921
+社保政策	she bao zheng ce	68882
+法院地	fa yuan di	68843
+专利使用费	zhuan li shi yong fei	68803
+宪法性法律	xian fa xing fa lv	68764
+强制保险合同	qiang zhi bao xian he tong	68725
+禁止传销条例	jin zhi chuan xiao tiao li	68685
+刑法志	xing fa zhi	68646
+总登记	zong deng ji	68607
+执行费用	zhi xing fei yong	68568
+股权过户登记	gu quan guo hu deng ji	68528
+合同履行地	he tong lv xing di	68489
+辩护制度	bian hu zhi du	68450
+涉枪犯罪	she qiang fan zui	68411
+国家公证	guo jia gong zheng	68371
+委托加工合同	wei tuo jia gong he tong	68332
+货物运输保险	huo wu yun shu bao xian	68293
+执行赔偿	zhi xing pei chang	68254
+作品登记	zuo pin deng ji	68214
+铁路法院	tie lu fa yuan	68175
+房屋产权登记	fang wu chan quan deng ji	68136
+女职工劳动	nv zhi gong lao dong	68097
+法院组织法	fa yuan zu zhi fa	68057
+司法局局长	si fa ju ju zhang	68018
+缔约过失责任	di yue guo shi ze ren	67979
+金钱赔偿	jin qian pei chang	67940
+独占许可	du zhan xu ke	67900
+香港公司法	xiang gang gong si fa	67861
+收监执行	shou jian zhi xing	67822
+委托创作	wei tuo chuang zuo	67783
+委托拆迁	wei tuo chai qian	67743
+司法院校	si fa yuan xiao	67704
+委托辩护人	wei tuo bian hu ren	67665
+土地承包合同	tu di cheng bao he tong	67626
+司法协助条约	si fa xie zhu tiao yue	67586
+审计案例	shen ji an li	67547
+法院程序	fa yuan cheng xu	67508
+效力终止	xiao li zhong zhi	67469
+法律监督机关	fa lv jian du ji guan	67429
+产权分割	chan quan fen ge	67390
+实体法律	shi ti fa lv	67351
+权利质权	quan li zhi quan	67312
+商事代理	shang shi dai li	67272
+假冒他人专利	jia mao ta ren zhuan li	67233
+授信合同	shou xin he tong	67194
+婚姻登记档案	hun yin deng ji dang an	67155
+人性化执法	ren xing hua zhi fa	67115
+登记国	deng ji guo	67076
+专利知识产权	zhuan li zhi shi chan quan	67037
+履行抗辩权	lv xing kang bian quan	66998
+折价补偿	zhe jia bu chang	66958
+责任竞合	ze ren jing he	66919
+债权保全	zhai quan bao quan	66880
+执行回转	zhi xing hui zhuan	66841
+拆迁补偿协议	chai qian bu chang xie yi	66801
+失信成本	shi xin cheng ben	66762
+专利许可协议	zhuan li xu ke xie yi	66723
+犯罪构成要件	fan zui gou cheng yao jian	66684
+合同承担	he tong cheng dan	66644
+企业兼并重组	qi ye jian bing chong zu	66605
+证券委员会	zheng quan wei yuan hui	66566
+死刑缓期执行	si xing huan qi zhi xing	66527
+法律文书写作	fa lv wen shu xie zuo	66487
+失效专利	shi xiao zhuan li	66448
+刑事被告人	xing shi bei gao ren	66409
+法律议案	fa lv yi an	66369
+完全知识产权	wan quan zhi shi chan quan	66330
+默示担保	mo shi dan bao	66291
+债务清欠	zhai wu qing qian	66252
+夫妻共同债务	fu qi gong tong zhai wu	66212
+保险监管机构	bao xian jian guan ji gou	66173
+英文合同	ying wen he tong	66134
+责任保险合同	ze ren bao xian he tong	66095
+证券回购	zheng quan hui gou	66055
+自愿协议	zi yuan xie yi	66016
+联营协议	lian ying xie yi	65977
+民事裁判	min shi cai pan	65938
+权利质押合同	quan li zhi ya he tong	65898
+信托担保	xin tuo dan bao	65859
+间接代理	jian jie dai li	65820
+违约损害赔偿	wei yue sun hai pei chang	65781
+供用电合同	gong yong dian he tong	65741
+特定义务	te ding yi wu	65702
+医疗侵权	yi liao qin quan	65663
+加工承揽合同	jia gong cheng lan he tong	65624
+企业登记代理	qi ye deng ji dai li	65584
+破产终结	po chan zhong jie	65545
+招股章程	zhao gu zhang cheng	65506
+相应权益	xiang ying quan yi	65467
+无效判决	wu xiao pan jue	65427
+航空货运代理	hang kong huo yun dai li	65388
+法制日报社	fa zhi ri bao she	65349
+代执行	dai zhi xing	65310
+专有出版权	zhuan you chu ban quan	65270
+方圆法治	fang yuan fa zhi	65231
+提篮桥监狱	ti lan qiao jian yu	65192
+专利权归属	zhuan li quan gui shu	65153
+司法局副局长	si fa ju fu ju zhang	65113
+版权转让合同	ban quan zhuan rang he tong	65074
+委托授权书	wei tuo shou quan shu	65035
+法官职业化	fa guan zhi ye hua	64996
+保险代位	bao xian dai wei	64956
+非法逮捕	fei fa dai bu	64917
+地产权属登记	di chan quan shu deng ji	64878
+网站侵权	wang zhan qin quan	64839
+委托送达	wei tuo song da	64799
+有限责任合伙	you xian ze ren he huo	64760
+遗产范围	yi chan fan wei	64721
+转股协议	zhuan gu xie yi	64682
+代位权诉讼	dai wei quan su song	64642
+瑕疵担保责任	xia ci dan bao ze ren	64603
+农业协议	nong ye xie yi	64564
+遗嘱执行人	yi zhu zhi xing ren	64525
+房地产权登记	fang di chan quan deng ji	64485
+医疗服务合同	yi liao fu wu he tong	64446
+忠诚协议	zhong cheng xie yi	64407
+承包承租	cheng bao cheng zu	64368
+复议范围	fu yi fan wei	64328
+农业承包合同	nong ye cheng bao he tong	64289
+法治中国	fa zhi zhong guo	64250
+强制辩护	qiang zhi bian hu	64211
+双方自愿离婚	shuang fang zi yuan li hun	64171
+注册商标权	zhu ce shang biao quan	64132
+专门法院	zhuan men fa yuan	64093
+法院地法	fa yuan di fa	64053
+城市合作银行	cheng shi he zuo yin hang	64014
+承兑票据	cheng dui piao ju	63975
+中国刑事警察	zhong guo xing shi jing cha	63936
+债权制度	zhai quan zhi du	63896
+侵犯权利	qin fan quan li	63857
+诺成合同	nuo cheng he tong	63818
+保险公估人	bao xian gong gu ren	63779
+执行终结	zhi xing zhong jie	63739
+执行死刑命令	zhi xing si xing ming ling	63700
+复议前置	fu yi qian zhi	63661
+协议一方	xie yi yi fang	63622
+索赔时效	suo pei shi xiao	63582
+兽药管理条例	shou yao guan li tiao li	63543
+专利保护范围	zhuan li bao hu fan wei	63504
+自行辩护	zi xing bian hu	63465
+法官职业道德	fa guan zhi ye dao de	63425
+劳动就业制度	lao dong jiu ye zhi du	63386
+无效民事行为	wu xiao min shi xing wei	63347
+魏玛宪法	wei ma xian fa	63308
+诉讼参加人	su song can jia ren	63268
+设备租赁合同	she bei zu lin he tong	63229
+信贷合同	xin dai he tong	63190
+诉讼时效中止	su song shi xiao zhong zhi	63151
+医事法律	yi shi fa lv	63111
+恢复性司法	hui fu xing si fa	63072
+肖像权纠纷	xiao xiang quan jiu fen	63033
+执行停止	zhi xing ting zhi	62994
+犯罪地点	fan zui di dian	62954
+遗产管理人	yi chan guan li ren	62915
+权利瑕疵担保	quan li xia ci dan bao	62876
+遗产继承纠纷	yi chan ji cheng jiu fen	62837
+财产保全制度	cai chan bao quan zhi du	62797
+时效延长	shi xiao yan chang	62758
+空间效力	kong jian xiao li	62719
+担保物权制度	dan bao wu quan zhi du	62680
+闭口合同	bi kou he tong	62640
+信访权	xin fang quan	62601
+刑事抗诉	xing shi kang su	62562
+搬迁合同	ban qian he tong	62523
+农药管理条例	nong yao guan li tiao li	62483
+单一来源采购	dan yi lai yuan cai gou	62444
+加拿大法律	jia na da fa lv	62405
+先行裁决	xian xing cai jue	62366
+法院法医	fa yuan fa yi	62326
+雇佣合约	gu yong he yue	62287
+著作权使用费	zhu zuo quan shi yong fei	62248
+法院执行案件	fa yuan zhi xing an jian	62209
+证券违法犯罪	zheng quan wei fa fan zui	62169
+无效经济合同	wu xiao jing ji he tong	62130
+委托作品	wei tuo zuo pin	62091
+专利侵权行为	zhuan li qin quan xing wei	62052
+拿破仑法典	na po lun fa dian	62012
+权益披露	quan yi pi lu	61973
+旅客运输合同	lv ke yun shu he tong	61934
+专门人民法院	zhuan men ren min fa yuan	61895
+董事会权限	dong shi hui quan xian	61855
+执行救济	zhi xing jiu ji	61816
+长城保护条例	chang cheng bao hu tiao li	61777
+涉外民事关系	she wai min shi guan xi	61737
+植物检疫条例	zhi wu jian yi tiao li	61698
+典当合同	dian dang he tong	61659
+除权判决	chu quan pan jue	61620
+产品侵权责任	chan pin qin quan ze ren	61580
+付款委托	fu kuan wei tuo	61541
+履行迟延	lv xing chi yan	61502
+民事执行程序	min shi zhi xing cheng xu	61463
+失去时效	shi qu shi xiao	61423
+宪法性文件	xian fa xing wen jian	61384
+判决权	pan jue quan	61345
+公司歇业	gong si xie ye	61306
+专利权终止	zhuan li quan zhong zhi	61266
+司法黄牛	si fa huang niu	61227
+公证员协会	gong zheng yuan xie hui	61188
+劳务分包合同	lao wu fen bao he tong	61149
+财团抵押	cai tuan di ya	61109
+律师文摘	lv shi wen zhai	61070
+专利保护期限	zhuan li bao hu qi xian	61031
+法律是什么	fa lv shi shen me	60992
+强制缔约	qiang zhi di yue	60952
+摩奴法典	mo nu fa dian	60913
+发包与承包	fa bao yu cheng bao	60874
+转让背书	zhuan rang bei shu	60835
+刑事违法性	xing shi wei fa xing	60795
+借用合同	jie yong he tong	60756
+印花税法	yin hua shui fa	60717
+维持判决	wei chi pan jue	60678
+宅基地纠纷	zhai ji di jiu fen	60638
+犯罪客观方面	fan zui ke guan fang mian	60599
+维持原判决	wei chi yuan pan jue	60560
+合营企业协议	he ying qi ye xie yi	60521
+跨境破产	kua jing po chan	60481
+职务侵权	zhi wu qin quan	60442
+规范与法律	gui fan yu fa lv	60403
+辩护阶段	bian hu jie duan	60364
+竞业禁止合同	jing ye jin zhi he tong	60324
+婚姻登记所	hun yin deng ji suo	60285
+债权请求权	zhai quan qing qiu quan	60246
+合作社章程	he zuo she zhang cheng	60207
+二审判决书	er shen pan jue shu	60167
+税种登记	shui zhong deng ji	60128
+录音遗嘱	lu yin yi zhu	60089
+录用合同	lu yong he tong	60050
+法律行为无效	fa lv xing wei wu xiao	60010
+森林防火条例	sen lin fang huo tiao li	59971
+代位执行	dai wei zhi xing	59932
+劳动保险金	lao dong bao xian jin	59893
+强制许可制度	qiang zhi xu ke zhi du	59853
+法律现代化	fa lv xian dai hua	59814
+海上保险合同	hai shang bao xian he tong	59775
+合同台帐	he tong tai zhang	59736
+盲人犯罪	mang ren fan zui	59696
+越权无效	yue quan wu xiao	59657
+部分抄袭	bu fen chao xi	59618
+对外贸易合同	dui wai mao yi he tong	59579
+查封裁定	cha feng cai ding	59539
+权利用尽	quan li yong jin	59500
+权益转让书	quan yi zhuan rang shu	59461
+合理注意义务	he li zhu yi yi wu	59422
+刑事裁判文书	xing shi cai pan wen shu	59382
+海事请求保全	hai shi qing qiu bao quan	59343
+加强证据	jia qiang zheng ju	59304
+职能管辖	zhi neng guan xia	59264
+奥地利民法典	ao di li min fa dian	59225
+股东代位诉讼	gu dong dai wei su song	59186
+调解裁决	tiao jie cai jue	59147
+浙江省专利	zhe jiang sheng zhuan li	59107
+随附义务	sui fu yi wu	59068
+婚姻登记制度	hun yin deng ji zhi du	59029
+票据伪造	piao ju wei zao	58990
+审查判断证据	shen cha pan duan zheng ju	58950
+刑罚执行监督	xing fa zhi xing jian du	58911
+招标投标买卖	zhao biao tou biao mai mai	58872
+非法委托	fei fa wei tuo	58833
+执行承担	zhi xing cheng dan	58793
+独占实施许可	du zhan shi shi xu ke	58754
+责任保险赔偿	ze ren bao xian pei chang	58715
+抵押放款	di ya fang kuan	58676
+辩护职能	bian hu zhi neng	58636
+劳动仲裁程序	lao dong zhong cai cheng xu	58597
+上诉得直	shang su de zhi	58558
+专门管辖	zhuan men guan xia	58519
+法人章程	fa ren zhang cheng	58479
+射幸合同	she xing he tong	58440
+刑事审判监督	xing shi shen pan jian du	58401
+权益回报率	quan yi hui bao lv	58362
+证券交易佣金	zheng quan jiao yi yong jin	58322
+法律起源	fa lv qi yuan	58283
+酌定不起诉	zhuo ding bu qi su	58244
+私自接受委托	si zi jie shou wei tuo	58205
+影响性诉讼	ying xiang xing su song	58165
+合同保险金额	he tong bao xian jin e	58126
+经济检察	jing ji jian cha	58087
+独家代理合同	du jia dai li he tong	58048
+保全权	bao quan quan	58008
+法律写作	fa lv xie zuo	57969
+债权人代位权	zhai quan ren dai wei quan	57930
+房产变更登记	fang chan bian geng deng ji	57891
+土地调查条例	tu di diao cha tiao li	57851
+无效约定	wu xiao yue ding	57812
+法治快报	fa zhi kuai bao	57773
+现金买卖	xian jin mai mai	57734
+信托财产登记	xin tuo cai chan deng ji	57694
+合营企业章程	he ying qi ye zhang cheng	57655
+刑事辩护制度	xing shi bian hu zhi du	57616
+登记主义	deng ji zhu yi	57577
+无担保债权	wu dan bao zhai quan	57537
+债务合约	zhai wu he yue	57498
+定值保险合同	ding zhi bao xian he tong	57459
+互免签证协议	hu mian qian zheng xie yi	57420
+初始土地登记	chu shi tu di deng ji	57380
+民事责任竞合	min shi ze ren jing he	57341
+保险代位求偿	bao xian dai wei qiu chang	57302
+形成判决	xing cheng pan jue	57263
+转代理	zhuan dai li	57223
+专利维持	zhuan li wei chi	57184
+房屋拆迁裁决	fang wu chai qian cai jue	57145
+治安行政处罚	zhi an xing zheng chu fa	57106
+保险危险	bao xian wei xian	57066
+警察圈套	jing cha quan tao	57027
+种子管理条例	zhong zi guan li tiao li	56988
+查阅法条	cha yue fa tiao	56948
+债权人撤销权	zhai quan ren che xiao quan	56909
+债权形式主义	zhai quan xing shi zhu yi	56870
+另行委托辩护	ling xing wei tuo bian hu	56831
+执行变更	zhi xing bian geng	56791
+知识产权经营	zhi shi chan quan jing ying	56752
+效力未定合同	xiao li wei ding he tong	56713
+广告发布合同	guang gao fa bu he tong	56674
+契约登记	qi yue deng ji	56634
+诉讼承担	su song cheng dan	56595
+国际法院规约	guo ji fa yuan gui yue	56556
+侵害肖像权	qin hai xiao xiang quan	56517
+债权质权	zhai quan zhi quan	56477
+执行笔录	zhi xing bi lu	56438
+开放登记	kai fang deng ji	56399
+转承责任	zhuan cheng ze ren	56360
+公务员权利	gong wu yuan quan li	56320
+保险利益原则	bao xian li yi yuan ze	56281
+单方终止合同	dan fang zhong zhi he tong	56242
+可执行财产	ke zhi xing cai chan	56203
+民事督促起诉	min shi du cu qi su	56163
+遗产承办处	yi chan cheng ban chu	56124
+仓库租赁合同	cang ku zu lin he tong	56085
+商标专利版权	shang biao zhuan li ban quan	56046
+承包商违约	cheng bao shang wei yue	56006
+公司住址	gong si zhu zhi	55967
+民事程序法	min shi cheng xu fa	55928
+专利审查指南	zhuan li shen cha zhi nan	55889
+保险代位权	bao xian dai wei quan	55849
+代理出口合同	dai li chu kou he tong	55810
+登记生效主义	deng ji sheng xiao zhu yi	55771
+现场监督公证	xian chang jian du gong zheng	55732
+商事合伙	shang shi he huo	55692
+防止义务	fang zhi yi wu	55653
+预约保险合同	yu yue bao xian he tong	55614
+保险中介制度	bao xian zhong jie zhi du	55575
+债务移转	zhai wu yi zhuan	55535
+诉讼对抗	su song dui kang	55496
+信访代理制	xin fang dai li zhi	55457
+强制性规则	qiang zhi xing gui ze	55418
+农业知识产权	nong ye zhi shi chan quan	55378
+侵权行为之债	qin quan xing wei zhi zhai	55339
+保险公司撤销	bao xian gong si che xiao	55300
+最长诉讼时效	zui chang su song shi xiao	55261
+特别诉讼时效	te bie su song shi xiao	55221
+中华民国民法	zhong hua min guo min fa	55182
+执行程序文件	zhi xing cheng xu wen jian	55143
+债权证书	zhai quan zheng shu	55104
+占有时效	zhan you shi xiao	55064
+劳动派遣合同	lao dong pai qian he tong	55025
+涉外税收优惠	she wai shui shou you hui	54986
+公安执法监督	gong an zhi fa jian du	54947
+瑕疵证据	xia ci zheng ju	54907
+死刑不引渡	si xing bu yin du	54868
+共有财产分割	gong you cai chan fen ge	54829
+英国最高法院	ying guo zui gao fa yuan	54790
+预期违约责任	yu qi wei yue ze ren	54750
+司法黄牛案	si fa huang niu an	54711
+民事特别法	min shi te bie fa	54672
+检察院法医	jian cha yuan fa yi	54632
+国际信用担保	guo ji xin yong dan bao	54593
+子女监护权	zi nv jian hu quan	54554
+判决婚姻无效	pan jue hun yin wu xiao	54515
+代理控告	dai li kong gao	54475
+诺成性合同	nuo cheng xing he tong	54436
+成都社保	cheng du she bao	54397
+海事担保	hai shi dan bao	54358
+民事执行权	min shi zhi xing quan	54318
+民事欺诈行为	min shi qi zha xing wei	54279
+版权侵权行为	ban quan qin quan xing wei	54240
+专利法条约	zhuan li fa tiao yue	54201
+专利许可贸易	zhuan li xu ke mao yi	54161
+资产收购合同	zi chan shou gou he tong	54122
+结清债权债务	jie qing zhai quan zhai wu	54083
+行纪行为	hang ji xing wei	54044
+表现代理	biao xian dai li	54004
+会展知识产权	hui zhan zhi shi chan quan	53965
+判决定罪准确	pan jue ding zui zhun que	53926
+非财产责任	fei cai chan ze ren	53887
+营业税条例	ying ye shui tiao li	53847
+土地初始登记	tu di chu shi deng ji	53808
+执行拘传	zhi xing ju chuan	53769
+委托购买合同	wei tuo gou mai he tong	53730
+委托监护人	wei tuo jian hu ren	53690
+委任合同	wei ren he tong	53651
+专利无效诉讼	zhuan li wu xiao su song	53612
+专利申请权人	zhuan li shen qing quan ren	53573
+诉中财产保全	su zhong cai chan bao quan	53533
+牵连管辖	qian lian guan xia	53494
+祖父条款	zu fu tiao kuan	53455
+自行组织招标	zi xing zu zhi zhao biao	53416
+债权约束	zhai quan yue shu	53376
+奏定学堂章程	zou ding xue tang zhang cheng	53337
+经济法学家	jing ji fa xue jia	53298
+刑事案件律师	xing shi an jian lv shi	53259
+古董法规	gu dong fa gui	53219
+刑事一体化	xing shi yi ti hua	53180
+普法运动	pu fa yun dong	53141
+婚前婚后财产	hun qian hun hou cai chan	53102
+效率违约	xiao lv wei yue	53062
+医疗保险合同	yi liao bao xian he tong	53023
+刑事简易程序	xing shi jian yi cheng xu	52984
+雇佣法律关系	gu yong fa lv guan xi	52945
+新门监狱	xin men jian yu	52905
+国际人权条约	guo ji ren quan tiao yue	52866
+民事纠纷解决	min shi jiu fen jie jue	52827
+民事管辖权	min shi guan xia quan	52788
+登记地国	deng ji di guo	52748
+二审裁定书	er shen cai ding shu	52709
+大陆法系刑法	da lu fa xi xing fa	52670
+海事债权登记	hai shi zhai quan deng ji	52631
+股东总回报	gu dong zong hui bao	52591
+复议参加人	fu yi can jia ren	52552
+会计法律责任	kuai ji fa lv ze ren	52513
+习惯国际法	xi guan guo ji fa	52474
+信用保险合同	xin yong bao xian he tong	52434
+法律规范行为	fa lv gui fan xing wei	52395
+海上财产	hai shang cai chan	52356
+气候变化协议	qi hou bian hua xie yi	52316
+合同生效要件	he tong sheng xiao yao jian	52277
+德国物权法	de guo wu quan fa	52238
+奥本海国际法	ao ben hai guo ji fa	52199
+律师伪证罪	lv shi wei zheng zui	52159
+证券自营商	zheng quan zi ying shang	52120
+代理席位	dai li xi wei	52081
+对席判决	dui xi pan jue	52042
+强制继续履行	qiang zhi ji xu lv xing	52002
+专利联营	zhuan li lian ying	51963
+行政没收	xing zheng mo shou	51924
+法院编制法	fa yuan bian zhi fa	51885
+复议被申请人	fu yi bei shen qing ren	51845
+品种权代理	pin zhong quan dai li	51806
+犯罪客观要件	fan zui ke guan yao jian	51767
+法律儒家化	fa lv ru jia hua	51728
+许可经营范围	xu ke jing ying fan wei	51688
+大石音乐版权	da shi yin yue ban quan	51649
+破产债务人	po chan zhai wu ren	51610
+司法协助制度	si fa xie zhu zhi du	51571
+无效保险合同	wu xiao bao xian he tong	51531
+交钥匙合同	jiao yao shi he tong	51492
+违规提供担保	wei gui ti gong dan bao	51453
+纵向垄断协议	zong xiang long duan xie yi	51414
+法治论丛	fa zhi lun cong	51374
+平等保护条款	ping deng bao hu tiao kuan	51335
+合伙共有财产	he huo gong you cai chan	51296
+何谓法律	he wei fa lv	51257
+劳动新法	lao dong xin fa	51217
+协力义务	xie li yi wu	51178
+影子董事	ying zi dong shi	51139
+法律程序文件	fa lv cheng xu wen jian	51100
+犯罪未完成	fan zui wei wan cheng	51060
+抵押担保债券	di ya dan bao zhai quan	51021
+经营权租赁	jing ying quan zu lin	50982
+船员劳务合同	chuan yuan lao wu he tong	50943
+律师提前介入	lv shi ti qian jie ru	50903
+保险代理制度	bao xian dai li zhi du	50864
+刑法界定	xing fa jie ding	50825
+信息安全条例	xin xi an quan tiao li	50786
+国际贸易条约	guo ji mao yi tiao yue	50746
+复保险合同	fu bao xian he tong	50707
+协议离婚制度	xie yi li hun zhi du	50668
+澳大利亚宪法	ao da li ya xian fa	50629
+法律文盲	fa lv wen mang	50589
+辩护要点	bian hu yao dian	50550
+债务清偿率	zhai wu qing chang lv	50511
+居民自治章程	ju min zi zhi zhang cheng	50472
+经济合作合同	jing ji he zuo he tong	50432
+民事调解制度	min shi tiao jie zhi du	50393
+多种纤维协议	duo zhong xian wei xie yi	50354
+同居财产	tong ju cai chan	50315
+意志刑法	yi zhi xing fa	50275
+要约效力	yao yue xiao li	50236
+刑事抗诉书	xing shi kang su shu	50197
+行政诉讼裁定	xing zheng su song cai ding	50158
+企业承包合同	qi ye cheng bao he tong	50118
+债务人迟延	zhai wu ren chi yan	50079
+汉摩拉比法典	han mo la bi fa dian	50040
+保险经营规则	bao xian jing ying gui ze	50000
+民事错诉责任	min shi cuo su ze ren	50000
+产量分成合同	chan liang fen cheng he tong	49979
+停薪留职合同	ting xin liu zhi he tong	49958
+分割房地产	fen ge fang di chan	49936
+检察官手记	jian cha guan shou ji	49915
+中间判决	zhong jian pan jue	49894
+协议交割	xie yi jiao ge	49872
+劳动用工权	lao dong yong gong quan	49851
+可调价格合同	ke tiao jia ge he tong	49830
+国际法渊源	guo ji fa yuan yuan	49808
+经济公益诉讼	jing ji gong yi su song	49787
+钦定西藏章程	qin ding xi zang zhang cheng	49766
+宪法修改案	xian fa xiu gai an	49744
+专利流氓	zhuan li liu mang	49723
+公司合并分立	gong si he bing fen li	49702
+海关估价协议	hai guan gu jia xie yi	49680
+承包主体资格	cheng bao zhu ti zi ge	49659
+应诉管辖	ying su guan xia	49638
+工伤伤残等级	gong shang shang can deng ji	49616
+第一付款责任	di yi fu kuan ze ren	49595
+完全债权	wan quan zhai quan	49574
+时效公约	shi xiao gong yue	49552
+专利代理费	zhuan li dai li fei	49531
+朴茨茅斯条约	pu ci mao si tiao yue	49510
+保函效力	bao han xiao li	49488
+债务协定	zhai wu xie ding	49467
+安全关照义务	an quan guan zhao yi wu	49446
+柬埔寨宪法	jian pu zhai xian fa	49424
+债权人迟延	zhai quan ren chi yan	49403
+海事仲裁裁决	hai shi zhong cai cai jue	49382
+森林法院	sen lin fa yuan	49360
+农业发展条例	nong ye fa zhan tiao li	49339
+治安行政法	zhi an xing zheng fa	49317
+财产清偿顺序	cai chan qing chang shun xu	49296
+军队信访条例	jun dui xin fang tiao li	49275
+普那卡条约	pu na ka tiao yue	49253
+有夫权婚姻	you fu quan hun yin	49232
+产品缺陷责任	chan pin que xian ze ren	49211
+全风险代理	quan feng xian dai li	49189
+射倖合同	she xing he tong	49168
+股权典当	gu quan dian dang	49147
+可转让票据	ke zhuan rang piao ju	49125
+委托书收购	wei tuo shu shou gou	49104
+国防专利条例	guo fang zhuan li tiao li	49083
+婚姻登记地	hun yin deng ji di	49061
+新拆迁条例	xin chai qian tiao li	49040
+保险代理权	bao xian dai li quan	49019
+汉漠拉比法典	han mo la bi fa dian	48997
+会展法规	hui zhan fa gui	48976
+商标仿冒	shang biao fang mao	48955
+权利文件	quan li wen jian	48933
+矿业权利	kuang ye quan li	48912
+协商性司法	xie shang xing si fa	48891
+商标反向假冒	shang biao fan xiang jia mao	48869
+居间牟利	ju jian mou li	48848
+债务效力	zhai wu xiao li	48827
+法院与媒体	fa yuan yu mei ti	48805
+诉讼保险制度	su song bao xian zhi du	48784
+宪法制定权	xian fa zhi ding quan	48763
+英国商标注册	ying guo shang biao zhu ce	48741
+法律与习俗	fa lv yu xi su	48720
+信访专业	xin fang zhuan ye	48698
+国事犯罪	guo shi fan zui	48677
+农村实用法律	nong cun shi yong fa lv	48656
+当代世界法制	dang dai shi jie fa zhi	48634
+死亡宣告撤销	si wang xuan gao che xiao	48613
+票据收款人	piao ju shou kuan ren	48592
+陆海空军刑法	lu hai kong jun xing fa	48570
+电子版合同	dian zi ban he tong	48549
+抵押权人权利	di ya quan ren quan li	48528
+诉讼时效效力	su song shi xiao xiao li	48506
+登记移转	deng ji yi zhuan	48485
+财团债权	cai tuan zhai quan	48464
+越级诉讼	yue ji su song	48442
+非常诉讼	fei chang su song	48421
+执行调查令	zhi xing diao cha ling	48400
+知识产权托管	zhi shi chan quan tuo guan	48378
+责任分散效应	ze ren fen san xiao ying	48357
+团体保险合同	tuan ti bao xian he tong	48336
+非限制性债权	fei xian zhi xing zhai quan	48314
+预防性拘留	yu fang xing ju liu	48293
+保险精算技术	bao xian jing suan ji shu	48272
+推定过失责任	tui ding guo shi ze ren	48250
+两段招标	liang duan zhao biao	48229
+执行客体	zhi xing ke ti	48208
+法规宝典	fa gui bao dian	48186
+委托创作作品	wei tuo chuang zuo zuo pin	48165
+法律调整过程	fa lv tiao zheng guo cheng	48144
+独家购买协议	du jia gou mai xie yi	48122
+承包土地权	cheng bao tu di quan	48101
+非根本性违约	fei gen ben xing wei yue	48079
+摄影合同	she ying he tong	48058
+新加坡刑法	xin jia po xing fa	48037
+次给付义务	ci ji fu yi wu	48015
+法律防火墙	fa lv fang huo qiang	47994
+涉外人员守则	she wai ren yuan shou ze	47973
+风险代理律师	feng xian dai li lv shi	47951
+民事决定书	min shi jue ding shu	47930
+合同债权质押	he tong zhai quan zhi ya	47909
+商标权利范围	shang biao quan li fan wei	47887
+民事诉讼终结	min shi su song zhong jie	47866
+日出条款	ri chu tiao kuan	47845
+刑事审判模式	xing shi shen pan mo shi	47823
+委托授权行为	wei tuo shou quan xing wei	47802
+性别与法律	xing bie yu fa lv	47781
+法理学论丛	fa li xue lun cong	47759
+无人继承遗产	wu ren ji cheng yi chan	47738
+精神错乱辩护	jing shen cuo luan bian hu	47717
+行政即时强制	xing zheng ji shi qiang zhi	47695
+专利终止	zhuan li zhong zhi	47674
+刑事回避	xing shi hui bi	47653
+多数辩护	duo shu bian hu	47631
+雇佣保证	gu yong bao zheng	47610
+国内经济公证	guo nei jing ji gong zheng	47589
+法律英语写作	fa lv ying yu xie zuo	47567
+远期交货合同	yuan qi jiao huo he tong	47546
+默示担保义务	mo shi dan bao yi wu	47525
+合同效力制度	he tong xiao li zhi du	47503
+乌尔纳木法典	wu er na mu fa dian	47482
+违约行为形态	wei yue xing wei xing tai	47460
+刑法一本通	xing fa yi ben tong	47439
+权利耗尽原则	quan li hao jin yuan ze	47418
+票据承兑人	piao ju cheng dui ren	47396
+判决理据	pan jue li ju	47375
+法律文本翻译	fa lv wen ben fan yi	47354
+委托买卖契约	wei tuo mai mai qi yue	47332
+未注册商标权	wei zhu ce shang biao quan	47311
+奴隶宪法	nu li xian fa	47290
+委托背书	wei tuo bei shu	47268
+控告式诉讼	kong gao shi su song	47247
+证券法苑	zheng quan fa yuan	47226
+保险纠纷案例	bao xian jiu fen an li	47204
+失信惩戒办法	shi xin cheng jie ban fa	47183
+个人恐怖犯罪	ge ren kong bu fan zui	47162
+动物致害责任	dong wu zhi hai ze ren	47140
+协议外资金额	xie yi wai zi jin e	47119
+商标使用不当	shang biao shi yong bu dang	47098
+民事裁判方法	min shi cai pan fang fa	47076
+非诉讼时效	fei su song shi xiao	47055
+刑法适用范围	xing fa shi yong fan wei	47034
+商标禁止权	shang biao jin zhi quan	47012
+采矿权注销	cai kuang quan zhu xiao	46991
+委托不明	wei tuo bu ming	46970
+校园侵权	xiao yuan qin quan	46948
+泊位合同	bo wei he tong	46927
+港口合同	gang kou he tong	46906
+合同自体法	he tong zi ti fa	46884
+新安县法院	xin an xian fa yuan	46863
+特鲁瓦条约	te lu wa tiao yue	46841
+重置价值条款	chong zhi jia zhi tiao kuan	46820
+专利侵权救济	zhuan li qin quan jiu ji	46799
+中国药事法规	zhong guo yao shi fa gui	46777
+产品瑕疵责任	chan pin xia ci ze ren	46756
+沙里亚法规	sha li ya fa gui	46735
+配偶继承权	pei ou ji cheng quan	46713
+银行抵消权	yin hang di xiao quan	46692
+侵权责任法学	qin quan ze ren fa xue	46671
+信访与诉讼	xin fang yu su song	46649
+商标权使用权	shang biao quan shi yong quan	46628
+商标平台	shang biao ping tai	46607
+忠诚合同	zhong cheng he tong	46585
+刑事裁决书	xing shi cai jue shu	46564
+司法制度比较	si fa zhi du bi jiao	46543
+房屋产权继承	fang wu chan quan ji cheng	46521
+批租土地财产	pi zu tu di cai chan	46500
+英国侵权法	ying guo qin quan fa	46479
+首次就业合同	shou ci jiu ye he tong	46457
+农业保险合同	nong ye bao xian he tong	46436
+药政管理条例	yao zheng guan li tiao li	46415
+酒店实用法规	jiu dian shi yong fa gui	46393
+保险空白期	bao xian kong bai qi	46372
+刑事辩护学	xing shi bian hu xue	46351
+司法参军事	si fa can jun shi	46329
+后契约责任	hou qi yue ze ren	46308
+新估价法规	xin gu jia fa gui	46287
+特别授权立法	te bie shou quan li fa	46265
+环境民事纠纷	huan jing min shi jiu fen	46244
+瑕疵出资股东	xia ci chu zi gu dong	46222
+自执行条约	zi zhi xing tiao yue	46201
+选择性合同	xuan ze xing he tong	46180
+协议全损	xie yi quan sun	46158
+宋代法规	song dai fa gui	46137
+法治周末	fa zhi zhou mo	46116
+票据文句	piao ju wen ju	46094
+董事解任	dong shi jie ren	46073
+独占许可协议	du zhan xu ke xie yi	46052
+破产欺诈罪	po chan qi zha zui	46030
+非方便法院	fei fang bian fa yuan	46009
+侵权纠纷裁决	qin quan jiu fen cai jue	45988
+刑事调解书	xing shi tiao jie shu	45966
+刑事责任解读	xing shi ze ren jie du	45945
+商标权续展	shang biao quan xu zhan	45924
+强制性期限	qiang zhi xing qi xian	45902
+上诉审裁处	shang su shen cai chu	45881
+平等位次条款	ping deng wei ci tiao kuan	45860
+普遍国际法	pu bian guo ji fa	45838
+法治讲演录	fa zhi jiang yan lu	45817
+保险专营	bao xian zhuan ying	45796
+延迟条款	yan chi tiao kuan	45774
+登记动产	deng ji dong chan	45753
+票据粘单	piao ju zhan dan	45732
+私募法律	si mu fa lv	45710
+英荷条约	ying he tiao yue	45689
+驻营条例	zhu ying tiao li	45668
+公证员职责	gong zheng yuan zhi ze	45646
+刑事辩护技巧	xing shi bian hu ji qiao	45625
+受贿罪辩护	shou hui zui bian hu	45603
+新巴赛尔协议	xin ba sai er xie yi	45582
+日本近代刑法	ri ben jin dai xing fa	45561
+权利失效原则	quan li shi xiao yuan ze	45539
+法院执行依据	fa yuan zhi xing yi ju	45518
+雅各宾宪法	ya ge bin xian fa	45497
+刑事影像技术	xing shi ying xiang ji shu	45475
+刑罚适应性	xing fa shi ying xing	45454
+家具定作合同	jia ju ding zuo he tong	45433
+工伤维权速查	gong shang wei quan su cha	45411
+意向性担保	yi xiang xing dan bao	45390
+执行工作指导	zhi xing gong zuo zhi dao	45369
+沙里亚法院	sha li ya fa yuan	45347
+刑事辩护指南	xing shi bian hu zhi nan	45326
+对第三人债权	dui di san ren zhai quan	45305
+法律信息学	fa lv xin xi xue	45283
+法律谈判之道	fa lv tan pan zhi dao	45262
+证券集中托管	zheng quan ji zhong tuo guan	45241
+非计划合同	fei ji hua he tong	45219
+强制执行法学	qiang zhi zhi xing fa xue	45198
+缅甸公司法	mian dian gong si fa	45177
+主权违约	zhu quan wei yue	45155
+合同小签	he tong xiao qian	45134
+视频合同	shi pin he tong	45113
+会计地方法规	kuai ji di fang fa gui	45091
+信托代理关系	xin tuo dai li guan xi	45070
+口头委托协议	kou tou wei tuo xie yi	45049
+喜马拉雅条款	xi ma la ya tiao kuan	45027
+国际牛肉协议	guo ji niu rou xie yi	45006
+家犬管理条例	jia quan guan li tiao li	44984
+继承纠纷锦囊	ji cheng jiu fen jin nang	44963
+非定向拍卖	fei ding xiang pai mai	44942
+非自执行条约	fei zi zhi xing tiao yue	44920
+仲裁解决法	zhong cai jie jue fa	44899
+县长考试条例	xian zhang kao shi tiao li	44878
+司法笔录训练	si fa bi lu xun lian	44856
+妨害风化犯罪	fang hai feng hua fan zui	44835
+婚姻完全破裂	hun yin wan quan po lie	44814
+承包企业法人	cheng bao qi ye fa ren	44792
+蒙古国刑法典	meng gu guo xing fa dian	44771
+规划建设法规	gui hua jian she fa gui	44750
+超级小律师	chao ji xiao lv shi	44728
+连带债务责任	lian dai zhai wu ze ren	44707
+银行存款法	yin hang cun kuan fa	44686
+农活承包	nong huo cheng bao	44664
+危险刑法	wei xian xing fa	44643
+呵护权利	he hu quan li	44622
+法治维新	fa zhi wei xin	44600
+犯罪中断	fan zui zhong duan	44579
+票据议付	piao ju yi fu	44558
+保险合同客体	bao xian he tong ke ti	44536
+刑法新解读	xing fa xin jie du	44515
+权属纠纷裁决	quan shu jiu fen cai jue	44494
+林木承包合同	lin mu cheng bao he tong	44472
+法律监督论纲	fa lv jian du lun gang	44451
+犯罪情报分析	fan zui qing bao fen xi	44430
+自愿保险合同	zi yuan bao xian he tong	44408
+中方县法院	zhong fang xian fa yuan	44387
+医疗产品责任	yi liao chan pin ze ren	44365
+商事登记效力	shang shi deng ji xiao li	44344
+强制违约金	qiang zhi wei yue jin	44323
+得撤销婚姻	de che xiao hun yin	44301
+志愿者协议	zhi yuan zhe xie yi	44280
+抵押式兼并	di ya shi jian bing	44259
+掉期合同法	diao qi he tong fa	44237
+排除责任条款	pai chu ze ren tiao kuan	44216
+收款银行协议	shou kuan yin hang xie yi	44195
+有偿双务合同	you chang shuang wu he tong	44173
+民事无效行为	min shi wu xiao xing wei	44152
+法院电子签章	fa yuan dian zi qian zhang	44131
+澳门高等法院	ao men gao deng fa yuan	44109
+继承既得权	ji cheng ji de quan	44088
+运输经济法规	yun shu jing ji fa gui	44067
+刑法时效制度	xing fa shi xiao zhi du	44045
+社保转出程序	she bao zhuan chu cheng xu	44024
+侵权司法对策	qin quan si fa dui ce	44003
+刑事未成年人	xing shi wei cheng nian ren	43981
+刑事殖民地	xing shi zhi min di	43960
+单一风险合同	dan yi feng xian he tong	43939
+合同履行瑕疵	he tong lv xing xia ci	43917
+国民住宅条例	guo min zhu zhai tiao li	43896
+家庭承包权利	jia ting cheng bao quan li	43875
+挑战知识产权	tiao zhan zhi shi chan quan	43853
+损害赔偿裁决	sun hai pei chang cai jue	43832
+法律教育网校	fa lv jiao yu wang xiao	43811
+法治百家谈	fa zhi bai jia tan	43789
+特定保险合同	te ding bao xian he tong	43768
+独立承包合同	du li cheng bao he tong	43746
+百分比合同	bai fen bi he tong	43725
+证券信用控制	zheng quan xin yong kong zhi	43704
+跨年度采购	kua nian du cai gou	43682
+遗产共同共有	yi chan gong tong gong you	43661
+中国增值税法	zhong guo zeng zhi shui fa	43640
+仲裁被诉人	zhong cai bei su ren	43618
+优者危险责任	you zhe wei xian ze ren	43597
+体育赛事合同	ti yu sai shi he tong	43576
+克拉伦登法典	ke la lun deng fa dian	43554
+分居不离婚	fen ju bu li hun	43533
+刑法效力范围	xing fa xiao li fan wei	43512
+刑罚执行犹豫	xing fa zhi xing you yu	43490
+十指指纹登记	shi zhi zhi wen deng ji	43469
+卡尔多补偿	ka er duo bu chang	43448
+可流转票据	ke liu zhuan piao ju	43426
+商业风险担保	shang ye feng xian dan bao	43405
+德国现代刑法	de guo xian dai xing fa	43384
+忧患与责任	you huan yu ze ren	43362
+执法效率原则	zhi fa xiao lv yuan ze	43341
+新杰逊条款	xin jie xun tiao kuan	43320
+民事审判技能	min shi shen pan ji neng	43298
+法律判决认定	fa lv pan jue ren ding	43277
+法治二十讲	fa zhi er shi jiang	43256
+立即撤销委托	li ji che xiao wei tuo	43234
+维权与信访	wei quan yu xin fang	43213
+补缺性条款	bu que xing tiao kuan	43192
+非合伙律师	fei he huo lv shi	43170
+非法查封财产	fei fa cha feng cai chan	43149
+证券公司	zheng quan gong si	43128
+工伤保险	gong shang bao xian	43106
+规章制度	gui zhang zhi du	43085
+解除合同	jie chu he tong	43063
+招标代理	zhao biao dai li	43042
+婚姻登记	hun yin deng ji	43021
+司法鉴定	si fa jian ding	42999
+权利义务	quan li yi wu	42978
+劳动争议	lao dong zheng yi	42957
+财产保险	cai chan bao xian	42935
+法规规定	fa gui gui ding	42914
+委托代理	wei tuo dai li	42893
+诉讼时效	su song shi xiao	42871
+信托公司	xin tuo gong si	42850
+公司股东	gong si gu dong	42829
+犯罪嫌疑	fan zui xian yi	42807
+承包合同	cheng bao he tong	42786
+借款合同	jie kuan he tong	42765
+招标采购	zhao biao cai gou	42743
+股东权益	gu dong quan yi	42722
+处罚条例	chu fa tiao li	42701
+证券登记	zheng quan deng ji	42679
+法院判决	fa yuan pan jue	42658
+租赁公司	zu lin gong si	42637
+审批程序	shen pi cheng xu	42615
+抵押登记	di ya deng ji	42594
+民事诉讼法	min shi su song fa	42573
+刑事犯罪	xing shi fan zui	42551
+合同条款	he tong tiao kuan	42530
+诉讼费用	su song fei yong	42509
+信托财产	xin tuo cai chan	42487
+债务重组	zhai wu chong zu	42466
+备案登记	bei an deng ji	42444
+担保公司	dan bao gong si	42423
+合同纠纷	he tong jiu fen	42402
+合同规定	he tong gui ding	42380
+刑事拘留	xing shi ju liu	42359
+民事赔偿	min shi pei chang	42338
+合伙协议	he huo xie yi	42316
+申请专利	shen qing zhuan li	42295
+辩护律师	bian hu lv shi	42274
+商标代理	shang biao dai li	42252
+劳动法规	lao dong fa gui	42231
+破产财产	po chan cai chan	42210
+租赁协议	zu lin xie yi	42188
+抵押合同	di ya he tong	42167
+申请仲裁	shen qing zhong cai	42146
+公司法人	gong si fa ren	42124
+申请登记	shen qing deng ji	42103
+刑事处罚	xing shi chu fa	42082
+刑事诉讼法	xing shi su song fa	42060
+申请复议	shen qing fu yi	42039
+公司财产	gong si cai chan	42018
+合同无效	he tong wu xiao	41996
+著作权人	zhu zuo quan ren	41975
+执法监督	zhi fa jian du	41954
+劳动仲裁	lao dong zhong cai	41932
+财产权利	cai chan quan li	41911
+合同履行	he tong lv xing	41890
+破产清算	po chan qing suan	41868
+公司股权	gong si gu quan	41847
+著作权法	zhu zuo quan fa	41825
+民事权利	min shi quan li	41804
+证人证言	zheng ren zheng yan	41783
+代理律师	dai li lv shi	41761
+强制许可	qiang zhi xu ke	41740
+合同义务	he tong yi wu	41719
+证据保全	zheng ju bao quan	41697
+合同解除	he tong jie chu	41676
+处罚金	chu fa jin	41655
+自主知识产权	zi zhu zhi shi chan quan	41633
+专利代理	zhuan li dai li	41612
+海商法	hai shang fa	41591
+仲裁条款	zhong cai tiao kuan	41569
+许可协议	xu ke xie yi	41548
+商标侵权	shang biao qin quan	41527
+刑事司法	xing shi si fa	41505
+合同期限	he tong qi xian	41484
+证券监管	zheng quan jian guan	41463
+担保合同	dan bao he tong	41441
+立法院	li fa yuan	41420
+许可制度	xu ke zhi du	41399
+合同效力	he tong xiao li	41377
+保险期限	bao xian qi xian	41356
+权利与义务	quan li yu yi wu	41335
+诉讼程序	su song cheng xu	41313
+知识产权保护	zhi shi chan quan bao hu	41292
+民事判决	min shi pan jue	41271
+协议条款	xie yi tiao kuan	41249
+司法制度	si fa zhi du	41228
+程序版权	cheng xu ban quan	41206
+抵押担保	di ya dan bao	41185
+义务劳动	yi wu lao dong	41164
+质押合同	zhi ya he tong	41142
+公司债务	gong si zhai wu	41121
+无效合同	wu xiao he tong	41100
+赠与合同	zeng yu he tong	41078
+备案制度	bei an zhi du	41057
+保险财产	bao xian cai chan	41036
+审查起诉	shen cha qi su	41014
+司法审查	si fa shen cha	40993
+许可合同	xu ke he tong	40972
+代理合同	dai li he tong	40950
+刑法典	xing fa dian	40929
+宪法规定	xian fa gui ding	40908
+银行借款	yin hang jie kuan	40886
+诉讼代理	su song dai li	40865
+监管制度	jian guan zhi du	40844
+公司注册资本	gong si zhu ce zi ben	40822
+规范执法	gui fan zhi fa	40801
+转让协议	zhuan rang xie yi	40780
+司法程序	si fa cheng xu	40758
+追究刑事责任	zhui jiu xing shi ze ren	40737
+转让股权	zhuan rang gu quan	40716
+司法警察	si fa jing cha	40694
+离婚诉讼	li hun su song	40673
+侵权嫌疑	qin quan xian yi	40652
+破产程序	po chan cheng xu	40630
+法院申请	fa yuan shen qing	40609
+民事诉讼证据	min shi su song zheng ju	40587
+采购招标	cai gou zhao biao	40566
+商标注册人	shang biao zhu ce ren	40545
+离婚协议	li hun xie yi	40523
+公司解散	gong si jie san	40502
+侵权纠纷	qin quan jiu fen	40481
+委托拍卖	wei tuo pai mai	40459
+股东权利	gu dong quan li	40438
+法规制度	fa gui zhi du	40417
+银行监管	yin hang jian guan	40395
+专利纠纷	zhuan li jiu fen	40374
+保险赔偿	bao xian pei chang	40353
+协议规定	xie yi gui ding	40331
+公证人	gong zheng ren	40310
+公司规定	gong si gui ding	40289
+规定期限	gui ding qi xian	40267
+撤销登记	che xiao deng ji	40246
+抵押财产	di ya cai chan	40225
+公司破产	gong si po chan	40203
+民事侵权	min shi qin quan	40182
+上诉法院	shang su fa yuan	40161
+赔偿义务	pei chang yi wu	40139
+附带民事诉讼	fu dai min shi su song	40118
+信托合同	xin tuo he tong	40097
+许可申请	xu ke shen qing	40075
+承担民事责任	cheng dan min shi ze ren	40054
+民事权益	min shi quan yi	40033
+律师代理	lv shi dai li	40011
+商标注册证	shang biao zhu ce zheng	39990
+抚养义务	fu yang yi wu	39968
+侵权诉讼	qin quan su song	39947
+保全证据	bao quan zheng ju	39926
+借款期限	jie kuan qi xian	39904
+刑事判决	xing shi pan jue	39883
+仲裁程序	zhong cai cheng xu	39862
+担保债权	dan bao zhai quan	39840
+协议离婚	xie yi li hun	39819
+保险制度	bao xian zhi du	39798
+保护知识产权	bao hu zhi shi chan quan	39776
+居间合同	ju jian he tong	39755
+财产权益	cai chan quan yi	39734
+行政诉讼法	xing zheng su song fa	39712
+婚姻无效	hun yin wu xiao	39691
+保密制度	bao mi zhi du	39670
+登记程序	deng ji cheng xu	39648
+房屋租赁合同	fang wu zu lin he tong	39627
+犯罪证据	fan zui zheng ju	39606
+知识产权局	zhi shi chan quan ju	39584
+宪法法院	xian fa fa yuan	39563
+专利许可	zhuan li xu ke	39542
+涉外仲裁	she wai zhong cai	39520
+公司清算	gong si qing suan	39499
+刑事赔偿	xing shi pei chang	39478
+合同争议	he tong zheng yi	39456
+承担违约责任	cheng dan wei yue ze ren	39435
+涉外婚姻	she wai hun yin	39414
+雇佣合同	gu yong he tong	39392
+遗嘱继承	yi zhu ji cheng	39371
+涉外合同	she wai he tong	39349
+刑事立法	xing shi li fa	39328
+申请再审	shen qing zai shen	39307
+银行债务	yin hang zhai wu	39285
+法院调解	fa yuan tiao jie	39264
+无效婚姻	wu xiao hun yin	39243
+财产抵押	cai chan di ya	39221
+执法程序	zhi fa cheng xu	39200
+申请破产	shen qing po chan	39179
+雇佣劳动	gu yong lao dong	39157
+工伤赔偿	gong shang pei chang	39136
+房屋买卖合同	fang wu mai mai he tong	39115
+行政法学	xing zheng fa xue	39093
+调解纠纷	tiao jie jiu fen	39072
+国际法院	guo ji fa yuan	39051
+立法程序	li fa cheng xu	39029
+生效判决	sheng xiao pan jue	39008
+违约赔偿	wei yue pei chang	38987
+债务纠纷	zhai wu jiu fen	38965
+劳动争议仲裁	lao dong zheng yi zhong cai	38944
+公司制度	gong si zhi du	38923
+引渡条约	yin du tiao yue	38901
+权利登记	quan li deng ji	38880
+合同权利	he tong quan li	38859
+仲裁申请	zhong cai shen qing	38837
+司法判决	si fa pan jue	38816
+申请撤销	shen qing che xiao	38795
+司法官	si fa guan	38773
+行政法院	xing zheng fa yuan	38752
+仲裁制度	zhong cai zhi du	38730
+侵权赔偿	qin quan pei chang	38709
+强制性条文	qiang zhi xing tiao wen	38688
+民事合同	min shi he tong	38666
+起诉期限	qi su qi xian	38645
+诉讼文书	su song wen shu	38624
+律师制度	lv shi zhi du	38602
+婚姻制度	hun yin zhi du	38581
+司法管辖	si fa guan xia	38560
+司法监督	si fa jian du	38538
+处罚办法	chu fa ban fa	38517
+财产继承	cai chan ji cheng	38496
+诉讼制度	su song zhi du	38474
+公证遗嘱	gong zheng yi zhu	38453
+无效劳动	wu xiao lao dong	38432
+申请公证	shen qing gong zheng	38410
+委托鉴定	wei tuo jian ding	38389
+刑事证据	xing shi zheng ju	38368
+撤销合同	che xiao he tong	38346
+公司律师	gong si lv shi	38325
+民事判决书	min shi pan jue shu	38304
+民事立法	min shi li fa	38282
+书面仲裁协议	shu mian zhong cai xie yi	38261
+监管法规	jian guan fa gui	38240
+协议许可	xie yi xu ke	38218
+融资租赁合同	rong zi zu lin he tong	38197
+银行担保	yin hang dan bao	38176
+诉讼调解	su song tiao jie	38154
+补偿协议	bu chang xie yi	38133
+民事调解	min shi tiao jie	38111
+许可期限	xu ke qi xian	38090
+法院裁决	fa yuan cai jue	38069
+破产申请	po chan shen qing	38047
+法院法官	fa yuan fa guan	38026
+司法文书	si fa wen shu	38005
+投标担保	tou biao dan bao	37983
+继承财产	ji cheng cai chan	37962
+冻结财产	dong jie cai chan	37941
+补偿制度	bu chang zhi du	37919
+解除查封	jie chu cha feng	37898
+公司条例	gong si tiao li	37877
+知识产权纠纷	zhi shi chan quan jiu fen	37855
+涉外民事诉讼	she wai min shi su song	37834
+公司合同	gong si he tong	37813
+银行票据	yin hang piao ju	37791
+专利申请号	zhuan li shen qing hao	37770
+专利申请文件	zhuan li shen qing wen jian	37749
+股权登记	gu quan deng ji	37727
+担保制度	dan bao zhi du	37706
+抵押借款	di ya jie kuan	37685
+租赁财产	zu lin cai chan	37663
+赔偿协议	pei chang xie yi	37642
+民事裁定书	min shi cai ding shu	37621
+收养公证	shou yang gong zheng	37599
+处罚条款	chu fa tiao kuan	37578
+商法典	shang fa dian	37557
+司法拘留	si fa ju liu	37535
+公司专利	gong si zhuan li	37514
+赔偿纠纷	pei chang jiu fen	37492
+民事诉讼程序	min shi su song cheng xu	37471
+协议解除	xie yi jie chu	37450
+专利诉讼	zhuan li su song	37428
+财产纠纷	cai chan jiu fen	37407
+举证责任倒置	ju zheng ze ren dao zhi	37386
+软件著作权	ruan jian zhu zuo quan	37364
+赔偿制度	pei chang zhi du	37343
+判决离婚	pan jue li hun	37322
+保险条例	bao xian tiao li	37300
+分割财产	fen ge cai chan	37279
+立法规定	li fa gui ding	37258
+公司权益	gong si quan yi	37236
+版权登记	ban quan deng ji	37215
+公证程序	gong zheng cheng xu	37194
+检察监督	jian cha jian du	37172
+公证制度	gong zheng zhi du	37151
+涉外公证	she wai gong zheng	37130
+合同公证	he tong gong zheng	37108
+商标纠纷	shang biao jiu fen	37087
+司法诉讼	si fa su song	37066
+合伙债务	he huo zhai wu	37044
+代理制度	dai li zhi du	37023
+刑事诉讼法学	xing shi su song fa xue	37002
+补偿办法	bu chang ban fa	36980
+民事诉讼法学	min shi su song fa xue	36959
+专利登记	zhuan li deng ji	36938
+民事义务	min shi yi wu	36916
+争议解决办法	zheng yi jie jue ban fa	36895
+申请离婚	shen qing li hun	36873
+申请财产保全	shen qing cai chan bao quan	36852
+劳动立法	lao dong li fa	36831
+离婚判决	li hun pan jue	36809
+鉴定程序	jian ding cheng xu	36788
+财产保全措施	cai chan bao quan cuo shi	36767
+劳动争议调解	lao dong zheng yi tiao jie	36745
+国家赔偿法	guo jia pei chang fa	36724
+撤销申请	che xiao shen qing	36703
+离婚纠纷	li hun jiu fen	36681
+诉讼律师	su song lv shi	36660
+民事代理	min shi dai li	36639
+赔偿诉讼	pei chang su song	36617
+律师辩护	lv shi bian hu	36596
+刑事责任能力	xing shi ze ren neng li	36575
+担保协议	dan bao xie yi	36553
+商标争议	shang biao zheng yi	36532
+清算程序	qing suan cheng xu	36511
+侵权损害赔偿	qin quan sun hai pei chang	36489
+专利侵权纠纷	zhuan li qin quan jiu fen	36468
+授予专利权	shou yu zhuan li quan	36447
+司法赔偿	si fa pei chang	36425
+担保条款	dan bao tiao kuan	36404
+刑事律师	xing shi lv shi	36383
+合同担保	he tong dan bao	36361
+审查逮捕	shen cha dai bu	36340
+著作权纠纷	zhu zuo quan jiu fen	36319
+刑事责任年龄	xing shi ze ren nian ling	36297
+委托公证	wei tuo gong zheng	36276
+撤销注册商标	che xiao zhu ce shang biao	36255
+时效期限	shi xiao qi xian	36233
+租赁承包	zu lin cheng bao	36212
+检察制度	jian cha zhi du	36190
+专利申请人	zhuan li shen qing ren	36169
+侵权商标	qin quan shang biao	36148
+刑事警察	xing shi jing cha	36126
+担保借款	dan bao jie kuan	36105
+担保债务	dan bao zhai wu	36084
+解除抵押	jie chu di ya	36062
+刑罚处罚	xing fa chu fa	36041
+陪审制度	pei shen zhi du	36020
+原著作权	yuan zhu zuo quan	35998
+国际法学	guo ji fa xue	35977
+调解程序	tiao jie cheng xu	35956
+知识产权犯罪	zhi shi chan quan fan zui	35934
+期货合同	qi huo he tong	35913
+专利审查	zhuan li shen cha	35892
+强制履行	qiang zhi lv xing	35870
+国际法庭	guo ji fa ting	35849
+强制拍卖	qiang zhi pai mai	35828
+刑事制裁	xing shi zhi cai	35806
+侵犯著作权	qin fan zhu zuo quan	35785
+诉讼管辖	su song guan xia	35764
+协议管辖	xie yi guan xia	35742
+合同债务	he tong zhai wu	35721
+负连带责任	fu lian dai ze ren	35700
+企业破产法	qi ye po chan fa	35678
+刑法规范	xing fa gui fan	35657
+诉讼义务	su song yi wu	35636
+婚姻纠纷	hun yin jiu fen	35614
+赔偿程序	pei chang cheng xu	35593
+著作权保护	zhu zuo quan bao hu	35571
+规章条例	gui zhang tiao li	35550
+商标使用许可	shang biao shi yong xu ke	35529
+强制劳动	qiang zhi lao dong	35507
+民事制裁	min shi zhi cai	35486
+法规和制度	fa gui he zhi du	35465
+协议规范	xie yi gui fan	35443
+上诉期限	shang su qi xian	35422
+负刑事责任	fu xing shi ze ren	35401
+民事争议	min shi zheng yi	35379
+赔偿申请	pei chang shen qing	35358
+转让权利	zhuan rang quan li	35337
+银行破产	yin hang po chan	35315
+依法强制执行	yi fa qiang zhi zhi xing	35294
+证券犯罪	zheng quan fan zui	35273
+宪法条款	xian fa tiao kuan	35251
+著作权登记	zhu zuo quan deng ji	35230
+刑事判决书	xing shi pan jue shu	35209
+民事调解书	min shi tiao jie shu	35187
+强制执行程序	qiang zhi zhi xing cheng xu	35166
+刑事程序	xing shi cheng xu	35145
+规定合同	gui ding he tong	35123
+司法会计鉴定	si fa kuai ji jian ding	35102
+知识产权案件	zhi shi chan quan an jian	35081
+房产买卖合同	fang chan mai mai he tong	35059
+仲裁法院	zhong cai fa yuan	35038
+撤销仲裁裁决	che xiao zhong cai cai jue	35017
+申诉程序	shen su cheng xu	34995
+法院判决书	fa yuan pan jue shu	34974
+查封财产	cha feng cai chan	34952
+刑事申诉	xing shi shen su	34931
+财产继承权	cai chan ji cheng quan	34910
+保险权益	bao xian quan yi	34888
+拍卖无效	pai mai wu xiao	34867
+借款合同纠纷	jie kuan he tong jiu fen	34846
+申请结婚登记	shen qing jie hun deng ji	34824
+刑事法院	xing shi fa yuan	34803
+承担刑事责任	cheng dan xing shi ze ren	34782
+行政法律关系	xing zheng fa lv guan xi	34760
+离婚判决书	li hun pan jue shu	34739
+保险合同纠纷	bao xian he tong jiu fen	34718
+合同主要条款	he tong zhu yao tiao kuan	34696
+刑事管辖	xing shi guan xia	34675
+专利侵权诉讼	zhuan li qin quan su song	34654
+财产权益纠纷	cai chan quan yi jiu fen	34632
+申请国家赔偿	shen qing guo jia pei chang	34611
+负举证责任	fu ju zheng ze ren	34590
+专利权保护	zhuan li quan bao hu	34568
+破产还债程序	po chan huan zhai cheng xu	34547
+立法监督	li fa jian du	34526
+立法制度	li fa zhi du	34504
+银行监督	yin hang jian du	34483
+投标程序	tou biao cheng xu	34462
+独立知识产权	du li zhi shi chan quan	34440
+著作权合同	zhu zuo quan he tong	34419
+继承权限	ji cheng quan xian	34398
+技术合同法	ji shu he tong fa	34376
+刑事诉讼规则	xing shi su song gui ze	34355
+婚姻家庭纠纷	hun yin jia ting jiu fen	34333
+专利申请日	zhuan li shen qing ri	34312
+强制执行权	qiang zhi zhi xing quan	34291
+行政诉讼制度	xing zheng su song zhi du	34269
+司法案例	si fa an li	34248
+涉外经济合同	she wai jing ji he tong	34227
+投标制度	tou biao zhi du	34205
+申请宣告破产	shen qing xuan gao po chan	34184
+违反国际法	wei fan guo ji fa	34163
+注销合同	zhu xiao he tong	34141
+行政法律责任	xing zheng fa lv ze ren	34120
+宪法程序	xian fa cheng xu	34099
+著名法学家	zhu ming fa xue jia	34077
+撤销婚姻	che xiao hun yin	34056
+有著作权	you zhu zuo quan	34035
+国际法主体	guo ji fa zhu ti	34013
+著作权归属	zhu zuo quan gui shu	33992
+国际法准则	guo ji fa zhun ze	33971
+行政判决书	xing zheng pan jue shu	33949
+知识产权庭	zhi shi chan quan ting	33928
+起诉离婚	qi su li hun	33907
+律师费用	lv shi fei yong	33885
+条约生效	tiao yue sheng xiao	33864
+诉讼离婚	su song li hun	33843
+劳动合同履行	lao dong he tong lv xing	33821
+保全申请	bao quan shen qing	33800
+丧失继承权	sang shi ji cheng quan	33779
+名誉权案	ming yu quan an	33757
+有继承权	you ji cheng quan	33736
+司法拍卖	si fa pai mai	33714
+银行债权	yin hang zhai quan	33693
+登记管理条例	deng ji guan li tiao li	33672
+义务履行	yi wu lv xing	33650
+仲裁调解	zhong cai tiao jie	33629
+债务履行	zhai wu lv xing	33608
+公司重组	gong si chong zu	33586
+公安警察	gong an jing cha	33565
+刑法学家	xing fa xue jia	33544
+协议履行	xie yi lv xing	33522
+司法调解	si fa tiao jie	33501
+司法院	si fa yuan	33480
+委托调解	wei tuo tiao jie	33458
+婚姻调解	hun yin tiao jie	33437
+强制注销	qiang zhi zhu xiao	33416
+律师调解	lv shi tiao jie	33394
+破产重组	po chan chong zu	33373
+离婚调解	li hun tiao jie	33352
+纠纷调解	jiu fen tiao jie	33330
+股权重组	gu quan chong zu	33309
+行政法治	xing zheng fa zhi	33288
+诉讼条例	su song tiao li	33266
+调解仲裁	tiao jie zhong cai	33245
+调解无效	tiao jie wu xiao	33224
+调解离婚	tiao jie li hun	33202
+财产公证	cai chan gong zheng	33181
+重组债务	chong zu zhai wu	33160
+重组协议	chong zu xie yi	33138
+银行代理	yin hang dai li	33117
+银行冻结	yin hang dong jie	33095
+银行审批	yin hang shen pi	33074
+银行抵押	yin hang di ya	33053
+银行拍卖	yin hang pai mai	33031
+银行注销	yin hang zhu xiao	33010
+银行股东	yin hang gu dong	32989
+银行股权	yin hang gu quan	32967
+银行起诉	yin hang qi su	32946
+隐私权利	yin si quan li	32925
+程序协议	cheng xu xie yi	32903
+知识产权产品	zhi shi chan quan chan pin	32882
+有专利权	you zhuan li quan	32861
+监督权利	jian du quan li	32839
+刑事诉讼制度	xing shi su song zhi du	32818
+强制执行申请	qiang zhi zhi xing shen qing	32797
+民事诉讼制度	min shi su song zhi du	32775
+行政法规规定	xing zheng fa gui gui ding	32754
+著作权管理	zhu zuo quan guan li	32733
+肖像权人	xiao xiang quan ren	32711
+争议调解	zheng yi tiao jie	32690
+保密规定	bao mi gui ding	32669
+信托制度	xin tuo zhi du	32647
+公司调查	gong si diao cha	32626
+公安调查	gong an diao cha	32605
+刑事调查	xing shi diao cha	32583
+刑罚制度	xing fa zhi du	32562
+制度法规	zhi du fa gui	32541
+劳动制度	lao dong zhi du	32519
+司法调查	si fa diao cha	32498
+合规制度	he gui zhi du	32476
+处罚制度	chu fa zhi du	32455
+婚姻调查	hun yin diao cha	32434
+执法制度	zhi fa zhi du	32412
+执法调查	zhi fa diao cha	32391
+文书鉴定	wen shu jian ding	32370
+法院调查	fa yuan diao cha	32348
+犯罪调查	fan zui diao cha	32327
+申请调解	shen qing tiao jie	32306
+监护制度	jian hu zhi du	32284
+监管调查	jian guan diao cha	32263
+破产制度	po chan zhi du	32242
+继承制度	ji cheng zhi du	32220
+行纪制度	hang ji zhi du	32199
+警察制度	jing cha zhi du	32178
+警察调查	jing cha diao cha	32156
+证据调查	zheng ju diao cha	32135
+调查登记	diao cha deng ji	32114
+调查证据	diao cha zheng ju	32092
+调解制度	tiao jie zhi du	32071
+调解申请	tiao jie shen qing	32050
+财产调查	cai chan diao cha	32028
+重组办法	chong zu ban fa	32007
+银行规定	yin hang gui ding	31986
+劳动工资制度	lao dong gong zi zhi du	31964
+人民调解协议	ren min tiao jie xie yi	31943
+仲裁调解书	zhong cai tiao jie shu	31922
+债务履行期限	zhai wu lv xing qi xian	31900
+债务重组协议	zhai wu chong zu xie yi	31879
+公司并购重组	gong si bing gou chong zu	31857
+公司执行董事	gong si zhi xing dong shi	31836
+冻结被执行人	dong jie bei zhi xing ren	31815
+刑事执行检察	xing shi zhi xing jian cha	31793
+劳动关系解除	lao dong guan xi jie chu	31772
+劳动合同关系	lao dong he tong guan xi	31751
+司法强制执行	si fa qiang zhi zhi xing	31729
+合同履行期限	he tong lv xing qi xian	31708
+土地租赁合同	tu di zu lin he tong	31687
+场地租赁合同	chang di zu lin he tong	31665
+宣传民法典	xuan chuan min fa dian	31644
+强制执行力	qiang zhi zhi xing li	31623
+执行和解协议	zhi xing he jie xie yi	31601
+拘留被执行人	ju liu bei zhi xing ren	31580
+提起行政诉讼	ti qi xing zheng su song	31559
+民事行政检察	min shi xing zheng jian cha	31537
+民法典宣传	min fa dian xuan chuan	31516
+民法典施行	min fa dian shi xing	31495
+法律行政法规	fa lv xing zheng fa gui	31473
+离婚调解书	li hun tiao jie shu	31452
+著作权人许可	zhu zuo quan ren xu ke	31431
+行政法规实施	xing zheng fa gui shi shi	31409
+行政诉讼律师	xing zheng su song lv shi	31388
+调解协议书	tiao jie xie yi shu	31367
+调解矛盾纠纷	tiao jie mao dun jiu fen	31345
+调解邻里纠纷	tiao jie lin li jiu fen	31324
+达成调解协议	da cheng tiao jie xie yi	31303
+银行业监管	yin hang ye jian guan	31281
+银行保险监管	yin hang bao xian jian guan	31260
+银行卡冻结	yin hang ka dong jie	31238
+银行卡清算	yin hang ka qing suan	31217
+银行卡被冻结	yin hang ka bei dong jie	31196
+银行账户冻结	yin hang zhang hu dong jie	31174
+新劳动法	xin lao dong fa	31153
+知识产权联盟	zhi shi chan quan lian meng	31132
+文法学家	wen fa xue jia	31110
+行政法律	xing zheng fa lv	31089
+专利国际申请	zhuan li guo ji shen qing	31068
+国际法委员会	guo ji fa wei yuan hui	31046
+公司管理制度	gong si guan li zhi du	31025
+公司规章制度	gong si gui zhang zhi du	31004
+公安机关调查	gong an ji guan diao cha	30982
+刑事执行监督	xing shi zhi xing jian du	30961
+制度创新案例	zhi du chuang xin an li	30940
+劳动力调查	lao dong li diao cha	30918
+劳动规章制度	lao dong gui zhang zhi du	30897
+合伙人制度	he huo ren zhi du	30876
+备案审查制度	bei an shen cha zhi du	30854
+宪法宣誓制度	xian fa xuan shi zhi du	30833
+工伤保险制度	gong shang bao xian zhi du	30812
+强制报告制度	qiang zhi bao gao zhi du	30790
+执法人员调查	zhi fa ren yuan diao cha	30769
+民事执行监督	min shi zhi xing jian du	30748
+民事法律制度	min shi fa lv zhi du	30726
+申请强制执行	shen qing qiang zhi zhi xing	30705
+申请行政复议	shen qing xing zheng fu yi	30684
+申请行政许可	shen qing xing zheng xu ke	30662
+申请重新鉴定	shen qing chong xin jian ding	30641
+登记备案制度	deng ji bei an zhi du	30619
+知识产权制度	zhi shi chan quan zhi du	30598
+破产重整程序	po chan chong zheng cheng xu	30577
+行政诉讼监督	xing zheng su song jian du	30555
+行政诉讼程序	xing zheng su song cheng xu	30534
+规范行政执法	gui fan xing zheng zhi fa	30513
+诉讼时效制度	su song shi xiao zhi du	30491
+重组管理办法	chong zu guan li ban fa	30470
+陪审团制度	pei shen tuan zhi du	30449
+人民银行法	ren min yin hang fa	30427
+作为被执行人	zuo wei bei zhi xing ren	30406
+准予强制执行	zhun yu qiang zhi zhi xing	30385
+列为被执行人	lie wei bei zhi xing ren	30363
+列入被执行人	lie ru bei zhi xing ren	30342
+制作调解书	zhi zuo tiao jie shu	30321
+历史被执行人	li shi bei zhi xing ren	30299
+寻找被执行人	xun zhao bei zhi xing ren	30278
+恶意商标注册	e yi shang biao zhu ce	30257
+执行裁定书	zhi xing cai ding shu	30235
+查找被执行人	cha zhao bei zhi xing ren	30214
+查询被执行人	cha xun bei zhi xing ren	30193
+知识产权体系	zhi shi chan quan ti xi	30171
+知识产权宣传	zhi shi chan quan xuan chuan	30150
+知识产权行业	zhi shi chan quan hang ye	30129
+知识产权行政	zhi shi chan quan xing zheng	30107
+行政裁定书	xing zheng cai ding shu	30086
+行政诉讼案	xing zheng su song an	30065
+行政责任人	xing zheng ze ren ren	30043
+重视知识产权	zhong shi zhi shi chan quan	30022
+音乐著作权	yin yue zhu zuo quan	30000

@@ -1126,7 +1126,7 @@ private fun DictPacksCard(
     SettingsCard(colors) {
         CardHeader(
             title = "词库与热词",
-            subtitle = "离线场景词包，可启用或停用；支持导入本地 TSV 词包（不超过 ${DictPackCodec.MAX_FILE_CHARS / 1024} KB）。",
+            subtitle = "离线场景词包，可启用或停用；支持导入本地 TSV 词包（单包不超过 ${DictPackCodec.MAX_FILE_CHARS / 1024} KB，官方扩展包位于仓库 extended-packs 目录）。",
             colors = colors,
         ) {
             GridIcon(colors.accent, Modifier.size(18.dp))

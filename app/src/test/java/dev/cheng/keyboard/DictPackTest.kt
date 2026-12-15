@@ -162,11 +162,67 @@ class DictPackTest {
             assertTrue(pack.name.isNotBlank())
             assertTrue(pack.description.isNotBlank())
             assertTrue(pack.rows.isNotEmpty())
+            assertTrue("${file.name} should be substantial, got ${pack.rows.size}", pack.rows.size >= 800)
+            assertTrue("${file.name} exceeds per-pack limit", pack.rows.size <= DictPackCodec.MAX_ROWS)
             ids += pack.id
             totalRows += pack.rows.size
         }
         assertTrue(ids.containsAll(setOf("hot", "names", "office", "tech", "medical", "legal", "finance")))
-        assertTrue("built-in packs should add substantial coverage, got $totalRows", totalRows >= 200)
+        assertTrue("built-in packs should add substantial coverage, got $totalRows", totalRows in 7_000..14_000)
+    }
+
+    private fun resolveExtendedPacks(): File {
+        val direct = File("../extended-packs")
+        if (direct.isDirectory) return direct
+        val fromRoot = File("extended-packs")
+        if (fromRoot.isDirectory) return fromRoot
+        error("extended-packs not found (cwd=${File("").absolutePath})")
+    }
+
+    @Test
+    fun officialExtendedPacksAreValidAndComplete() {
+        val dict = resolveAssets()
+        val syllables = File(dict, "syllables.txt").readLines(StandardCharsets.UTF_8)
+            .map { it.replace("\uFEFF", "").trim().lowercase() }
+            .filter { it.isNotEmpty() && it.all { c -> c in 'a'..'z' } }
+            .toSet()
+        val dir = resolveExtendedPacks()
+        val files = dir.listFiles { file -> file.isFile && file.name.endsWith(".tsv") }?.sortedBy { it.name }.orEmpty()
+        val bases = listOf("finance", "hot", "legal", "medical", "names", "office", "tech")
+        assertEquals("expected 7 official extended packs", bases, files.map { it.name.removeSuffix(".tsv") })
+        val expectedIds = mapOf(
+            "finance" to "finance_ext",
+            "hot" to "hot_ext",
+            "legal" to "legal_ext",
+            "medical" to "medical_ext",
+            "names" to "names_ext",
+            "office" to "office_ext",
+            "tech" to "tech_ext",
+        )
+        var totalRows = 0
+        for (file in files) {
+            val base = file.name.removeSuffix(".tsv")
+            val result = DictPackCodec.parse(
+                text = file.readText(StandardCharsets.UTF_8),
+                fallbackId = base,
+                builtin = false,
+                validSyllables = syllables,
+            )
+            assertNull("${file.name} must parse: ${result.error}", result.error)
+            val pack = result.pack!!
+            assertEquals("${file.name} id", expectedIds[base], pack.id)
+            assertTrue("${file.name} name", pack.name.isNotBlank())
+            assertTrue("${file.name} description", pack.description.isNotBlank())
+            assertTrue("${file.name} source", pack.source.isNotBlank())
+            assertTrue("${file.name} rows=${pack.rows.size}", pack.rows.size in 1_500..DictPackCodec.MAX_ROWS)
+            assertEquals(
+                "${file.name} duplicate texts",
+                pack.rows.size,
+                pack.rows.map { it.text }.toSet().size,
+            )
+            totalRows += pack.rows.size
+        }
+        assertTrue("extended packs should add substantial coverage, got $totalRows", totalRows >= 20_000)
     }
 
     @Test

@@ -1,8 +1,8 @@
 # id=office
 # name=办公职场
-# description=会议、项目、审批等办公常用词
-# version=1
-# source=内置离线词包（人工整理）
+# description=会议、项目、文档与职场商务常用词
+# version=2
+# source=内置离线词包（人工整理 + 雾凇拼音/THUOCL 扩展）
 会议纪要	hui yi ji yao	80000
 项目排期	xiang mu pai qi	75000
 需求文档	xu qiu wen dang	80000
@@ -39,3 +39,1167 @@
 商务谈判	shang wu tan pan	75000
 邮件抄送	you jian chao song	70000
 会议邀请	hui yi yao qing	70000
+会议	hui yi	90000
+纪要	ji yao	89966
+文档	wen dang	89932
+报告	bao gao	89897
+计划	ji hua	89863
+项目	xiang mu	89829
+需求	xu qiu	89794
+进度	jin du	89760
+任务	ren wu	89725
+团队	tuan dui	89691
+部门	bu men	89657
+考核	kao he	89622
+预算	yu suan	89588
+报销	bao xiao	89553
+审批	shen pi	89519
+流程	liu cheng	89485
+方案	fang an	89450
+总结	zong jie	89416
+汇报	hui bao	89381
+述职	shu zhi	89347
+排期	pai qi	89313
+迭代	die dai	89278
+上线	shang xian	89244
+发布	fa bu	89209
+原型	yuan xing	89175
+评审	ping shen	89141
+交付	jiao fu	89106
+验收	yan shou	89072
+合同	he tong	89037
+客户	ke hu	89003
+销售	xiao shou	88969
+运营	yun ying	88934
+市场	shi chang	88900
+产品	chan pin	88866
+研发	yan fa	88831
+招聘	zhao pin	88797
+培训	pei xun	88762
+考勤	kao qin	88728
+请假	qing jia	88694
+调休	tiao xiu	88659
+薪资	xin zi	88625
+福利	fu li	88590
+办公	ban gong	88556
+邮件	you jian	88522
+通知	tong zhi	88487
+公告	gong gao	88453
+简报	jian bao	88418
+季报	ji bao	88384
+年报	nian bao	88350
+表格	biao ge	88315
+幻灯片	huan deng pian	88281
+演示	yan shi	88246
+立项	li xiang	88212
+结项	jie xiang	88178
+甘特图	gan te tu	88143
+看板	kan ban	88109
+站会	zhan hui	88074
+周会	zhou hui	88040
+月会	yue hui	88006
+例会	li hui	87971
+议程	yi cheng	87937
+跟进	gen jin	87902
+沟通	gou tong	87868
+协调	xie tiao	87834
+协作	xie zuo	87799
+分工	fen gong	87765
+负责人	fu ze ren	87731
+对接	dui jie	87696
+沉淀	chen dian	87662
+策略	ce lve	87627
+规划	gui hua	87593
+调研	diao yan	87559
+预测	yu ce	87524
+文档化	wen dang hua	87490
+标准化	biao zhun hua	87455
+流程化	liu cheng hua	87421
+自动化	zi dong hua	87387
+提效	ti xiao	87352
+降本	jiang ben	87318
+增效	zeng xiao	87283
+排班	pai ban	87249
+出差	chu chai	87215
+差旅	chai lv	87180
+付款	fu kuan	87146
+请款	qing kuan	87111
+采购	cai gou	87077
+供应商	gong ying shang	87043
+物流	wu liu	87008
+仓储	cang chu	86974
+库存	ku cun	86939
+订单	ding dan	86905
+发货	fa huo	86871
+退货	tui huo	86836
+售后	shou hou	86802
+客服	ke fu	86767
+投诉	tou su	86733
+满意度	man yi du	86699
+转化	zhuan hua	86664
+留存	liu cun	86630
+拉新	la xin	86596
+促活	cu huo	86561
+渠道	qu dao	86527
+投放	tou fang	86492
+曝光	bao guang	86458
+点击	dian ji	86424
+转化率	zhuan hua lv	86389
+客单价	ke dan jia	86355
+复购	fu gou	86320
+私域	si yu	86286
+公域	gong yu	86252
+品牌	pin pai	86217
+宣传	xuan chuan	86183
+推广	tui guang	86148
+营销	ying xiao	86114
+策划	ce hua	86080
+关键结果	guan jian jie guo	86045
+面谈	mian tan	86011
+晋升	jin sheng	85976
+调薪	tiao xin	85942
+期权	qi quan	85908
+股权	gu quan	85873
+激励	ji li	85839
+十三薪	shi san xin	85804
+工资条	gong zi tiao	85770
+社保	she bao	85736
+公积金	gong ji jin	85701
+试用期	shi yong qi	85667
+转正	zhuan zheng	85632
+交接	jiao jie	85598
+背调	bei diao	85564
+群面	qun mian	85529
+终面	zhong mian	85495
+职级	zhi ji	85461
+岗位	gang wei	85426
+编制	bian zhi	85392
+组织架构	zu zhi jia gou	85357
+团建	tuan jian	85323
+年会	nian hui	85289
+下午茶	xia wu cha	85254
+加班餐	jia ban can	85220
+弹性	tan xing	85185
+远程	yuan cheng	85151
+居家	ju jia	85117
+钉钉	ding ding	85082
+飞书	fei shu	85048
+企业微信	qi ye wei xin	85013
+日历	ri li	84979
+待办	dai ban	84945
+清单	qing dan	84910
+备忘录	bei wang lu	84876
+笔记	bi ji	84841
+知识库	zhi shi ku	84807
+协作文档	xie zuo wen dang	84773
+在线表格	zai xian biao ge	84738
+思维导图	si wei dao tu	84704
+流程图	liu cheng tu	84669
+原型图	yuan xing tu	84635
+技术评审	ji shu ping shen	84601
+上线评审	shang xian ping shen	84566
+回滚预案	hui gun yu an	84532
+应急预案	ying ji yu an	84497
+故障	gu zhang	84463
+事故	shi gu	84429
+交接班	jiao jie ban	84394
+工作日报	gong zuo ri bao	84360
+工作周报	gong zuo zhou bao	84326
+工作总结	gong zuo zong jie	84291
+工作计划	gong zuo ji hua	84257
+项目计划	xiang mu ji hua	84222
+项目进度	xiang mu jin du	84188
+项目需求	xiang mu xu qiu	84154
+产品设计	chan pin she ji	84119
+交互设计	jiao hu she ji	84085
+视觉设计	shi jue she ji	84050
+研发流程	yan fa liu cheng	84016
+测试计划	ce shi ji hua	83982
+测试用例	ce shi yong li	83947
+发布流程	fa bu liu cheng	83913
+验收报告	yan shou bao gao	83878
+项目复盘	xiang mu fu pan	83844
+绩效考核	ji xiao kao he	83810
+绩效管理	ji xiao guan li	83775
+目标管理	mu biao guan li	83741
+时间管理	shi jian guan li	83706
+任务分配	ren wu fen pei	83672
+资源分配	zi yuan fen pei	83638
+预算管理	yu suan guan li	83603
+费用报销	fei yong bao xiao	83569
+差旅报销	chai lv bao xiao	83534
+采购流程	cai gou liu cheng	83500
+合同管理	he tong guan li	83466
+客户管理	ke hu guan li	83431
+销售管理	xiao shou guan li	83397
+运营管理	yun ying guan li	83362
+市场调研	shi chang diao yan	83328
+竞品分析	jing pin fen xi	83294
+数据分析	shu ju fen xi	83259
+报表分析	bao biao fen xi	83225
+会议记录	hui yi ji lu	83191
+会议通知	hui yi tong zhi	83156
+会议议程	hui yi yi cheng	83122
+会议材料	hui yi cai liao	83087
+汇报材料	hui bao cai liao	83053
+季度总结	ji du zong jie	83019
+月度总结	yue du zong jie	82984
+周报模板	zhou bao mu ban	82950
+日报模板	ri bao mu ban	82915
+文档管理	wen dang guan li	82881
+知识管理	zhi shi guan li	82847
+协同办公	xie tong ban gong	82812
+移动办公	yi dong ban gong	82778
+无纸化	wu zhi hua	82743
+电子签	dian zi qian	82709
+电子合同	dian zi he tong	82675
+电子发票	dian zi fa piao	82640
+在线会议	zai xian hui yi	82606
+视频会议	shi pin hui yi	82571
+电话会议	dian hua hui yi	82537
+语音会议	yu yin hui yi	82503
+纪要模板	ji yao mu ban	82468
+任务清单	ren wu qing dan	82434
+项目立项	xiang mu li xiang	82399
+项目验收	xiang mu yan shou	82365
+风险控制	feng xian kong zhi	82331
+项目风险	xiang mu feng xian	82296
+项目预算	xiang mu yu suan	82262
+项目交付	xiang mu jiao fu	82227
+客户服务	ke hu fu wu	82193
+售后服务	shou hou fu wu	82159
+销售业绩	xiao shou ye ji	82124
+业绩考核	ye ji kao he	82090
+销售目标	xiao shou mu biao	82056
+销售计划	xiao shou ji hua	82021
+市场推广	shi chang tui guang	81987
+品牌推广	pin pai tui guang	81952
+活动策划	huo dong ce hua	81918
+活动执行	huo dong zhi xing	81884
+新媒体运营	xin mei ti yun ying	81849
+内容运营	nei rong yun ying	81815
+用户运营	yong hu yun ying	81780
+产品运营	chan pin yun ying	81746
+社群运营	she qun yun ying	81712
+渠道运营	qu dao yun ying	81677
+数据运营	shu ju yun ying	81643
+增长运营	zeng zhang yun ying	81608
+用户增长	yong hu zeng zhang	81574
+拉新留存	la xin liu cun	81540
+工作	gong zuo	81505
+职业	zhi ye	81471
+职场	zhi chang	81436
+商务	shang wu	81402
+业务	ye wu	81368
+事务	shi wu	81333
+管理	guan li	81299
+安排	an pai	81264
+执行	zhi xing	81230
+落实	luo shi	81196
+负责	fu ze	81161
+完成	wan cheng	81127
+推进	tui jin	81093
+组织	zu zhi	81058
+服务	fu wu	81024
+制度	zhi du	80989
+规范	gui fan	80955
+文件	wen jian	80921
+资料	zi liao	80886
+信息	xin xi	80852
+数据	shu ju	80817
+统计	tong ji	80783
+报表	bao biao	80749
+记录	ji lu	80714
+申请	shen qing	80680
+签字	qian zi	80645
+盖章	gai zhang	80611
+归档	gui dang	80577
+备案	bei an	80542
+评估	ping gu	80508
+费用	fei yong	80473
+设计	she ji	80439
+风险	feng xian	80405
+支持	zhi chi	80370
+协同	xie tong	80336
+薪酬	xin chou	80301
+奖金	jiang jin	80267
+补贴	bu tie	80233
+考勤表	kao qin biao	80198
+工资单	gong zi dan	80164
+采购单	cai gou dan	80129
+订单号	ding dan hao	80095
+财务	cai wu	80061
+人事	ren shi	80026
+后勤	hou qin	79992
+前台	qian tai	79958
+助理	zhu li	79923
+秘书	mi shu	79889
+经理	jing li	79854
+主管	zhu guan	79820
+总监	zong jian	79786
+领导	ling dao	79751
+同事	tong shi	79717
+下属	xia shu	79682
+市场营销	shi chang ying xiao	79648
+主管部门	zhu guan bu men	79614
+市场需求	shi chang xu qiu	79579
+管理部门	guan li bu men	79545
+产品销售	chan pin xiao shou	79510
+项目管理	xiang mu guan li	79476
+产品信息	chan pin xin xi	79442
+信息发布	xin xi fa bu	79407
+项目经理	xiang mu jing li	79373
+销售渠道	xiao shou qu dao	79338
+招聘信息	zhao pin xin xi	79304
+客户需求	ke hu xu qiu	79270
+服务项目	fu wu xiang mu	79235
+工作会议	gong zuo hui yi	79201
+办公自动化	ban gong zi dong hua	79166
+客户服务中心	ke hu fu wu zhong xin	79132
+市场销售	shi chang xiao shou	79098
+营销策略	ying xiao ce lve	79063
+发布信息	fa bu xin xi	79029
+营销策划	ying xiao ce hua	78994
+产品品牌	chan pin pin pai	78960
+产品市场	chan pin shi chang	78926
+职业培训	zhi ye pei xun	78891
+培训计划	pei xun ji hua	78857
+培训工作	pei xun gong zuo	78823
+库存产品	ku cun chan pin	78788
+招聘岗位	zhao pin gang wei	78754
+产品研发	chan pin yan fa	78719
+工作岗位	gong zuo gang wei	78685
+工作任务	gong zuo ren wu	78651
+工作报告	gong zuo bao gao	78616
+人事部门	ren shi bu men	78582
+计划项目	ji hua xiang mu	78547
+业务流程	ye wu liu cheng	78513
+品牌产品	pin pai chan pin	78479
+宣传工作	xuan chuan gong zuo	78444
+培训项目	pei xun xiang mu	78410
+项目负责人	xiang mu fu ze ren	78375
+宣传推广	xuan chuan tui guang	78341
+住房公积金	zhu fang gong ji jin	78307
+规划设计	gui hua she ji	78272
+组织协调	zu zhi xie tiao	78238
+设计方案	she ji fang an	78203
+解除劳动合同	jie chu lao dong he tong	78169
+发布公告	fa bu gong gao	78135
+调研报告	diao yan bao gao	78100
+物流管理	wu liu guan li	78066
+岗位培训	gang wei pei xun	78031
+投放市场	tou fang shi chang	77997
+销售经理	xiao shou jing li	77963
+采购项目	cai gou xiang mu	77928
+采购信息	cai gou xin xi	77894
+规划编制	gui hua bian zhi	77859
+沟通协调	gou tong xie tiao	77825
+管理团队	guan li tuan dui	77791
+市场信息	shi chang xin xi	77756
+部门审批	bu men shen pi	77722
+工作流程	gong zuo liu cheng	77688
+财务报告	cai wu bao gao	77653
+股权激励	gu quan ji li	77619
+办公会议	ban gong hui yi	77584
+部门预算	bu men yu suan	77550
+工作部门	gong zuo bu men	77516
+市场预测	shi chang yu ce	77481
+主要负责人	zhu yao fu ze ren	77447
+业务培训	ye wu pei xun	77412
+部门经理	bu men jing li	77378
+营销管理	ying xiao guan li	77344
+审批部门	shen pi bu men	77309
+销售市场	xiao shou shi chang	77275
+项目审批	xiang mu shen pi	77240
+职业规划	zhi ye gui hua	77206
+工作方案	gong zuo fang an	77172
+审批项目	shen pi xiang mu	77137
+产品推广	chan pin tui guang	77103
+客户投诉	ke hu tou su	77068
+市场管理	shi chang guan li	77034
+品牌营销	pin pai ying xiao	77000
+销售合同	xiao shou he tong	76965
+申请报告	shen qing bao gao	76931
+总结报告	zong jie bao gao	76896
+营销渠道	ying xiao qu dao	76862
+市场策略	shi chang ce lve	76828
+部门报告	bu men bao gao	76793
+物流服务	wu liu fu wu	76759
+计划任务	ji hua ren wu	76724
+规划部门	gui hua bu men	76690
+产品服务	chan pin fu wu	76656
+协调工作	xie tiao gong zuo	76621
+组织部门	zu zhi bu men	76587
+分工协作	fen gong xie zuo	76553
+预算编制	yu suan bian zhi	76518
+业务部门	ye wu bu men	76484
+工资福利	gong zi fu li	76449
+培训费用	pei xun fei yong	76415
+采购计划	cai gou ji hua	76381
+客户满意度	ke hu man yi du	76346
+客户经理	ke hu jing li	76312
+管理培训	guan li pei xun	76277
+评估报告	ping gu bao gao	76243
+市场风险	shi chang feng xian	76209
+销售部门	xiao shou bu men	76174
+规划方案	gui hua fang an	76140
+项目规划	xiang mu gui hua	76105
+方案设计	fang an she ji	76071
+服务合同	fu wu he tong	76037
+沟通渠道	gou tong qu dao	76002
+部门主管	bu men zhu guan	75968
+加班工资	jia ban gong zi	75933
+推广工作	tui guang gong zuo	75899
+策划方案	ce hua fang an	75865
+销售策略	xiao shou ce lve	75830
+部门工作	bu men gong zuo	75796
+考核制度	kao he zhi du	75761
+采购合同	cai gou he tong	75727
+部门组织	bu men zu zhi	75693
+电视电话会议	dian shi dian hua hui yi	75658
+客户服务部	ke hu fu wu bu	75624
+规范市场	gui fan shi chang	75589
+库存管理	ku cun guan li	75555
+报告工作	bao gao gong zuo	75521
+宣传部门	xuan chuan bu men	75486
+工作汇报	gong zuo hui bao	75452
+市场策划	shi chang ce hua	75418
+计划管理	ji hua guan li	75383
+执行任务	zhi xing ren wu	75349
+岗位工作	gang wei gong zuo	75314
+报告制度	bao gao zhi du	75280
+品牌管理	pin pai guan li	75246
+营销培训	ying xiao pei xun	75211
+研发部门	yan fa bu men	75177
+信息沟通	xin xi gou tong	75142
+品牌策划	pin pai ce hua	75108
+计划生育工作	ji hua sheng yu gong zuo	75074
+营销方案	ying xiao fang an	75039
+服务市场	fu wu shi chang	75005
+岗位工资	gang wei gong zi	74970
+客户信息	ke hu xin xi	74936
+规划项目	gui hua xiang mu	74902
+部门领导	bu men ling dao	74867
+采购管理	cai gou guan li	74833
+财务部门	cai wu bu men	74798
+营销总监	ying xiao zong jian	74764
+邮件通知	you jian tong zhi	74730
+物流信息	wu liu xin xi	74695
+统计报告	tong ji bao gao	74661
+远程管理	yuan cheng guan li	74626
+需求预测	xu qiu yu ce	74592
+调研工作	diao yan gong zuo	74558
+市场总监	shi chang zong jian	74523
+培训方案	pei xun fang an	74489
+客户资料	ke hu zi liao	74454
+产品策略	chan pin ce lve	74420
+营销服务	ying xiao fu wu	74386
+销售业务	xiao shou ye wu	74351
+工资制度	gong zi zhi du	74317
+研发项目	yan fa xiang mu	74283
+统计部门	tong ji bu men	74248
+审批制度	shen pi zhi du	74214
+申请表格	shen qing biao ge	74179
+预算执行	yu suan zhi xing	74145
+业务需求	ye wu xu qiu	74111
+销售费用	xiao shou fei yong	74076
+产品经理	chan pin jing li	74042
+采购部门	cai gou bu men	74007
+营销经理	ying xiao jing li	73973
+计划部门	ji hua bu men	73939
+销售总监	xiao shou zong jian	73904
+流程管理	liu cheng guan li	73870
+职业生涯规划	zhi ye sheng ya gui hua	73835
+审批工作	shen pi gong zuo	73801
+电子签名	dian zi qian ming	73767
+部门管理	bu men guan li	73732
+销售发票	xiao shou fa piao	73698
+推广方案	tui guang fang an	73663
+销售培训	xiao shou pei xun	73629
+工作进度	gong zuo jin du	73595
+协调会议	xie tiao hui yi	73560
+推广策略	tui guang ce lve	73526
+计划执行	ji hua zhi xing	73491
+规划工作	gui hua gong zuo	73457
+信息产品	xin xi chan pin	73423
+汇报工作	hui bao gong zuo	73388
+领导岗位	ling dao gang wei	73354
+销售主管	xiao shou zhu guan	73320
+计划安排	ji hua an pai	73285
+标准化管理	biao zhun hua guan li	73251
+管理岗位	guan li gang wei	73216
+计划编制	ji hua bian zhi	73182
+验收规范	yan shou gui fan	73148
+审批流程	shen pi liu cheng	73113
+市场品牌	shi chang pin pai	73079
+预算方案	yu suan fang an	73044
+工作规划	gong zuo gui hua	73010
+项目执行	xiang mu zhi xing	72976
+项目设计	xiang mu she ji	72941
+渠道策略	qu dao ce lve	72907
+信息渠道	xin xi qu dao	72872
+仓储管理	cang chu guan li	72838
+商务会议	shang wu hui yi	72804
+培训制度	pei xun zhi du	72769
+单位负责人	dan wei fu ze ren	72735
+财务预算	cai wu yu suan	72700
+采购单位	cai gou dan wei	72666
+研发工作	yan fa gong zuo	72632
+公积金贷款	gong ji jin dai kuan	72597
+物流业务	wu liu ye wu	72563
+会议服务	hui yi fu wu	72528
+商务办公	shang wu ban gong	72494
+管理方案	guan li fang an	72460
+财务负责人	cai wu fu ze ren	72425
+工资管理	gong zi guan li	72391
+市场经理	shi chang jing li	72356
+服务部门	fu wu bu men	72322
+服务营销	fu wu ying xiao	72288
+值班制度	zhi ban zhi du	72253
+执行流程	zhi xing liu cheng	72219
+年终奖金	nian zhong jiang jin	72185
+项目组织	xiang mu zu zhi	72150
+负责人员	fu ze ren yuan	72116
+采购工作	cai gou gong zuo	72081
+采购经理	cai gou jing li	72047
+会议制度	hui yi zhi du	72013
+计划进度	ji hua jin du	71978
+清单文件	qing dan wen jian	71944
+激励制度	ji li zhi du	71909
+信息需求	xin xi xu qiu	71875
+总结工作	zong jie gong zuo	71841
+绩效考核制度	ji xiao kao he zhi du	71806
+项目文件	xiang mu wen jian	71772
+执行计划	zhi xing ji hua	71737
+市场报告	shi chang bao gao	71703
+管理策略	guan li ce lve	71669
+费用预算	fei yong yu suan	71634
+福利制度	fu li zhi du	71600
+市场部门	shi chang bu men	71565
+培训经理	pei xun jing li	71531
+团队协作	tuan dui xie zuo	71497
+品牌经理	pin pai jing li	71462
+月报表	yue bao biao	71428
+自动化设备	zi dong hua she bei	71393
+市场准入制度	shi chang zhun ru zhi du	71359
+工作简报	gong zuo jian bao	71325
+销售推广	xiao shou tui guang	71290
+转化工作	zhuan hua gong zuo	71256
+文档资料	wen dang zi liao	71221
+方案策划	fang an ce hua	71187
+例会制度	li hui zhi du	71153
+合同项目	he tong xiang mu	71118
+营销费用	ying xiao fei yong	71084
+工作实施方案	gong zuo shi shi fang an	71050
+销售助理	xiao shou zhu li	71015
+岗位补贴	gang wei bu tie	70981
+考勤制度	kao qin zhi du	70946
+发布报告	fa bu bao gao	70912
+研发费用	yan fa fei yong	70878
+计划工作	ji hua gong zuo	70843
+设计部门	she ji bu men	70809
+任务管理	ren wu guan li	70774
+会议资料	hui yi zi liao	70740
+财务计划	cai wu ji hua	70706
+验收制度	yan shou zhi du	70671
+售后市场	shou hou shi chang	70637
+远程服务	yuan cheng fu wu	70602
+管理计划	guan li ji hua	70568
+产品计划	chan pin ji hua	70534
+公告制度	gong gao zhi du	70499
+项目发布	xiang mu fa bu	70465
+试用期间	shi yong qi jian	70430
+转正申请	zhuan zheng shen qing	70396
+试用期满	shi yong qi man	70362
+商务策划	shang wu ce hua	70327
+谅解备忘录	liang jie bei wang lu	70293
+绩效计划	ji xiao ji hua	70258
+福利计划	fu li ji hua	70224
+设计规划	she ji gui hua	70190
+远程执行	yuan cheng zhi xing	70155
+数据库营销	shu ju ku ying xiao	70121
+远程数据	yuan cheng shu ju	70086
+顾客满意度	gu ke man yi du	70052
+工作例会	gong zuo li hui	70018
+发布制度	fa bu zhi du	69983
+协调制度	xie tiao zhi du	69949
+工资奖金	gong zi jiang jin	69915
+采购制度	cai gou zhi du	69880
+市场制度	shi chang zhi du	69846
+合同文件	he tong wen jian	69811
+财务规划	cai wu gui hua	69777
+招聘风险	zhao pin feng xian	69743
+法定公积金	fa ding gong ji jin	69708
+用户满意度	yong hu man yi du	69674
+标准化组织	biao zhun hua zu zhi	69639
+远程文件	yuan cheng wen jian	69605
+后勤部门	hou qin bu men	69571
+团队领导	tuan dui ling dao	69536
+事务回滚	shi wu hui gun	69502
+任务计划	ren wu ji hua	69467
+库存数据	ku cun shu ju	69433
+盈余公积金	ying yu gong ji jin	69399
+回滚事务	hui gun shi wu	69364
+进度报告	jin du bao gao	69330
+员工满意度	yuan gong man yi du	69295
+通知服务	tong zhi fu wu	69261
+执行合同	zhi xing he tong	69227
+总负责人	zong fu ze ren	69192
+群众满意度	qun zhong man yi du	69158
+数据报告	shu ju bao gao	69123
+工作合同	gong zuo he tong	69089
+费用清单	fei yong qing dan	69055
+文件编制	wen jian bian zhi	69020
+计划预算	ji hua yu suan	68986
+执行报告	zhi xing bao gao	68951
+付款通知	fu kuan tong zhi	68917
+工作满意度	gong zuo man yi du	68883
+考勤记录	kao qin ji lu	68848
+培训评估	pei xun ping gu	68814
+管理合同	guan li he tong	68780
+国际标准化	guo ji biao zhun hua	68745
+满意度调查	man yi du diao cha	68711
+商务合同	shang wu he tong	68676
+合作备忘录	he zuo bei wang lu	68642
+推广业务	tui guang ye wu	68608
+公积金转增	gong ji jin zhuan zeng	68573
+领导部门	ling dao bu men	68539
+仓储合同	cang chu he tong	68504
+工资费用	gong zi fei yong	68470
+绩效奖金	ji xiao jiang jin	68436
+人事考核	ren shi kao he	68401
+预算制度	yu suan zhi du	68367
+办公事务	ban gong shi wu	68332
+晋升制度	jin sheng zhi du	68298
+工资计划	gong zi ji hua	68264
+设计需求	she ji xu qiu	68229
+邮件记录	you jian ji lu	68195
+销售支持	xiao shou zhi chi	68160
+劳动合同制	lao dong he tong zhi	68126
+进度管理	jin du guan li	68092
+产品文档	chan pin wen dang	68057
+文件清单	wen jian qing dan	68023
+自动化系	zi dong hua xi	67988
+故障报告	gu zhang bao gao	67954
+会议费用	hui yi fei yong	67920
+文档文件	wen dang wen jian	67885
+原型设计	yuan xing she ji	67851
+产品设计图	chan pin she ji tu	67816
+仓储费用	cang chu fei yong	67782
+办公室自动化	ban gong shi zi dong hua	67748
+电力自动化	dian li zi dong hua	67713
+执行通知	zhi xing tong zhi	67679
+团队管理	tuan dui guan li	67645
+部门执行	bu men zhi xing	67610
+远程通知	yuan cheng tong zhi	67576
+管理报告	guan li bao gao	67541
+预算费用	yu suan fei yong	67507
+楼宇自动化	lou yu zi dong hua	67473
+自动化生产	zi dong hua sheng chan	67438
+自动化所	zi dong hua suo	67404
+大数据分析	da shu ju fen xi	67369
+中国自动化	zhong guo zi dong hua	67335
+业务会议	ye wu hui yi	67301
+工厂自动化	gong chang zi dong hua	67266
+备忘录模式	bei wang lu mo shi	67232
+项目流程	xiang mu liu cheng	67197
+公积金中心	gong ji jin zhong xin	67163
+管理会议	guan li hui yi	67129
+数据清单	shu ju qing dan	67094
+半自动化	ban zi dong hua	67060
+需求管理	xu qiu guan li	67025
+销售清单	xiao shou qing dan	66991
+邮件营销	you jian ying xiao	66957
+任务协调	ren wu xie tiao	66922
+合同制度	he tong zhi du	66888
+非标准化	fei biao zhun hua	66853
+申请计划	shen qing ji hua	66819
+计划文件	ji hua wen jian	66785
+项目研发	xiang mu yan fa	66750
+远程安装服务	yuan cheng an zhuang fu wu	66716
+执行预算	zhi xing yu suan	66681
+自动化工具	zi dong hua gong ju	66647
+学期工作总结	xue qi gong zuo zong jie	66613
+产品策划	chan pin ce hua	66578
+数据分析师	shu ju fen xi shi	66544
+销售代理合同	xiao shou dai li he tong	66510
+试用期制	shi yong qi zhi	66475
+工作项目	gong zuo xiang mu	66441
+福利分房制度	fu li fen fang zhi du	66406
+职业分工	zhi ye fen gong	66372
+规划文件	gui hua wen jian	66338
+直接负责人	zhi jie fu ze ren	66303
+协作任务	xie zuo ren wu	66269
+工会负责人	gong hui fu ze ren	66234
+自动化部署	zi dong hua bu shu	66200
+数据产品	shu ju chan pin	66166
+笔试面试	bi shi mian shi	66131
+物流客服	wu liu ke fu	66097
+专项应急预案	zhuan xiang ying ji yu an	66062
+自动化构建	zi dong hua gou jian	66028
+市场规范管理	shi chang gui fan guan li	65994
+研发管理	yan fa guan li	65959
+仓储保管合同	cang chu bao guan he tong	65925
+交互设计师	jiao hu she ji shi	65890
+市场调研报告	shi chang diao yan bao gao	65856
+交接班制度	jiao jie ban zhi du	65822
+费用报销单	fei yong bao xiao dan	65787
+弹性办公	tan xing ban gong	65753
+自动化运维	zi dong hua yun wei	65718
+销售事务	xiao shou shi wu	65684
+文档编制	wen dang bian zhi	65650
+开视频会议	kai shi pin hui yi	65615
+报告及报表	bao gao ji bao biao	65581
+弹性工资	tan xing gong zi	65547
+远程会议	yuan cheng hui yi	65512
+钉钉会议	ding ding hui yi	65478
+产品业务	chan pin ye wu	65443
+交付方案	jiao fu fang an	65409
+交付进度	jiao fu jin du	65375
+产品宣传	chan pin xuan chuan	65340
+产品落地	chan pin luo di	65306
+产品调研	chan pin diao yan	65271
+任务落地	ren wu luo di	65237
+任务进度	ren wu jin du	65203
+出差办公	chu chai ban gong	65168
+协调对接	xie tiao dui jie	65134
+协调沟通	xie tiao gou tong	65099
+协调部门	xie tiao bu men	65065
+协调项目	xie tiao xiang mu	65031
+发货通知	fa huo tong zhi	64996
+品牌宣传	pin pai xuan chuan	64962
+品牌落地	pin pai luo di	64927
+团队协调	tuan dui xie tiao	64893
+培训宣传	pei xun xuan chuan	64859
+增效降本	zeng xiao jiang ben	64824
+审批进度	shen pi jin du	64790
+客户调研	ke hu diao yan	64755
+宣传产品	xuan chuan chan pin	64721
+宣传任务	xuan chuan ren wu	64687
+宣传发布	xuan chuan fa bu	64652
+宣传品牌	xuan chuan pin pai	64618
+宣传团队	xuan chuan tuan dui	64583
+宣传培训	xuan chuan pei xun	64549
+宣传方案	xuan chuan fang an	64515
+宣传曝光	xuan chuan bao guang	64480
+宣传渠道	xuan chuan qu dao	64446
+宣传策划	xuan chuan ce hua	64412
+宣传策略	xuan chuan ce lve	64377
+宣传营销	xuan chuan ying xiao	64343
+宣传计划	xuan chuan ji hua	64308
+宣传销售	xuan chuan xiao shou	64274
+宣传项目	xuan chuan xiang mu	64240
+市场宣传	shi chang xuan chuan	64205
+市场落地	shi chang luo di	64171
+总结宣传	zong jie xuan chuan	64136
+招聘宣传	zhao pin xuan chuan	64102
+推广宣传	tui guang xuan chuan	64068
+推广落地	tui guang luo di	64033
+提效降本	ti xiao jiang ben	63999
+方案落地	fang an luo di	63964
+方案进度	fang an jin du	63930
+渠道宣传	qu dao xuan chuan	63896
+物流团队	wu liu tuan dui	63861
+研发进度	yan fa jin du	63827
+策划宣传	ce hua xuan chuan	63792
+绩效工资	ji xiao gong zi	63758
+营销宣传	ying xiao xuan chuan	63724
+落地产品	luo di chan pin	63689
+落地推广	luo di tui guang	63655
+落地方案	luo di fang an	63620
+落地转化	luo di zhuan hua	63586
+落地运营	luo di yun ying	63552
+落地项目	luo di xiang mu	63517
+规划落地	gui hua luo di	63483
+计划落地	ji hua luo di	63448
+订单落地	ding dan luo di	63414
+订单进度	ding dan jin du	63380
+调研团队	diao yan tuan dui	63345
+调研宣传	diao yan xuan chuan	63311
+调研市场	diao yan shi chang	63277
+调研总结	diao yan zong jie	63242
+调研方案	diao yan fang an	63208
+调研纪要	diao yan ji yao	63173
+调研项目	diao yan xiang mu	63139
+转化率低	zhuan hua lv di	63105
+转化率高	zhuan hua lv gao	63070
+转化落地	zhuan hua luo di	63036
+进度汇报	jin du hui bao	63001
+进度计划	jin du ji hua	62967
+远程岗位	yuan cheng gang wei	62933
+部门协调	bu men xie tiao	62898
+销售宣传	xiao shou xuan chuan	62864
+销售进度	xiao shou jin du	62829
+降本增效	jiang ben zeng xiao	62795
+降本提效	jiang ben ti xiao	62761
+需求调研	xu qiu diao yan	62726
+项目协调	xiang mu xie tiao	62692
+项目宣传	xiang mu xuan chuan	62657
+项目落地	xiang mu luo di	62623
+项目调研	xiang mu diao yan	62589
+品牌视觉设计	pin pai shi jue she ji	62554
+市场调研数据	shi chang diao yan shu ju	62520
+绩效管理制度	ji xiao guan li zhi du	62485
+项目进度管理	xiang mu jin du guan li	62451
+预算管理制度	yu suan guan li zhi du	62417
+电子签名人	dian zi qian ming ren	62382
+测试自动化	ce shi zi dong hua	62348
+设计评审	she ji ping shen	62313
+弹性学习制度	tan xing xue xi zhi du	62279
+验收文档	yan shou wen dang	62245
+社保公积金	she bao gong ji jin	62210
+自动化对象	zi dong hua dui xiang	62176
+组织转化	zu zhi zhuan hua	62142
+前台任务	qian tai ren wu	62107
+产品转化率	chan pin zhuan hua lv	62073
+协调各部门	xie tiao ge bu men	62038
+客户转化率	ke hu zhuan hua lv	62004
+宣传与推广	xuan chuan yu tui guang	61970
+宣传和培训	xuan chuan he pei xun	61935
+宣传和推广	xuan chuan he tui guang	61901
+宣传负责人	xuan chuan fu ze ren	61866
+差旅费报销	chai lv fei bao xiao	61832
+推广和宣传	tui guang he xuan chuan	61798
+无纸化办公	wu zhi hua ban gong	61763
+沟通与协调	gou tong yu xie tiao	61729
+满意度调研	man yi du diao yan	61694
+笔记本预算	bi ji ben yu suan	61660
+笔试和面试	bi shi he mian shi	61626
+订单转化率	ding dan zhuan hua lv	61591
+试用期离职	shi yong qi li zhi	61557
+转化率不高	zhuan hua lv bu gao	61522
+转化率提升	zhuan hua lv ti sheng	61488
+转化率更高	zhuan hua lv geng gao	61454
+邮件与日历	you jian yu ri li	61419
+部门间协调	bu men jian xie tiao	61385
+销售转化率	xiao shou zhuan hua lv	61350
+视觉设计师	shi jue she ji shi	61316
+发布排期	fa bu pai qi	61282
+联调对接	lian tiao dui jie	61247
+联调方案	lian tiao fang an	61213
+转正薪资	zhuan zheng xin zi	61178
+销售与管理	xiao shou yu guan li	61144
+编制管理	bian zhi guan li	61110
+申请退货	shen qing tui huo	61075
+钉钉汇报	ding ding hui bao	61041
+家庭自动化	jia ting zi dong hua	61007
+工业自动化	gong ye zi dong hua	60972
+视频会议系统	shi pin hui yi xi tong	60938
+面试资料	mian shi zi liao	60903
+资料文档	zi liao wen dang	60869
+制订工作计划	zhi ding gong zuo ji hua	60835
+前期市场调研	qian qi shi chang diao yan	60800
+发布重要通知	fa bu zhong yao tong zhi	60766
+合同管理系统	he tong guan li xi tong	60731
+品牌宣传推广	pin pai xuan chuan tui guang	60697
+售后服务体系	shou hou fu wu ti xi	60663
+售后服务态度	shou hou fu wu tai du	60628
+售后服务系统	shou hou fu wu xi tong	60594
+季度工作总结	ji du gong zuo zong jie	60559
+学校工作计划	xue xiao gong zuo ji hua	60525
+客户服务体系	ke hu fu wu ti xi	60491
+客户服务系统	ke hu fu wu xi tong	60456
+客户管理系统	ke hu guan li xi tong	60422
+宣传工作会议	xuan chuan gong zuo hui yi	60387
+宣传教育培训	xuan chuan jiao yu pei xun	60353
+宣传部负责人	xuan chuan bu fu ze ren	60319
+市场规模预测	shi chang gui mo yu ce	60284
+市场调查报告	shi chang diao cha bao gao	60250
+市场调研分析	shi chang diao yan fen xi	60215
+市场调研机构	shi chang diao yan ji gou	60181
+年度工作总结	nian du gong zuo zong jie	60147
+年度工作计划	nian du gong zuo ji hua	60112
+年度总结报告	nian du zong jie bao gao	60078
+年度绩效考核	nian du ji xiao kao he	60043
+年度述职报告	nian du shu zhi bao gao	60009
+年度销售计划	nian du xiao shou ji hua	59975
+文档管理工具	wen dang guan li gong ju	59940
+文档管理系统	wen dang guan li xi tong	59906
+月度工作总结	yue du gong zuo zong jie	59872
+物流降本增效	wu liu jiang ben zeng xiao	59837
+绩效管理体系	ji xiao guan li ti xi	59803
+绩效管理系统	ji xiao guan li xi tong	59768
+绩效考核体系	ji xiao kao he ti xi	59734
+绩效考核系统	ji xiao kao he xi tong	59700
+行业市场调研	hang ye shi chang diao yan	59665
+调研分析报告	diao yan fen xi bao gao	59631
+调研成果转化	diao yan cheng guo zhuan hua	59596
+运营管理体系	yun ying guan li ti xi	59562
+运营管理效率	yun ying guan li xiao lv	59528
+运营管理模式	yun ying guan li mo shi	59493
+运营管理系统	yun ying guan li xi tong	59459
+重点任务清单	zhong dian ren wu qing dan	59424
+重点工作计划	zhong dian gong zuo ji hua	59390
+重点项目计划	zhong dian xiang mu ji hua	59356
+销售管理系统	xiao shou guan li xi tong	59321
+项目实施进度	xiang mu shi shi jin du	59287
+项目工程进度	xiang mu gong cheng jin du	59252
+项目建设进度	xiang mu jian she jin du	59218
+项目施工进度	xiang mu shi gong jin du	59184
+项目签约落地	xiang mu qian yue luo di	59149
+预算调整方案	yu suan tiao zheng fang an	59115
+策划该项目	ce hua gai xiang mu	59080
+数据分析系统	shu ju fen xi xi tong	59046
+进度完成	jin du wan cheng	59012
+工作文档	gong zuo wen dang	58977
+任务已完成	ren wu yi wan cheng	58943
+前端自动化	qian duan zi dong hua	58908
+业务协调	ye wu xie tiao	58874
+业务宣传	ye wu xuan chuan	58840
+业务落地	ye wu luo di	58805
+业务进度	ye wu jin du	58771
+事务协调	shi wu xie tiao	58737
+交付执行	jiao fu zhi xing	58702
+产品执行	chan pin zhi xing	58668
+任务执行	ren wu zhi xing	58633
+任务落实	ren wu luo shi	58599
+信息宣传	xin xi xuan chuan	58565
+信息调研	xin xi diao yan	58530
+出差工作	chu chai gong zuo	58496
+出差补贴	chu chai bu tie	58461
+制度流程	zhi du liu cheng	58427
+制度落地	zhi du luo di	58393
+加班制度	jia ban zhi du	58358
+协调安排	xie tiao an pai	58324
+协调推进	xie tiao tui jin	58289
+协调服务	xie tiao fu wu	58255
+协调管理	xie tiao guan li	58221
+协调组织	xie tiao zu zhi	58186
+协调落实	xie tiao luo shi	58152
+发布执行	fa bu zhi xing	58117
+发票制度	fa piao zhi du	58083
+合同执行	he tong zhi xing	58049
+周报制度	zhou bao zhi du	58014
+商务出差	shang wu chu chai	57980
+商务差旅	shang wu chai lv	57945
+团队执行	tuan dui zhi xing	57911
+客户执行	ke hu zhi xing	57877
+宣传信息	xuan chuan xin xi	57842
+宣传总监	xuan chuan zong jian	57808
+宣传支持	xuan chuan zhi chi	57774
+宣传服务	xuan chuan fu wu	57739
+宣传管理	xuan chuan guan li	57705
+宣传组织	xuan chuan zu zhi	57670
+宣传设计	xuan chuan she ji	57636
+工作出差	gong zuo chu chai	57602
+工作协调	gong zuo xie tiao	57567
+工作宣传	gong zuo xuan chuan	57533
+工作落地	gong zuo luo di	57498
+工作调研	gong zuo diao yan	57464
+差旅服务	chai lv fu wu	57430
+差旅管理	chai lv guan li	57395
+差旅费用	chai lv fei yong	57361
+市场执行	shi chang zhi xing	57326
+弹性设计	tan xing she ji	57292
+执行公告	zhi xing gong gao	57258
+执行团队	zhi xing tuan dui	57223
+执行招聘	zhi xing zhao pin	57189
+执行方案	zhi xing fang an	57154
+执行策划	zhi xing ce hua	57120
+执行策略	zhi xing ce lve	57086
+执行落地	zhi xing luo di	57051
+执行进度	zhi xing jin du	57017
+执行部门	zhi xing bu men	56982
+执行项目	zhi xing xiang mu	56948
+报销制度	bao xiao zhi du	56914
+支持计划	zhi chi ji hua	56879
+支持部门	zhi chi bu men	56845
+数据调研	shu ju diao yan	56810
+方案执行	fang an zhi xing	56776
+方案落实	fang an luo shi	56742
+月报制度	yue bao zhi du	56707
+服务协调	fu wu xie tiao	56673
+服务宣传	fu wu xuan chuan	56639
+服务落地	fu wu luo di	56604
+汇报制度	hui bao zhi du	56570
+流程制度	liu cheng zhi du	56535
+流程执行	liu cheng zhi xing	56501
+清单制度	qing dan zhi du	56467
+申请进度	shen qing jin du	56432
+社保制度	she bao zhi du	56398
+策划执行	ce hua zhi xing	56363
+策略执行	ce lve zhi xing	56329
+管理协调	guan li xie tiao	56295
+管理市场	guan li shi chang	56260
+组织宣传	zu zhi xuan chuan	56226
+组织调研	zu zhi diao yan	56191
+绩效制度	ji xiao zhi du	56157
+营销执行	ying xiao zhi xing	56123
+落地执行	luo di zhi xing	56088
+落地推进	luo di tui jin	56054
+落地服务	luo di fu wu	56019
+落地落实	luo di luo shi	55985
+薪资制度	xin zi zhi du	55951
+规划制度	gui hua zhi du	55916
+规划执行	gui hua zhi xing	55882
+规划落实	gui hua luo shi	55847
+计划支持	ji hua zhi chi	55813
+计划落实	ji hua luo shi	55779
+订单执行	ding dan zhi xing	55744
+设计团队	she ji tuan dui	55710
+设计宣传	she ji xuan chuan	55675
+设计进度	she ji jin du	55641
+评审制度	ping shen zhi du	55607
+请假制度	qing jia zhi du	55572
+调研信息	diao yan xin xi	55538
+调研数据	diao yan shu ju	55504
+调研服务	diao yan fu wu	55469
+调研统计	diao yan tong ji	55435
+调研评估	diao yan ping gu	55400
+调研资料	diao yan zi liao	55366
+负责协调	fu ze xie tiao	55332
+负责宣传	fu ze xuan chuan	55297
+财务预测	cai wu yu ce	55263
+资料仓储	zi liao cang chu	55228
+跟进落实	gen jin luo shi	55194
+运营执行	yun ying zhi xing	55160
+进度信息	jin du xin xi	55125
+进度安排	jin du an pai	55091
+进度推进	jin du tui jin	55056
+部门落实	bu men luo shi	55022
+采购执行	cai gou zhi xing	54988
+销售执行	xiao shou zhi xing	54953
+面试工作	mian shi gong zuo	54919
+项目落实	xiang mu luo shi	54884
+预测数据	yu ce shu ju	54850
+领导出差	ling dao chu chai	54816
+领导协调	ling dao xie tiao	54781
+领导调研	ling dao diao yan	54747
+风险控制制度	feng xian kong zhi zhi du	54712
+劳动合同违约	lao dong he tong wei yue	54678
+发年终奖	fa nian zhong jiang	54644
+股权执行	gu quan zhi xing	54609
+自动化服务器	zi dong hua fu wu qi	54575
+负责人制	fu ze ren zhi	54540
+项目规范	xiang mu gui fan	54506
+运维自动化	yun wei zi dong hua	54472
+任务没完成	ren wu mei wan cheng	54437
+公积金制度	gong ji jin zhi du	54403
+制度和流程	zhi du he liu cheng	54369
+协调和管理	xie tiao he guan li	54334
+宣传册设计	xuan chuan ce she ji	54300
+宣传单设计	xuan chuan dan she ji	54265
+宣传品设计	xuan chuan pin she ji	54231
+宣传等工作	xuan chuan deng gong zuo	54197
+工资帽制度	gong zi mao zhi du	54162
+执行力培训	zhi xing li pei xun	54128
+执行负责人	zhi xing fu ze ren	54093
+服务满意度	fu wu man yi du	54059
+策划与执行	ce hua yu zhi xing	54025
+组织和协调	zu zhi he xie tiao	53990
+自动化执行	zi dong hua zhi xing	53956
+消防应急预案	xiao fang ying ji yu an	53921
+自动化控制器	zi dong hua kong zhi qi	53887
+时间管理者	shi jian guan li zhe	53853
+工作排期	gong zuo pai qi	53818
+强制性公积金	qiang zhi xing gong ji jin	53784
+会议申请	hui yi shen qing	53749
+设计自动化	she ji zi dong hua	53715
+语音备忘录	yu yin bei wang lu	53681
+人事聘用合同	ren shi pin yong he tong	53646
+思维导图软件	si wei dao tu ruan jian	53612
+报销费用	bao xiao fei yong	53577
+财务审批	cai wu shen pi	53543
+股权收购合同	gu quan shou gou he tong	53509
+预算管理职权	yu suan guan li zhi quan	53474
+任务还没完成	ren wu hai mei wan cheng	53440
+信息系统项目	xin xi xi tong xiang mu	53405
+值班值守制度	zhi ban zhi shou zhi du	53371
+值班备勤制度	zhi ban bei qin zhi du	53337
+值班律师制度	zhi ban lv shi zhi du	53302
+入职查询制度	ru zhi cha xun zhi du	53268
+劳动合同制度	lao dong he tong zhi du	53234
+协同办公系统	xie tong ban gong xi tong	53199
+客户关系管理	ke hu guan xi guan li	53165
+客户关系经理	ke hu guan xi jing li	53130
+宣传引导工作	xuan chuan yin dao gong zuo	53096
+宣传思想工作	xuan chuan si xiang gong zuo	53062
+宣传报道工作	xuan chuan bao dao gong zuo	53027
+宣传推广工作	xuan chuan tui guang gong zuo	52993
+宣传海报设计	xuan chuan hai bao she ji	52958
+宣传画册设计	xuan chuan hua ce she ji	52924
+岗位责任制度	gang wei ze ren zhi du	52890
+工作年度报告	gong zuo nian du bao gao	52855
+执行侦察任务	zhi xing zhen cha ren wu	52821
+执行军事任务	zhi xing jun shi ren wu	52786
+执行局负责人	zhi xing ju fu ze ren	52752
+执行工作任务	zhi xing gong zuo ren wu	52718
+执行特殊任务	zhi xing te shu ren wu	52683
+执行秘密任务	zhi xing mi mi ren wu	52649
+执行紧急任务	zhi xing jin ji ren wu	52614
+执行训练任务	zhi xing xun lian ren wu	52580
+执行飞行任务	zhi xing fei xing ren wu	52546
+报告失败信息	bao gao shi bai xin xi	52511
+数据分析模型	shu ju fen xi mo xing	52477
+沟通协调工作	gou tong xie tiao gong zuo	52442
+活动策划执行	huo dong ce hua zhi xing	52408
+海尔售后服务	hai er shou hou fu wu	52374
+满意度高	man yi du gao	52339
+空调售后服务	kong tiao shou hou fu wu	52305
+组织架构调整	zu zhi jia gou tiao zheng	52270
+统计调查项目	tong ji diao cha xiang mu	52236
+绩效工资制度	ji xiao gong zi zhi du	52202
+编制会计报表	bian zhi kuai ji bao biao	52167
+考核评价制度	kao he ping jia zhi du	52133
+股权激励制度	gu quan ji li zhi du	52099
+自动化率	zi dong hua lv	52064
+设计输入方案	she ji shu ru fang an	52030
+负责统筹协调	fu ze tong chou xie tiao	51995
+财务会计报告	cai wu kuai ji bao gao	51961
+远程代码执行	yuan cheng dai ma zhi xing	51927
+里程碑式	li cheng bei shi	51892
+项目执行经理	xiang mu zhi xing jing li	51858
+项目管理制度	xiang mu guan li zhi du	51823
+项目管理工作	xiang mu guan li gong zuo	51789
+风险控制体系	feng xian kong zhi ti xi	51755
+风险控制系统	feng xian kong zhi xi tong	51720
+高满意度	gao man yi du	51686
+高转化率	gao zhuan hua lv	51651
+时间管理大师	shi jian guan li da shi	51617
+数据分析挖掘	shu ju fen xi wa jue	51583
+事务故障	shi wu gu zhang	51548
+供应商类别	gong ying shang lei bie	51514
+下单转化率	xia dan zhuan hua lv	51479
+业主满意度	ye zhu man yi du	51445
+人民满意度	ren min man yi du	51411
+付费转化率	fu fei zhuan hua lv	51376
+企业满意度	qi ye man yi du	51342
+供应商体系	gong ying shang ti xi	51307
+供应商关系	gong ying shang guan xi	51273
+供应商地址	gong ying shang di zhi	51239
+供应商系统	gong ying shang xi tong	51204
+供应商联系	gong ying shang lian xi	51170
+保安自动化	bao an zi dong hua	51135
+公众满意度	gong zhong man yi du	51101
+公积金利率	gong ji jin li lv	51067
+公积金还贷	gong ji jin huan dai	51032
+发行备忘录	fa xing bei wang lu	50998
+基地负责人	ji di fu ze ren	50964
+婚姻满意度	hun yin man yi du	50929
+学员满意度	xue yuan man yi du	50895
+学校负责人	xue xiao fu ze ren	50860
+学生满意度	xue sheng man yi du	50826
+家长满意度	jia zhang man yi du	50792
+射门转化率	she men zhuan hua lv	50757
+居民满意度	ju min man yi du	50723
+工地负责人	gong di fu ze ren	50688
+市民满意度	shi min man yi du	50654
+年度总结会	nian du zong jie hui	50620
+幻灯片模板	huan deng pian mu ban	50585
+广告转化率	guang gao zhuan hua lv	50551
+店铺转化率	dian pu zhuan hua lv	50516
+延长试用期	yan chang shi yong qi	50482
+异地公积金	yi di gong ji jin	50448
+当地供应商	dang di gong ying shang	50413
+总体满意度	zong ti man yi du	50379
+患者满意度	huan zhe man yi du	50344
+成交转化率	cheng jiao zhuan hua lv	50310
+成果转化率	cheng guo zhuan hua lv	50276
+成都公积金	cheng du gong ji jin	50241
+执法满意度	zhi fa man yi du	50207
+护理满意度	hu li man yi du	50172
+提升满意度	ti sheng man yi du	50138
+提升转化率	ti sheng zhuan hua lv	50104
+支付转化率	zhi fu zhuan hua lv	50069
+支行负责人	zhi hang fu ze ren	50035
+放映幻灯片	fang ying huan deng pian	50000

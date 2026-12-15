@@ -1,8 +1,8 @@
 # id=finance
 # name=金融理财
-# description=投资、财报、信贷与宏观经济术语
-# version=1
-# source=内置离线词包（人工整理）
+# description=银行、证券、基金、保险与财税常用词
+# version=2
+# source=内置离线词包（人工整理 + 雾凇拼音/THUOCL 扩展）
 基金	ji jin	80000
 股票	gu piao	85000
 债券	zhai quan	80000
@@ -41,3 +41,1015 @@
 消费贷	xiao fei dai	70000
 房贷	fang dai	80000
 征信	zheng xin	80000
+金融	jin rong	90000
+贷款	dai kuan	89961
+存款	cun kuan	89921
+利率	li lv	89882
+外汇	wai hui	89842
+投资	tou zi	89803
+融资	rong zi	89763
+融券	rong quan	89724
+支付	zhi fu	89684
+结算	jie suan	89644
+资本	zi ben	89605
+资产	zi chan	89565
+负债	fu zhai	89526
+收益	shou yi	89486
+利润	li run	89447
+会计	kuai ji	89407
+审计	shen ji	89367
+税务	shui wu	89328
+税收	shui shou	89288
+成本	cheng ben	89249
+现金	xian jin	89209
+流动	liu dong	89170
+净值	jing zhi	89130
+市值	shi zhi	89091
+估值	gu zhi	89051
+股息	gu xi	89011
+分红	fen hong	88972
+上市	shang shi	88932
+招股	zhao gu	88893
+并购	bing gou	88853
+收购	shou gou	88814
+风投	feng tou	88774
+创投	chuang tou	88734
+私募	si mu	88695
+公募	gong mu	88655
+做空	zuo kong	88616
+做多	zuo duo	88576
+套利	tao li	88537
+对冲	dui chong	88497
+衍生品	yan sheng pin	88457
+通货	tong huo	88418
+紧缩	jin suo	88378
+货币政策	huo bi zheng ce	88339
+财政	cai zheng	88299
+国债	guo zhai	88260
+地方债	di fang zhai	88220
+信用	xin yong	88181
+年金	nian jin	88141
+养老	yang lao	88101
+利息	li xi	88062
+本金	ben jin	88022
+还款	huan kuan	87983
+逾期	yu qi	87943
+坏账	huai zhang	87904
+拨备	bo bei	87864
+准备金	zhun bei jin	87824
+流动性	liu dong xing	87785
+头寸	tou cun	87745
+拆借	chai jie	87706
+同业	tong ye	87666
+回购	hui gou	87627
+逆回购	ni hui gou	87587
+信用证	xin yong zheng	87547
+保函	bao han	87508
+汇兑	hui dui	87468
+结汇	jie hui	87429
+售汇	shou hui	87389
+跨境	kua jing	87350
+离岸	li an	87310
+在岸	zai an	87271
+升值	sheng zhi	87231
+贬值	bian zhi	87191
+降息	jiang xi	87152
+公开市场	gong kai shi chang	87112
+央行	yang hang	87073
+商业银行	shang ye yin hang	87033
+政策性	zheng ce xing	86994
+信用社	xin yong she	86954
+券商	quan shang	86914
+投行	tou hang	86875
+经纪	jing ji	86835
+自营	zi ying	86796
+资管	zi guan	86756
+通道	tong dao	86717
+穿透	chuan tou	86677
+注册制	zhu ce zhi	86637
+科创板	ke chuang ban	86598
+创业板	chuang ye ban	86558
+北交所	bei jiao suo	86519
+新三板	xin san ban	86479
+沪深	hu shen	86440
+港股	gang gu	86400
+美股	mei gu	86361
+熊市	xiong shi	86321
+牛市	niu shi	86281
+震荡	zhen dang	86242
+反弹	fan tan	86202
+回调	hui tiao	86163
+盘整	pan zheng	86123
+突破	tu po	86084
+支撑	zhi cheng	86044
+压力	ya li	86004
+成交量	cheng jiao liang	85965
+换手率	huan shou lv	85925
+涨停	zhang ting	85886
+跌停	die ting	85846
+龙虎榜	long hu bang	85807
+北向资金	bei xiang zi jin	85767
+融资余额	rong zi yu e	85728
+平仓	ping cang	85688
+爆仓	bao cang	85648
+交割	jiao ge	85609
+基差	ji cha	85569
+升水	sheng shui	85530
+贴水	tie shui	85490
+套保	tao bao	85451
+远期	yuan qi	85411
+掉期	diao qi	85371
+互换	hu huan	85332
+场外	chang wai	85292
+场内	chang nei	85253
+货币基金	huo bi ji jin	85213
+指数基金	zhi shu ji jin	85174
+混合基金	hun he ji jin	85134
+股票型	gu piao xing	85094
+债券型	zhai quan xing	85055
+收益率	shou yi lv	85015
+年化	nian hua	84976
+夏普	xia pu	84936
+回撤	hui che	84897
+波动率	bo dong lv	84857
+评级	ping ji	84818
+信用债	xin yong zhai	84778
+利率债	li lv zhai	84738
+可转债	ke zhuan zhai	84699
+城投债	cheng tou zhai	84659
+专项债	zhuan xiang zhai	84620
+财政赤字	cai zheng chi zi	84580
+增值税	zeng zhi shui	84541
+所得税	suo de shui	84501
+个税	ge shui	84461
+企业所得税	qi ye suo de shui	84422
+印花税	yin hua shui	84382
+关税	guan shui	84343
+消费税	xiao fei shui	84303
+房产税	fang chan shui	84264
+土地出让	tu di chu rang	84224
+财政收入	cai zheng shou ru	84184
+财政支出	cai zheng zhi chu	84145
+转移支付	zhuan yi zhi fu	84105
+养老基金	yang lao ji jin	84066
+企业年金	qi ye nian jin	84026
+重疾险	zhong ji xian	83987
+寿险	shou xian	83947
+财险	cai xian	83908
+车险	che xian	83868
+理赔	li pei	83828
+保单	bao dan	83789
+保费	bao fei	83749
+精算	jing suan	83710
+理财产品	li cai chan pin	83670
+银行理财	yin hang li cai	83631
+净值化	jing zhi hua	83591
+资产证券化	zi chan zheng quan hua	83551
+公募基金	gong mu ji jin	83512
+私募基金	si mu ji jin	83472
+风险投资	feng xian tou zi	83433
+天使投资	tian shi tou zi	83393
+首次公开募股	shou ci gong kai mu gu	83354
+股份	gu fen	83314
+投资者	tou zi zhe	83274
+基金会	ji jin hui	83235
+财政部	cai zheng bu	83195
+银行卡	yin hang ka	83156
+突破口	tu po kou	83116
+资本金	zi ben jin	83077
+信用卡	xin yong ka	83037
+社会保险	she hui bao xian	82998
+投资人	tou zi ren	82958
+金融业	jin rong ye	82918
+投资额	tou zi e	82879
+经纪人	jing ji ren	82839
+会计师	kuai ji shi	82800
+通货膨胀	tong huo peng zhang	82760
+金融时报	jin rong shi bao	82721
+资本市场	zi ben shi chang	82681
+税务局	shui wu ju	82641
+准备金率	zhun bei jin lv	82602
+保险业	bao xian ye	82562
+流动资金	liu dong zi jin	82523
+通货紧缩	tong huo jin suo	82483
+金融界	jin rong jie	82444
+金融街	jin rong jie	82404
+净资产	jing zi chan	82364
+金融办	jin rong ban	82325
+人寿保险	ren shou bao xian	82285
+抵押物	di ya wu	82246
+通胀率	tong zhang lv	82206
+银行家	yin hang jia	82167
+证券化	zheng quan hua	82127
+金融资产	jin rong zi chan	82088
+无形资产	wu xing zi chan	82048
+投资方	tou zi fang	82008
+存贷款	cun dai kuan	81969
+担保人	dan bao ren	81929
+担保费	dan bao fei	81890
+财务部	cai wu bu	81850
+股票市场	gu piao shi chang	81811
+流动资产	liu dong zi chan	81771
+投资性	tou zi xing	81731
+贷款人	dai kuan ren	81692
+金融城	jin rong cheng	81652
+负债率	fu zhai lv	81613
+信托公司	xin tuo gong si	81573
+外汇管理	wai hui guan li	81534
+融资额	rong zi e	81494
+金融市场	jin rong shi chang	81455
+金融股	jin rong gu	81415
+无息贷款	wu xi dai kuan	81375
+存款人	cun kuan ren	81336
+外汇资产	wai hui zi chan	81296
+中国人民银行	zhong guo ren min yin hang	81257
+投资家	tou zi jia	81217
+信贷资产	xin dai zi chan	81178
+资产评估	zi chan ping gu	81138
+投资界	tou zi jie	81098
+银行界	yin hang jie	81059
+审计师	shen ji shi	81019
+投资型	tou zi xing	80980
+信用度	xin yong du	80940
+硬通货	ying tong huo	80901
+风险系数	feng xian xi shu	80861
+证券日报	zheng quan ri bao	80821
+大牛市	da niu shi	80782
+外汇管制	wai hui guan zhi	80742
+外汇资金	wai hui zi jin	80703
+资产负债率	zi chan fu zhai lv	80663
+证券时报	zheng quan shi bao	80624
+控股权	kong gu quan	80584
+精算师	jing suan shi	80545
+银行部	yin hang bu	80505
+担保法	dan bao fa	80465
+担保金	dan bao jin	80426
+金融部	jin rong bu	80386
+坏账率	huai zhang lv	80347
+总成交量	zong cheng jiao liang	80307
+金融史	jin rong shi	80268
+平均利润	ping jun li run	80228
+投资业	tou zi ye	80188
+资本密集型	zi ben mi ji xing	80149
+融资性	rong zi xing	80109
+投资量	tou zi liang	80070
+产业资本	chan ye zi ben	80030
+固定资本	gu ding zi ben	79991
+投资品	tou zi pin	79951
+理财周报	li cai zhou bao	79911
+抵押率	di ya lv	79872
+涨停板	zhang ting ban	79832
+利息率	li xi lv	79793
+投资学	tou zi xue	79753
+收购人	shou gou ren	79714
+违约率	wei yue lv	79674
+融资款	rong zi kuan	79635
+收购者	shou gou zhe	79595
+港股通	gang gu tong	79555
+银行学	yin hang xue	79516
+理财金	li cai jin	79476
+资本品	zi ben pin	79437
+负利率	fu li lv	79397
+非现金	fei xian jin	79358
+金融体制	jin rong ti zhi	79318
+上市规则	shang shi gui ze	79278
+投资协议	tou zi xie yi	79239
+投资期	tou zi qi	79199
+审计报告	shen ji bao gao	79160
+收购方	shou gou fang	79120
+证券网	zheng quan wang	79081
+担保函	dan bao han	79041
+交割单	jiao ge dan	79001
+资本利得税	zi ben li de shui	78962
+企业所得税法	qi ye suo de shui fa	78922
+中国金融	zhong guo jin rong	78883
+信托业	xin tuo ye	78843
+资本化	zi ben hua	78804
+短融券	duan rong quan	78764
+储备头寸	chu bei tou cun	78725
+空头头寸	kong tou tou cun	78685
+亚洲金融	ya zhou jin rong	78645
+抵押合同	di ya he tong	78606
+金融许可证	jin rong xu ke zheng	78566
+黄金投资	huang jin tou zi	78527
+证券投资基金	zheng quan tou zi ji jin	78487
+国际金融	guo ji jin rong	78448
+审计结果	shen ji jie guo	78408
+财务管理	cai wu guan li	78368
+银行卡号	yin hang ka hao	78329
+金融市	jin rong shi	78289
+担保品	dan bao pin	78250
+金融世界	jin rong shi jie	78210
+信托投资	xin tuo tou zi	78171
+财务会计	cai wu kuai ji	78131
+资产评估报告	zi chan ping gu bao gao	78091
+股票机	gu piao ji	78052
+外汇宝	wai hui bao	78012
+跌停板	die ting ban	77973
+艺术品投资	yi shu pin tou zi	77933
+交割日	jiao ge ri	77894
+银行券	yin hang quan	77854
+国际投资	guo ji tou zi	77815
+流动电讯	liu dong dian xun	77775
+通道制	tong dao zhi	77735
+信托资产	xin tuo zi chan	77696
+信用评级	xin yong ping ji	77656
+财政预算	cai zheng yu suan	77617
+资本预算	zi ben yu suan	77577
+金融投资	jin rong tou zi	77538
+平均利率	ping jun li lv	77498
+收益宝	shou yi bao	77458
+资本化率	zi ben hua lv	77419
+风险提示	feng xian ti shi	77379
+中国投资	zhong guo tou zi	77340
+国际融资	guo ji rong zi	77300
+外汇通	wai hui tong	77261
+普天收益	pu tian shou yi	77221
+清算协议	qing suan xie yi	77182
+认沽期权	ren gu qi quan	77142
+金融投资报	jin rong tou zi bao	77102
+个人理财	ge ren li cai	77063
+年收益	nian shou yi	77023
+股票界	gu piao jie	76984
+融资网	rong zi wang	76944
+证券周刊	zheng quan zhou kan	76905
+贷款协议	dai kuan xie yi	76865
+金融风暴	jin rong feng bao	76825
+外国直接投资	wai guo zhi jie tou zi	76786
+可用资产	ke yong zi chan	76746
+投资参考	tou zi can kao	76707
+结算凭证	jie suan ping zheng	76667
+融资协议	rong zi xie yi	76628
+证券溢价	zheng quan yi jia	76588
+财务报表	cai wu bao biao	76548
+金融危机	jin rong wei ji	76509
+风险管理	feng xian guan li	76469
+融资租赁合同	rong zi zu lin he tong	76430
+证券投资分析	zheng quan tou zi fen xi	76390
+风险投资商	feng xian tou zi shang	76351
+信托合同	xin tuo he tong	76311
+卓越理财	zhuo yue li cai	76272
+总成本	zong cheng ben	76232
+总负债	zong fu zhai	76192
+投资指南	tou zi zhi nan	76153
+投资收藏	tou zi shou cang	76113
+投资有道	tou zi you dao	76074
+普天债券	pu tian zhai quan	76034
+期权费	qi quan fei	75995
+融资方案	rong zi fang an	75955
+证券导报	zheng quan dao bao	75915
+金融大街	jin rong da jie	75876
+银行行长	yin hang hang zhang	75836
+投资与合作	tou zi yu he zuo	75797
+上海金融	shang hai jin rong	75757
+世界银行	shi jie yin hang	75718
+信用额度	xin yong e du	75678
+公司理财	gong si li cai	75638
+公积金率	gong ji jin lv	75599
+国际结算	guo ji jie suan	75559
+外汇交易	wai hui jiao yi	75520
+大众投资	da zhong tou zi	75480
+审计意见	shen ji yi jian	75441
+履约保函	lv yue bao han	75401
+投资组合	tou zi zu he	75362
+收结汇	shou jie hui	75322
+新资本	xin zi ben	75282
+盘活资产	pan huo zi chan	75243
+红杉资本	hong shan zi ben	75203
+组合投资	zu he tou zi	75164
+股票市价	gu piao shi jia	75124
+自助银行	zi zhu yin hang	75085
+证券导刊	zheng quan dao kan	75045
+证券资讯	zheng quan zi xun	75005
+财产保险	cai chan bao xian	74966
+贷款难	dai kuan nan	74926
+资本运作	zi ben yun zuo	74887
+软通货	ruan tong huo	74847
+金融体系	jin rong ti xi	74808
+金融创新	jin rong chuang xin	74768
+金融服务	jin rong fu wu	74728
+银行管理	yin hang guan li	74689
+项目融资	xiang mu rong zi	74649
+投资者关系	tou zi zhe guan xi	74610
+风险提示函	feng xian ti shi han	74570
+存款保险制度	cun kuan bao xian zhi du	74531
+流动资金量	liu dong zi jin liang	74491
+税收缴款书	shui shou jiao kuan shu	74452
+投资者教育	tou zi zhe jiao yu	74412
+税收完税证	shui shou wan shui zheng	74372
+股东大会决议	gu dong da hui jue yi	74333
+财务状况表	cai wu zhuang kuang biao	74293
+养老保险	yang lao bao xian	74254
+固定资产	gu ding zi chan	74214
+银行存款	yin hang cun kuan	74175
+税务机关	shui wu ji guan	74135
+金融机构	jin rong ji gou	74095
+国有资产	guo you zi chan	74056
+银行贷款	yin hang dai kuan	74016
+保险费	bao xian fei	73977
+股东大会	gu dong da hui	73937
+投资收益	tou zi shou yi	73898
+总投资	zong tou zi	73858
+财政部门	cai zheng bu men	73819
+证券投资	zheng quan tou zi	73779
+外商投资	wai shang tou zi	73739
+贷款利率	dai kuan li lv	73700
+证券公司	zheng quan gong si	73660
+低成本	di cheng ben	73621
+银行业	yin hang ye	73581
+投资风险	tou zi feng xian	73542
+投资基金	tou zi ji jin	73502
+工伤保险	gong shang bao xian	73462
+投资项目	tou zi xiang mu	73423
+股权投资	gu quan tou zi	73383
+抵押贷款	di ya dai kuan	73344
+财政局	cai zheng ju	73304
+保险人	bao xian ren	73265
+成本费用	cheng ben fei yong	73225
+信用担保	xin yong dan bao	73185
+投资银行	tou zi yin hang	73146
+支付方式	zhi fu fang shi	73106
+投资环境	tou zi huan jing	73067
+生产成本	sheng chan cheng ben	73027
+利润率	li run lv	72988
+总资产	zong zi chan	72948
+上市日期	shang shi ri qi	72909
+会计报表	kuai ji bao biao	72869
+保险金	bao xian jin	72829
+财务费用	cai wu fei yong	72790
+审计机关	shen ji ji guan	72750
+金融风险	jin rong feng xian	72711
+担保贷款	dan bao dai kuan	72671
+失业保险	shi ye bao xian	72632
+按揭贷款	an jie dai kuan	72592
+投资成本	tou zi cheng ben	72552
+投资理财	tou zi li cai	72513
+上市时间	shang shi shi jian	72473
+资产负债	zi chan fu zhai	72434
+股票投资	gu piao tou zi	72394
+养老金	yang lao jin	72355
+大股东	da gu dong	72315
+股票期权	gu piao qi quan	72275
+税务登记	shui wu deng ji	72236
+网上支付	wang shang zhi fu	72196
+会计学	kuai ji xue	72157
+网上银行	wang shang yin hang	72117
+银行汇款	yin hang hui kuan	72078
+内部审计	nei bu shen ji	72038
+投资公司	tou zi gong si	71999
+医疗费用	yi liao fei yong	71959
+基础设施建设	ji chu she shi jian she	71919
+会计核算	kuai ji he suan	71880
+地方财政	di fang cai zheng	71840
+信用风险	xin yong feng xian	71801
+外资银行	wai zi yin hang	71761
+流通股东	liu tong gu dong	71722
+审计工作	shen ji gong zuo	71682
+银行账号	yin hang zhang hao	71642
+成本低	cheng ben di	71603
+政府投资	zheng fu tou zi	71563
+亚投行	ya tou hang	71524
+会计人员	kuai ji ren yuan	71484
+资产管理	zi chan guan li	71445
+税收政策	shui shou zheng ce	71405
+现金流量	xian jin liu liang	71365
+财务状况	cai wu zhuang kuang	71326
+投资商	tou zi shang	71286
+人力资本	ren li zi ben	71247
+股票上市	gu piao shang shi	71207
+外汇储备	wai hui chu bei	71168
+财务审计	cai wu shen ji	71128
+投资企业	tou zi qi ye	71089
+投融资	tou rong zi	71049
+中央财政	zhong yang cai zheng	71009
+财政厅	cai zheng ting	70970
+投资总额	tou zi zong e	70930
+创业投资	chuang ye tou zi	70891
+期货市场	qi huo shi chang	70851
+证券交易	zheng quan jiao yi	70812
+现金流	xian jin liu	70772
+存款利率	cun kuan li lv	70732
+公共财政	gong gong cai zheng	70693
+支付费用	zhi fu fei yong	70653
+会计信息	kuai ji xin xi	70614
+抵押权	di ya quan	70574
+管理费用	guan li fei yong	70535
+成本会计	cheng ben kuai ji	70495
+项目投资	xiang mu tou zi	70455
+要约收购	yao yue shou gou	70416
+税务部门	shui wu bu men	70376
+贷款利息	dai kuan li xi	70337
+固定资产投资	gu ding zi chan tou zi	70297
+成本管理	cheng ben guan li	70258
+投资管理	tou zi guan li	70218
+成本控制	cheng ben kong zhi	70179
+金融企业	jin rong qi ye	70139
+贷款担保	dai kuan dan bao	70099
+利润总额	li run zong e	70060
+保险基金	bao xian ji jin	70020
+控股股东	kong gu gu dong	69981
+个人所得税	ge ren suo de shui	69941
+财政政策	cai zheng zheng ce	69902
+收购价	shou gou jia	69862
+期货经纪	qi huo jing ji	69822
+中央银行	zhong yang yin hang	69783
+国家财政	guo jia cai zheng	69743
+投资规模	tou zi gui mo	69704
+审计人员	shen ji ren yuan	69664
+土地增值税	tu di zeng zhi shui	69625
+资本家	zi ben jia	69585
+财政资金	cai zheng zi jin	69546
+投资于	tou zi yu	69506
+风险基金	feng xian ji jin	69466
+长期投资	chang qi tou zi	69427
+公司股票	gong si gu piao	69387
+银行账户	yin hang zhang hu	69348
+保险责任	bao xian ze ren	69308
+金融债券	jin rong zhai quan	69269
+企业投资	qi ye tou zi	69229
+利润分配	li run fen pei	69189
+期货交易	qi huo jiao yi	69150
+会计工作	kuai ji gong zuo	69110
+投资回报	tou zi hui bao	69071
+成本核算	cheng ben he suan	69031
+清算组	qing suan zu	68992
+投资价值	tou zi jia zhi	68952
+由财政	you cai zheng	68912
+资产重组	zi chan chong zu	68873
+银行结算	yin hang jie suan	68833
+财务收支	cai wu shou zhi	68794
+会计处理	kuai ji chu li	68754
+国有资本	guo you zi ben	68715
+财务风险	cai wu feng xian	68675
+税收征管	shui shou zheng guan	68636
+审计署	shen ji shu	68596
+现金支付	xian jin zhi fu	68556
+金融学	jin rong xue	68517
+投资主体	tou zi zhu ti	68477
+有风险	you feng xian	68438
+支付利息	zhi fu li xi	68398
+分配利润	fen pei li run	68359
+收购价格	shou gou jia ge	68319
+审计局	shen ji ju	68279
+投资机会	tou zi ji hui	68240
+企业信用	qi ye xin yong	68200
+高风险	gao feng xian	68161
+对外投资	dui wai tou zi	68121
+人民币升值	ren min bi sheng zhi	68082
+股东会议	gu dong hui yi	68042
+外汇市场	wai hui shi chang	68002
+公司股东	gong si gu dong	67963
+投资增长	tou zi zeng zhang	67923
+信用等级	xin yong deng ji	67884
+生育保险	sheng yu bao xian	67844
+信用体系	xin yong ti xi	67805
+财务人员	cai wu ren yuan	67765
+上市交易	shang shi jiao yi	67726
+财务总监	cai wu zong jian	67686
+风险评估	feng xian ping gu	67646
+资产净值	zi chan jing zhi	67607
+税收优惠	shui shou you hui	67567
+进口关税	jin kou guan shui	67528
+财政金融	cai zheng jin rong	67488
+收益分配	shou yi fen pei	67449
+投资计划	tou zi ji hua	67409
+交易成本	jiao yi cheng ben	67369
+证券营业部	zheng quan ying ye bu	67330
+企业债券	qi ye zhai quan	67290
+成本价	cheng ben jia	67251
+信用贷款	xin yong dai kuan	67211
+审计风险	shen ji feng xian	67172
+股票基金	gu piao ji jin	67132
+资本公积	zi ben gong ji	67092
+发行股票	fa xing gu piao	67053
+管理会计	guan li kuai ji	67013
+抵押权人	di ya quan ren	66974
+外汇局	wai hui ju	66934
+抵押人	di ya ren	66895
+短期投资	duan qi tou zi	66855
+存款利息	cun kuan li xi	66816
+财务软件	cai wu ruan jian	66776
+风险资本	feng xian zi ben	66736
+保险费用	bao xian fei yong	66697
+保险资金	bao xian zi jin	66657
+财政收支	cai zheng shou zhi	66618
+证券股份	zheng quan gu fen	66578
+会计法	kuai ji fa	66539
+融资渠道	rong zi qu dao	66499
+境外投资	jing wai tou zi	66459
+费用自理	fei yong zi li	66420
+公司财务	gong si cai wu	66380
+投资决策	tou zi jue ce	66341
+守信用	shou xin yong	66301
+审计监督	shen ji jian du	66262
+会计专业	kuai ji zhuan ye	66222
+财务分析	cai wu fen xi	66182
+会计政策	kuai ji zheng ce	66143
+产品成本	chan pin cheng ben	66103
+股东权益	gu dong quan yi	66064
+保险机构	bao xian ji gou	66024
+投资策略	tou zi ce lve	65985
+贷款风险	dai kuan feng xian	65945
+储蓄存款	chu xu cun kuan	65906
+保险业务	bao xian ye wu	65866
+银行股	yin hang gu	65826
+直接投资	zhi jie tou zi	65787
+财务指标	cai wu zhi biao	65747
+外汇理财	wai hui li cai	65708
+农村信用社	nong cun xin yong she	65668
+担保机构	dan bao ji gou	65629
+共同投资	gong tong tou zi	65589
+资产总额	zi chan zong e	65549
+财务成本	cai wu cheng ben	65510
+金融工具	jin rong gong ju	65470
+运营成本	yun ying cheng ben	65431
+证券登记	zheng quan deng ji	65391
+税务总局	shui wu zong ju	65352
+税务代理	shui wu dai li	65312
+经营风险	jing ying feng xian	65273
+财务制度	cai wu zhi du	65233
+金融业务	jin rong ye wu	65193
+同业拆借	tong ye chai jie	65154
+基准利率	ji zhun li lv	65114
+财政税收	cai zheng shui shou	65075
+助学贷款	zhu xue dai kuan	65035
+个人信用	ge ren xin yong	64996
+抵押担保	di ya dan bao	64956
+送货费用	song huo fei yong	64916
+社会信用	she hui xin yong	64877
+支付报酬	zhi fu bao chou	64837
+流通股股东	liu tong gu gu dong	64798
+配送费用	pei song fei yong	64758
+农村金融	nong cun jin rong	64719
+实际成本	shi ji cheng ben	64679
+国有银行	guo you yin hang	64639
+土地出让金	tu di chu rang jin	64600
+民间资本	min jian zi ben	64560
+融资租赁	rong zi zu lin	64521
+健康保险	jian kang bao xian	64481
+坏账准备	huai zhang zhun bei	64442
+股票代码	gu piao dai ma	64402
+利息收入	li xi shou ru	64363
+金融资本	jin rong zi ben	64323
+小额贷款	xiao e dai kuan	64283
+金融中心	jin rong zhong xin	64244
+财政性	cai zheng xing	64204
+股票价格	gu piao jia ge	64165
+投资机构	tou zi ji gou	64125
+物流成本	wu liu cheng ben	64086
+诚实信用	cheng shi xin yong	64046
+信用管理	xin yong guan li	64006
+税收管理	shui shou guan li	63967
+税收收入	shui shou shou ru	63927
+净收益	jing shou yi	63888
+结算方式	jie suan fang shi	63848
+电子支付	dian zi zhi fu	63809
+费用支出	fei yong zhi chu	63769
+财务工作	cai wu gong zuo	63729
+抵押登记	di ya deng ji	63690
+股权分置	gu quan fen zhi	63650
+银行信用	yin hang xin yong	63611
+金融监管	jin rong jian guan	63571
+采购成本	cai gou cheng ben	63532
+经营成本	jing ying cheng ben	63492
+财政拨款	cai zheng bo kuan	63453
+预算收入	yu suan shou ru	63413
+风险防范	feng xian fang fan	63373
+财务处	cai wu chu	63334
+税收筹划	shui shou chou hua	63294
+支付平台	zhi fu ping tai	63255
+期货合约	qi huo he yue	63215
+节约成本	jie yue cheng ben	63176
+开发成本	kai fa cheng ben	63136
+意外保险	yi wai bao xian	63096
+财政管理	cai zheng guan li	63057
+固定利率	gu ding li lv	63017
+广告费用	guang gao fei yong	62978
+资本成本	zi ben cheng ben	62938
+期货价格	qi huo jia ge	62899
+保险市场	bao xian shi chang	62859
+企业利润	qi ye li run	62819
+诉讼费用	su song fei yong	62780
+电子银行	dian zi yin hang	62740
+人民币汇率	ren min bi hui lv	62701
+汇率风险	hui lv feng xian	62661
+信托财产	xin tuo cai chan	62622
+投资金额	tou zi jin e	62582
+国际资本	guo ji zi ben	62543
+利率风险	li lv feng xian	62503
+保险产品	bao xian chan pin	62463
+计划投资	ji hua tou zi	62424
+担保公司	dan bao gong si	62384
+成本法	cheng ben fa	62345
+发放贷款	fa fang dai kuan	62305
+财政专户	cai zheng zhuan hu	62266
+政府财政	zheng fu cai zheng	62226
+保险理赔	bao xian li pei	62186
+债券市场	zhai quan shi chang	62147
+投资建议	tou zi jian yi	62107
+贷款期限	dai kuan qi xian	62068
+投资领域	tou zi ling yu	62028
+资本运营	zi ben yun ying	61989
+粮食收购	liang shi shou gou	61949
+交易风险	jiao yi feng xian	61910
+现金结算	xian jin jie suan	61870
+投资方向	tou zi fang xiang	61830
+农业保险	nong ye bao xian	61791
+海外上市	hai wai shang shi	61751
+概预算	gai yu suan	61712
+贷款余额	dai kuan yu e	61672
+财务顾问	cai wu gu wen	61633
+流动负债	liu dong fu zhai	61593
+银行信贷	yin hang xin dai	61553
+现金收入	xian jin shou ru	61514
+财务信息	cai wu xin xi	61474
+待摊费用	dai tan fei yong	61435
+国债回购	guo zhai hui gou	61395
+住房贷款	zhu fang dai kuan	61356
+实收资本	shi shou zi ben	61316
+境外上市	jing wai shang shi	61276
+总费用	zong fei yong	61237
+年度财务	nian du cai wu	61197
+收购兼并	shou gou jian bing	61158
+财务数据	cai wu shu ju	61118
+承担风险	cheng dan feng xian	61079
+信用信息	xin yong xin xi	61039
+股票交易	gu piao jiao yi	61000
+税后利润	shui hou li run	60960
+投资比例	tou zi bi li	60920
+财政补贴	cai zheng bu tie	60881
+银行业务	yin hang ye wu	60841
+财政经济	cai zheng jing ji	60802
+零风险	ling feng xian	60762
+人身保险	ren shen bao xian	60723
+债券基金	zhai quan ji jin	60683
+上市公司收购	shang shi gong si shou gou	60643
+抗风险	kang feng xian	60604
+会计机构	kuai ji ji gou	60564
+投资分析	tou zi fen xi	60525
+结算价	jie suan jia	60485
+无风险	wu feng xian	60446
+股票发行	gu piao fa xing	60406
+财政投入	cai zheng tou ru	60366
+银行电汇	yin hang dian hui	60327
+投资效益	tou zi xiao yi	60287
+风险分析	feng xian fen xi	60248
+年利润	nian li run	60208
+运输成本	yun shu cheng ben	60169
+年投资	nian tou zi	60129
+制造成本	zhi zao cheng ben	60090
+税务行政	shui wu xing zheng	60050
+税务登记证	shui wu deng ji zheng	60010
+投资理念	tou zi li nian	59971
+信用评价	xin yong ping jia	59931
+证券业	zheng quan ye	59892
+公司资产	gong si zi chan	59852
+总市值	zong shi zhi	59813
+审计业务	shen ji ye wu	59773
+新上市	xin shang shi	59733
+新品上市	xin pin shang shi	59694
+投资咨询	tou zi zi xun	59654
+外资并购	wai zi bing gou	59615
+设备投资	she bei tou zi	59575
+整体上市	zheng ti shang shi	59536
+银行转账	yin hang zhuan zhang	59496
+长期负债	chang qi fu zhai	59456
+审计部门	shen ji bu men	59417
+股权结构	gu quan jie gou	59377
+成本优势	cheng ben you shi	59338
+机会成本	ji hui cheng ben	59298
+银行利率	yin hang li lv	59259
+会计资料	kuai ji zi liao	59219
+税收法律	shui shou fa lv	59180
+风险性	feng xian xing	59140
+台商投资	tai shang tou zi	59100
+利息支出	li xi zhi chu	59061
+投资活动	tou zi huo dong	59021
+政策性银行	zheng ce xing yin hang	58982
+融资方式	rong zi fang shi	58942
+生活费用	sheng huo fei yong	58903
+民营资本	min ying zi ben	58863
+运输费用	yun shu fei yong	58823
+税收优惠政策	shui shou you hui zheng ce	58784
+现金价值	xian jin jia zhi	58744
+人工成本	ren gong cheng ben	58705
+社保费	she bao fei	58665
+信用值	xin yong zhi	58626
+营业利润	ying ye li run	58586
+维修费用	wei xiu fei yong	58546
+贷款额度	dai kuan e du	58507
+投资渠道	tou zi qu dao	58467
+贷款业务	dai kuan ye wu	58428
+资产投资	zi chan tou zi	58388
+战略投资	zhan lve tou zi	58349
+财务经理	cai wu jing li	58309
+直接融资	zhi jie rong zi	58270
+海外投资	hai wai tou zi	58230
+资本结构	zi ben jie gou	58190
+项目总投资	xiang mu zong tou zi	58151
+银行利息	yin hang li xi	58111
+支付现金	zhi fu xian jin	58072
+企业成本	qi ye cheng ben	58032
+工程预算	gong cheng yu suan	57993
+投资力度	tou zi li du	57953
+证券代码	zheng quan dai ma	57913
+审计法	shen ji fa	57874
+全部费用	quan bu fei yong	57834
+非上市	fei shang shi	57795
+中级会计	zhong ji kuai ji	57755
+资产规模	zi chan gui mo	57716
+会计档案	kuai ji dang an	57676
+支付能力	zhi fu neng li	57637
+城市商业银行	cheng shi shang ye yin hang	57597
+成本分析	cheng ben fen xi	57557
+资产经营	zi chan jing ying	57518
+税务人员	shui wu ren yuan	57478
+会计分录	kuai ji fen lu	57439
+企业会计	qi ye kuai ji	57399
+金融管理	jin rong guan li	57360
+财政支持	cai zheng zhi chi	57320
+运行成本	yun xing cheng ben	57280
+旭飞投资	xu fei tou zi	57241
+金丰投资	jin feng tou zi	57201
+投资行为	tou zi xing wei	57162
+抵押金	di ya jin	57122
+证券商	zheng quan shang	57083
+房地产投资	fang di chan tou zi	57043
+会计基础	kuai ji ji chu	57003
+申请贷款	shen qing dai kuan	56964
+财政年度	cai zheng nian du	56924
+股东利益	gu dong li yi	56885
+营业费用	ying ye fei yong	56845
+财务科	cai wu ke	56806
+对外担保	dui wai dan bao	56766
+外汇贷款	wai hui dai kuan	56727
+成本费	cheng ben fei	56687
+高成本	gao cheng ben	56647
+固定收益	gu ding shou yi	56608
+维护费用	wei hu fei yong	56568
+控制风险	kong zhi feng xian	56529
+投资预算	tou zi yu suan	56489
+存款余额	cun kuan yu e	56450
+收回投资	shou hui tou zi	56410
+国家税收	guo jia shui shou	56370
+金融改革	jin rong gai ge	56331
+投资顾问	tou zi gu wen	56291
+税收制度	shui shou zhi du	56252
+登记结算	deng ji jie suan	56212
+应收票据	ying shou piao ju	56173
+利润增长	li run zeng zhang	56133
+个人投资	ge ren tou zi	56093
+破产清算	po chan qing suan	56054
+会计证	kuai ji zheng	56014
+清算费用	qing suan fei yong	55975
+公司股权	gong si gu quan	55935
+保险行业	bao xian hang ye	55896
+国有股权	guo you gu quan	55856
+股权收购	gu quan shou gou	55817
+即将上市	ji jiang shang shi	55777
+资产质量	zi chan zhi liang	55737
+资金成本	zi jin cheng ben	55698
+纯利润	chun li run	55658
+股票回购	gu piao hui gou	55619
+投资网	tou zi wang	55579
+长期股权投资	chang qi gu quan tou zi	55540
+税务稽查	shui wu ji cha	55500
+高额利润	gao e li run	55460
+投资需求	tou zi xu qiu	55421
+资产管理公司	zi chan guan li gong si	55381
+企业融资	qi ye rong zi	55342
+社会养老	she hui yang lao	55302
+零关税	ling guan shui	55263
+日本央行	ri ben yang hang	55223
+年利率	nian li lv	55183
+香港上市	xiang gang shang shi	55144
+未上市	wei shang shi	55104
+票面利率	piao mian li lv	55065
+运行费用	yun xing fei yong	55025
+集体资产	ji ti zi chan	54986
+商业贷款	shang ye dai kuan	54946
+委托贷款	wei tuo dai kuan	54907
+借款费用	jie kuan fei yong	54867
+养老院	yang lao yuan	54827
+财务结算	cai wu jie suan	54788
+提前还款	ti qian huan kuan	54748
+会计实务	kuai ji shi wu	54709
+偿还贷款	chang huan dai kuan	54669
+投资创业	tou zi chuang ye	54630
+审计程序	shen ji cheng xu	54590
+制造费用	zhi zao fei yong	54550
+审计证据	shen ji zheng ju	54511
+成本计算	cheng ben ji suan	54471
+资本论	zi ben lun	54432
+支付工资	zhi fu gong zi	54392
+年度预算	nian du yu suan	54353
+年收益率	nian shou yi lv	54313
+现金流入	xian jin liu ru	54273
+税收征收	shui shou zheng shou	54234
+金融系统	jin rong xi tong	54194
+企业并购	qi ye bing gou	54155
+会计职业	kuai ji zhi ye	54115
+成本上升	cheng ben shang sheng	54076
+保险企业	bao xian qi ye	54036
+证券发行	zheng quan fa xing	53997
+资产价值	zi chan jia zhi	53957
+外汇风险	wai hui feng xian	53917
+净资产收益率	jing zi chan shou yi lv	53878
+小企业融资	xiao qi ye rong zi	53838
+审计准则	shen ji zhun ze	53799
+发行债券	fa xing zhai quan	53759
+同业公会	tong ye gong hui	53720
+证券业务	zheng quan ye wu	53680
+理财师	li cai shi	53640
+销售利润	xiao shou li run	53601
+信用记录	xin yong ji lu	53561
+控制成本	kong zhi cheng ben	53522
+利息费用	li xi fei yong	53482
+国债资金	guo zhai zi jin	53443
+财政体制	cai zheng ti zhi	53403
+成本效益	cheng ben xiao yi	53364
+原保险	yuan bao xian	53324
+投资市场	tou zi shi chang	53284
+投资控股	tou zi kong gu	53245
+交易费用	jiao yi fei yong	53205
+全部资产	quan bu zi chan	53166
+附加费用	fu jia fei yong	53126
+利率水平	li lv shui ping	53087
+审计部	shen ji bu	53047
+品牌资产	pin pai zi chan	53007
+存款额	cun kuan e	52968
+额外费用	e wai fei yong	52928
+汽车保险	qi che bao xian	52889
+会计监督	kuai ji jian du	52849
+银行系统	yin hang xi tong	52810
+金融政策	jin rong zheng ce	52770
+高价收购	gao jia shou gou	52730
+财政部长	cai zheng bu zhang	52691
+投资方案	tou zi fang an	52651
+实际投资	shi ji tou zi	52612
+初级会计	chu ji kuai ji	52572
+风险意识	feng xian yi shi	52533
+资本项目	zi ben xiang mu	52493
+股东名册	gu dong ming ce	52454
+担保责任	dan bao ze ren	52414
+材料成本	cai liao cheng ben	52374
+上市企业	shang shi qi ye	52335
+行业利润	hang ye li run	52295
+风险因素	feng xian yin su	52256
+股权登记日	gu quan deng ji ri	52216
+基金委	ji jin wei	52177
+审计机构	shen ji ji gou	52137
+教育成本	jiao yu cheng ben	52097
+教育投资	jiao yu tou zi	52058
+证券经营	zheng quan jing ying	52018
+维护成本	wei hu cheng ben	51979
+国家助学贷款	guo jia zhu xue dai kuan	51939
+财务主管	cai wu zhu guan	51900
+出口关税	chu kou guan shui	51860
+外汇汇率	wai hui hui lv	51820
+投资费用	tou zi fei yong	51781
+税务筹划	shui wu chou hua	51741
+外汇业务	wai hui ye wu	51702
+盲目投资	mang mu tou zi	51662
+美元汇率	mei yuan hui lv	51623
+外国投资	wai guo tou zi	51583
+预算支出	yu suan zhi chu	51544
+票据法	piao ju fa	51504
+个人贷款	ge ren dai kuan	51464
+财政负担	cai zheng fu dan	51425
+违约方	wei yue fang	51385
+资产价格	zi chan jia ge	51346
+银行资产	yin hang zi chan	51306
+税务系统	shui wu xi tong	51267
+银行体系	yin hang ti xi	51227
+乡镇财政	xiang zhen cai zheng	51187
+税务检查	shui wu jian cha	51148
+投资融资	tou zi rong zi	51108
+社保局	she bao ju	51069
+财务核算	cai wu he suan	51029
+固定成本	gu ding cheng ben	50990
+外汇收入	wai hui shou ru	50950
+现金交易	xian jin jiao yi	50910
+会计主管	kuai ji zhu guan	50871
+开发银行	kai fa yin hang	50831
+道德风险	dao de feng xian	50792
+杠杆收购	gang gan shou gou	50752
+少数股东	shao shu gu dong	50713
+独立审计	du li shen ji	50673
+证券监管	zheng quan jian guan	50634
+担保合同	dan bao he tong	50594
+现金管理	xian jin guan li	50554
+收购资产	shou gou zi chan	50515
+财政监督	cai zheng jian du	50475
+可转换债券	ke zhuan huan zhai quan	50436
+会计理论	kuai ji li lun	50396
+担保物权	dan bao wu quan	50357
+金融领域	jin rong ling yu	50317
+住院费用	zhu yuan fei yong	50277
+业务利润	ye wu li run	50238
+投资收益率	tou zi shou yi lv	50198
+投资回报率	tou zi hui bao lv	50159
+追加投资	zhui jia tou zi	50119
+治疗费用	zhi liao fei yong	50080
+贷款金额	dai kuan jin e	50040
+欧洲央行	ou zhou yang hang	50000

@@ -1,0 +1,5005 @@
+# id=tech_ext
+# name=科技数码扩展包
+# description=官方扩展离线词包：计算机、软件、网络与人工智能词汇
+# version=1
+# source=官方扩展离线词包（雾凇拼音/THUOCL 等开放词表整理）
+人工智能	ren gong zhi neng	90000
+机器学习	ji qi xue xi	85000
+深度学习	shen du xue xi	85000
+神经网络	shen jing wang luo	80000
+大语言模型	da yu yan mo xing	90000
+提示词	ti shi ci	80000
+向量数据库	xiang liang shu ju ku	75000
+检索增强	jian suo zeng qiang	70000
+微调	wei tiao	75000
+推理引擎	tui li yin qing	70000
+训练数据	xun lian shu ju	75000
+模型蒸馏	mo xing zheng liu	70000
+量化压缩	liang hua ya suo	70000
+端侧部署	duan ce bu shu	70000
+云原生	yun yuan sheng	75000
+容器编排	rong qi bian pai	70000
+微服务	wei fu wu	75000
+分布式	fen bu shi	80000
+消息队列	xiao xi dui lie	75000
+缓存穿透	huan cun chuan tou	65000
+数据库索引	shu ju ku suo yin	70000
+接口文档	jie kou wen dang	70000
+前端框架	qian duan kuang jia	70000
+后端服务	hou duan fu wu	70000
+持续集成	chi xu ji cheng	70000
+自动化测试	zi dong hua ce shi	75000
+代码仓库	dai ma cang ku	70000
+版本控制	ban ben kong zhi	75000
+开源协议	kai yuan xie yi	70000
+隐私计算	yin si ji suan	70000
+联邦学习	lian bang xue xi	70000
+区块链	qu kuai lian	80000
+物联网	wu lian wang	80000
+智能驾驶	zhi neng jia shi	75000
+激光雷达	ji guang lei da	70000
+芯片制程	xin pian zhi cheng	65000
+半导体	ban dao ti	80000
+操作系统	cao zuo xi tong	85000
+编译器	bian yi qi	75000
+苹果	ping guo	90000
+系统	xi tong	89978
+网站	wang zhan	89955
+软件	ruan jian	89932
+广告	guang gao	89910
+安全	an quan	89887
+程序	cheng xu	89864
+开发	kai fa	89841
+服务器	fu wu qi	89819
+计算机	ji suan ji	89796
+平台	ping tai	89773
+协议	xie yi	89750
+测试	ce shi	89728
+查询	cha xun	89705
+互联网	hu lian wang	89682
+认证	ren zheng	89660
+代码	dai ma	89637
+性能	xing neng	89614
+数据库	shu ju ku	89591
+链接	lian jie	89569
+授权	shou quan	89546
+训练	xun lian	89523
+损失	sun shi	89500
+证书	zheng shu	89478
+标签	biao qian	89455
+特征	te zheng	89432
+硬盘	ying pan	89410
+网页	wang ye	89387
+域名	yu ming	89364
+指标	zhi biao	89341
+内存	nei cun	89319
+定位	ding wei	89296
+优化	you hua	89273
+进程	jin cheng	89250
+浏览器	liu lan qi	89228
+图像	tu xiang	89205
+电池	dian chi	89182
+驱动	qu dong	89160
+信号	xin hao	89137
+电源	dian yuan	89114
+通信	tong xin	89091
+模型	mo xing	89069
+芯片	xin pian	89046
+硬件	ying jian	89023
+监控	jian kong	89000
+搜索引擎	sou suo yin qing	88978
+签名	qian ming	88955
+日志	ri zhi	88932
+主板	zhu ban	88910
+部署	bu shu	88887
+存储	cun chu	88864
+无线	wu xian	88841
+鼠标	shu biao	88819
+字节	zi jie	88796
+框架	kuang jia	88773
+显示器	xian shi qi	88750
+键盘	jian pan	88728
+显卡	xian ka	88705
+指令	zhi ling	88682
+引擎	yin qing	88660
+压缩	ya suo	88637
+导航	dao hang	88614
+打印机	da yin ji	88591
+防火墙	fang huo qiang	88569
+语音	yu yin	88546
+客户端	ke hu duan	88523
+编程	bian cheng	88500
+编码	bian ma	88478
+传感器	chuan gan qi	88455
+带宽	dai kuan	88432
+音频	yin pin	88410
+架构	jia gou	88387
+解析	jie xi	88364
+路由器	lu you qi	88341
+加密	jia mi	88319
+解压	jie ya	88296
+卫星	wei xing	88273
+排序	pai xu	88250
+漏洞	lou dong	88228
+黑客	hei ke	88205
+摄像头	she xiang tou	88182
+调试	tiao shi	88160
+显示屏	xian shi ping	88137
+交换机	jiao huan ji	88114
+算法	suan fa	88091
+索引	suo yin	88069
+容器	rong qi	88046
+封装	feng zhuang	88023
+嵌入式	qian ru shi	88000
+光纤	guang xian	87978
+缓存	huan cun	87955
+充电	chong dian	87932
+隐私	yin si	87910
+内核	nei he	87887
+天线	tian xian	87864
+蓝牙	lan ya	87841
+编译	bian yi	87819
+机器人	ji qi ren	87796
+路由	lu you	87773
+总线	zong xian	87750
+调度	diao du	87728
+局域网	ju yu wang	87705
+机箱	ji xiang	87682
+单片机	dan pian ji	87660
+推理	tui li	87637
+量化	liang hua	87614
+风扇	feng shan	87591
+延迟	yan chi	87569
+并发	bing fa	87546
+线程	xian cheng	87523
+前端	qian duan	87500
+散热	san re	87478
+集成电路	ji cheng dian lu	87455
+网关	wang guan	87432
+扬声器	yang sheng qi	87410
+汇编	hui bian	87387
+对称	dui chen	87364
+原子	yuan zi	87341
+解码	jie ma	87319
+扫描仪	sao miao yi	87296
+开源	kai yuan	87273
+文件系统	wen jian xi tong	87250
+触摸屏	chu mo ping	87228
+键值	jian zhi	87205
+寄存器	ji cun qi	87182
+并行	bing xing	87160
+服务端	fu wu duan	87137
+校验	jiao yan	87114
+麦克风	mai ke feng	87091
+收敛	shou lian	87069
+闪存	shan cun	87046
+召回	zhao hui	87023
+射频	she pin	87000
+接口	jie kou	86978
+降级	jiang ji	86955
+基站	ji zhan	86932
+样本	yang ben	86910
+比特	bi te	86887
+遥感	yao gan	86864
+向量	xiang liang	86841
+结构化	jie gou hua	86819
+固件	gu jian	86796
+投影仪	tou ying yi	86773
+中间件	zhong jian jian	86750
+固态	gu tai	86728
+蒸馏	zheng liu	86705
+梯度	ti du	86682
+内存条	nei cun tiao	86660
+虚拟内存	xu ni nei cun	86637
+大数据	da shu ju	86614
+广域网	guang yu wang	86591
+后端	hou duan	86569
+灰度	hui du	86546
+负载均衡	fu zai jun heng	86523
+虚拟机	xu ni ji	86500
+数据仓库	shu ju cang ku	86478
+垃圾回收	la ji hui shou	86455
+死锁	si suo	86432
+数据挖掘	shu ju wa jue	86410
+虚拟化	xu ni hua	86387
+内存泄漏	nei cun xie lou	86364
+虚拟现实	xu ni xian shi	86341
+小程序	xiao cheng xu	86319
+数字电路	shu zi dian lu	86296
+非对称	fei dui chen	86273
+云计算	yun ji suan	86250
+语音识别	yu yin shi bie	86228
+文件存储	wen jian cun chu	86205
+公钥	gong yao	86182
+代码库	dai ma ku	86160
+模拟电路	mo ni dian lu	86137
+晶圆	jing yuan	86114
+自然语言	zi ran yu yan	86091
+熔断	rong duan	86069
+限流	xian liu	86046
+解释器	jie shi qi	86023
+竞态	jing tai	86000
+对象存储	dui xiang cun chu	85978
+计算机视觉	ji suan ji shi jue	85955
+私钥	si yao	85932
+丢包	diu bao	85910
+全栈	quan zhan	85887
+快充	kuai chong	85864
+运维	yun wei	85841
+关系型	guan xi xing	85819
+重排	chong pai	85796
+过拟合	guo ni he	85773
+人脸识别	ren lian shi bie	85750
+哈希	ha xi	85728
+语音合成	yu yin he cheng	85705
+光刻	guang ke	85682
+剪枝	jian zhi	85660
+推荐系统	tui jian xi tong	85637
+非结构化	fei jie gou hua	85614
+图像识别	tu xiang shi bie	85591
+鸿蒙	hong meng	85569
+机器翻译	ji qi fan yi	85546
+正则化	zheng ze hua	85523
+监督学习	jian du xue xi	85500
+交叉验证	jiao cha yan zheng	85478
+安卓	an zhuo	85455
+增强现实	zeng qiang xian shi	85432
+数据清洗	shu ju qing xi	85410
+强化学习	qiang hua xue xi	85387
+可穿戴	ke chuan dai	85364
+特征工程	te zheng gong cheng	85341
+车联网	che lian wang	85319
+图数据库	tu shu ju ku	85296
+迁移学习	qian yi xue xi	85273
+量子计算	liang zi ji suan	85250
+工业互联网	gong ye hu lian wang	85228
+函数计算	han shu ji suan	85205
+同态加密	tong tai jia mi	85182
+块存储	kuai cun chu	85160
+处理器	chu li qi	85137
+差分隐私	cha fen yin si	85114
+数字孪生	shu zi luan sheng	85091
+数据增强	shu ju zeng qiang	85069
+数据标注	shu ju biao zhu	85046
+数据湖	shu ju hu	85023
+无服务器	wu fu wu qi	85000
+无监督	wu jian du	84978
+智能制造	zhi neng zhi zao	84955
+模型压缩	mo xing ya suo	84932
+混合现实	hun he xian shi	84910
+粗排	cu pai	84887
+精排	jing pai	84864
+自动驾驶	zi dong jia shi	84841
+自监督	zi jian du	84819
+边缘计算	bian yuan ji suan	84796
+链路追踪	lian lu zhui zong	84773
+预训练	yu xun lian	84750
+时序数据库	shi xu shu ju ku	84728
+字符串	zi fu chuan	84705
+初始化	chu shi hua	84682
+数组	shu zu	84660
+加载	jia zai	84637
+应用程序	ying yong cheng xu	84614
+自定义	zi ding yi	84591
+配置文件	pei zhi wen jian	84569
+字段	zi duan	84546
+解决方案	jie jue fang an	84523
+重启	chong qi	84500
+控件	kong jian	84478
+子类	zi lei	84455
+文件名	wen jian ming	84432
+数据结构	shu ju jie gou	84410
+数据类型	shu ju lei xing	84387
+构造函数	gou zao han shu	84364
+开发者	kai fa zhe	84341
+解决方法	jie jue fang fa	84319
+用户名	yong hu ming	84296
+头文件	tou wen jian	84273
+命令行	ming ling hang	84250
+实例化	shi li hua	84228
+递归	di gui	84205
+父类	fu lei	84182
+多线程	duo xian cheng	84160
+环境变量	huan jing bian liang	84137
+右键	you jian	84114
+服务器端	fu wu qi duan	84091
+生命周期	sheng ming zhou qi	84069
+类名	lei ming	84046
+优先级	you xian ji	84023
+官网	guan wang	84000
+上传	shang chuan	83978
+成员变量	cheng yuan bian liang	83955
+程序运行	cheng xu yun xing	83932
+根目录	gen mu lu	83910
+链表	lian biao	83887
+开发人员	kai fa ren yuan	83864
+嵌套	qian tao	83841
+全局变量	quan ju bian liang	83819
+内存空间	nei cun kong jian	83796
+版本号	ban ben hao	83773
+下载地址	xia zai di zhi	83750
+后缀	hou zhui	83728
+构造方法	gou zao fang fa	83705
+结点	jie dian	83682
+源文件	yuan wen jian	83660
+局部变量	ju bu bian liang	83637
+函数调用	han shu diao yong	83614
+复杂度	fu za du	83591
+赋值	fu zhi	83569
+自动生成	zi dong sheng cheng	83546
+实现类	shi xian lei	83523
+堆栈	dui zhan	83500
+基类	ji lei	83478
+整型	zheng xing	83455
+函数返回	han shu fan hui	83432
+表单	biao dan	83410
+运算符	yun suan fu	83387
+错误信息	cuo wu xin xi	83364
+主线程	zhu xian cheng	83341
+数据源	shu ju yuan	83319
+操作符	cao zuo fu	83296
+缩放	suo fang	83273
+抽象类	chou xiang lei	83250
+回调函数	hui diao han shu	83228
+静态方法	jing tai fang fa	83205
+返回结果	fan hui jie guo	83182
+读取数据	du qu shu ju	83160
+显式	xian shi	83137
+当前目录	dang qian mu lu	83114
+变量名	bian liang ming	83091
+大小写	da xiao xie	83069
+作用域	zuo yong yu	83046
+布局文件	bu ju wen jian	83023
+包名	bao ming	83000
+创建对象	chuang jian dui xiang	82978
+测试数据	ce shi shu ju	82955
+端口号	duan kou hao	82932
+复用	fu yong	82910
+存储空间	cun chu kong jian	82887
+重新启动	chong xin qi dong	82864
+抛出异常	pao chu yi chang	82841
+类库	lei ku	82819
+代码实现	dai ma shi xian	82796
+标识符	biao shi fu	82773
+方法调用	fang fa diao yong	82750
+直接访问	zhi jie fang wen	82728
+编程语言	bian cheng yu yan	82705
+业务逻辑	ye wu luo ji	82682
+序列化	xu lie hua	82660
+成员函数	cheng yuan han shu	82637
+数据存储	shu ju cun chu	82614
+可执行	ke zhi xing	82591
+快捷键	kuai jie jian	82569
+字节数	zi jie shu	82546
+设计模式	she ji mo shi	82523
+重定向	chong ding xiang	82500
+调用函数	diao yong han shu	82478
+代码块	dai ma kuai	82455
+方法名	fang fa ming	82432
+参考资料	can kao zi liao	82410
+线程安全	xian cheng an quan	82387
+主键	zhu jian	82364
+命名空间	ming ming kong jian	82341
+调用方法	diao yong fang fa	82319
+执行过程	zhi xing guo cheng	82296
+工具类	gong ju lei	82273
+数据传输	shu ju chuan shu	82250
+预处理	yu chu li	82228
+获取数据	huo qu shu ju	82205
+示例代码	shi li dai ma	82182
+文件路径	wen jian lu jing	82160
+参数传递	can shu chuan di	82137
+重置	chong zhi	82114
+新版本	xin ban ben	82091
+偏移量	pian yi liang	82069
+重命名	chong ming ming	82046
+跨平台	kua ping tai	82023
+文本文件	wen ben wen jian	82000
+工作原理	gong zuo yuan li	81978
+开发环境	kai fa huan jing	81955
+依赖关系	yi lai guan xi	81932
+子目录	zi mu lu	81910
+系统调用	xi tong diao yong	81887
+数据集	shu ju ji	81864
+类对象	lei dui xiang	81841
+发送消息	fa song xiao xi	81819
+句柄	ju bing	81796
+下划线	xia hua xian	81773
+浮点数	fu dian shu	81750
+面向对象	mian xiang dui xiang	81728
+日志文件	ri zhi wen jian	81705
+持久化	chi jiu hua	81682
+二维	er wei	81660
+配置信息	pei zhi xin xi	81637
+参数类型	can shu lei xing	81614
+资源文件	zi yuan wen jian	81591
+绝对路径	jue dui lu jing	81569
+打开文件	da kai wen jian	81546
+内存管理	nei cun guan li	81523
+安装包	an zhuang bao	81500
+静态变量	jing tai bian liang	81478
+应用场景	ying yong chang jing	81455
+基本类型	ji ben lei xing	81432
+迭代器	die dai qi	81410
+软件开发	ruan jian kai fa	81387
+类继承	lei ji cheng	81364
+存储数据	cun chu shu ju	81341
+点击事件	dian ji shi jian	81319
+程序代码	cheng xu dai ma	81296
+目录结构	mu lu jie gou	81273
+类型转换	lei xing zhuan huan	81250
+构造器	gou zao qi	81228
+多态	duo tai	81205
+访问权限	fang wen quan xian	81182
+二叉树	er cha shu	81160
+内存地址	nei cun di zhi	81137
+内部类	nei bu lei	81114
+监听器	jian ting qi	81091
+分隔符	fen ge fu	81069
+表名	biao ming	81046
+分页	fen ye	81023
+冒号	mao hao	81000
+十六进制	shi liu jin zhi	80978
+网络连接	wang luo lian jie	80955
+修饰符	xiu shi fu	80932
+重新编译	chong xin bian yi	80910
+开源项目	kai yuan xiang mu	80887
+线程池	xian cheng chi	80864
+时间戳	shi jian chuo	80841
+元数据	yuan shu ju	80819
+属性设置	shu xing she zhi	80796
+输入流	shu ru liu	80773
+系统资源	xi tong zi yuan	80750
+双引号	shuang yin hao	80728
+内存分配	nei cun fen pei	80705
+主机名	zhu ji ming	80682
+用户界面	yong hu jie mian	80660
+随机数	sui ji shu	80637
+结果集	jie guo ji	80614
+数据文件	shu ju wen jian	80591
+应用层	ying yong ceng	80569
+驱动程序	qu dong cheng xu	80546
+开发过程	kai fa guo cheng	80523
+运行环境	yun xing huan jing	80500
+数据处理	shu ju chu li	80478
+权重	quan zhong	80455
+泛型	fan xing	80432
+文件大小	wen jian da xiao	80410
+输出流	shu chu liu	80387
+子节点	zi jie dian	80364
+输入输出	shu ru shu chu	80341
+升序	sheng xu	80319
+字节码	zi jie ma	80296
+库文件	ku wen jian	80273
+十进制	shi jin zhi	80250
+数组元素	shu zu yuan su	80228
+离线	li xian	80205
+套接字	tao jie zi	80182
+时间间隔	shi jian jian ge	80160
+事件处理	shi jian chu li	80137
+推送	tui song	80114
+单线程	dan xian cheng	80091
+代码段	dai ma duan	80069
+存储过程	cun chu guo cheng	80046
+类方法	lei fang fa	80023
+加锁	jia suo	80000
+扩展名	kuo zhan ming	79978
+插入数据	cha ru shu ju	79955
+宏定义	hong ding yi	79932
+异常处理	yi chang chu li	79910
+函数指针	han shu zhi zhen	79887
+换行符	huan hang fu	79864
+提高效率	ti gao xiao lv	79841
+解压缩	jie ya suo	79819
+函数参数	han shu can shu	79796
+单元测试	dan yuan ce shi	79773
+文本框	wen ben kuang	79750
+进制	jin zhi	79728
+执行时间	zhi xing shi jian	79705
+传递参数	chuan di can shu	79682
+开发工具	kai fa gong ju	79660
+读取文件	du qu wen jian	79637
+子树	zi shu	79614
+参数设置	can shu she zhi	79591
+二维数组	er wei shu zu	79569
+处理方法	chu li fang fa	79546
+父节点	fu jie dian	79523
+特殊字符	te shu zi fu	79500
+子串	zi chuan	79478
+描述符	miao shu fu	79455
+当前用户	dang qian yong hu	79432
+实体类	shi ti lei	79410
+拖拽	tuo zhuai	79387
+错误提示	cuo wu ti shi	79364
+析构函数	xi gou han shu	79341
+内存泄露	nei cun xie lou	79319
+用户登录	yong hu deng lu	79296
+主函数	zhu han shu	79273
+下载安装	xia zai an zhuang	79250
+目标文件	mu biao wen jian	79228
+上传文件	shang chuan wen jian	79205
+基本操作	ji ben cao zuo	79182
+删除操作	shan chu cao zuo	79160
+运行时间	yun xing shi jian	79137
+安装过程	an zhuang guo cheng	79114
+实现原理	shi xian yuan li	79091
+宽高	kuan gao	79069
+指定位置	zhi ding wei zhi	79046
+单例模式	dan li mo shi	79023
+提示信息	ti shi xin xi	79000
+抽象方法	chou xiang fang fa	78978
+地址空间	di zhi kong jian	78955
+最小化	zui xiao hua	78932
+体系结构	ti xi jie gou	78910
+默认值	mo ren zhi	78887
+用户信息	yong hu xin xi	78864
+文件类型	wen jian lei xing	78841
+单引号	dan yin hao	78819
+带参数	dai can shu	78796
+首字母	shou zi mu	78773
+背景色	bei jing se	78750
+相对路径	xiang dui lu jing	78728
+高亮	gao liang	78705
+类定义	lei ding yi	78682
+引用类型	yin yong lei xing	78660
+唯一标识	wei yi biao shi	78637
+选择器	xuan ze qi	78614
+操作数	cao zuo shu	78591
+函数定义	han shu ding yi	78569
+派生类	pai sheng lei	78546
+互斥	hu chi	78523
+新特性	xin te xing	78500
+继承关系	ji cheng guan xi	78478
+入栈	ru zhan	78455
+执行效率	zhi xing xiao lv	78432
+测试类	ce shi lei	78410
+压缩包	ya suo bao	78387
+进度条	jin du tiao	78364
+字符数组	zi fu shu zu	78341
+可扩展性	ke kuo zhan xing	78319
+模块化	mo kuai hua	78296
+删除文件	shan chu wen jian	78273
+子线程	zi xian cheng	78250
+死循环	si xun huan	78228
+建模	jian mo	78205
+输入框	shu ru kuang	78182
+二分	er fen	78160
+网络请求	wang luo qing qiu	78137
+文件目录	wen jian mu lu	78114
+多重	duo chong	78091
+编写代码	bian xie dai ma	78069
+转义	zhuan yi	78046
+对象类型	dui xiang lei xing	78023
+数据块	shu ju kuai	78000
+图形界面	tu xing jie mian	77978
+函数体	han shu ti	77955
+创建文件	chuang jian wen jian	77932
+背景颜色	bei jing yan se	77910
+出栈	chu zhan	77887
+实例变量	shi li bian liang	77864
+常用方法	chang yong fang fa	77841
+内存区域	nei cun qu yu	77819
+子进程	zi jin cheng	77796
+动态规划	dong tai gui hua	77773
+执行顺序	zhi xing shun xu	77750
+位图	wei tu	77728
+层次结构	ceng ci jie gou	77705
+类文件	lei wen jian	77682
+写入文件	xie ru wen jian	77660
+工具栏	gong ju lan	77637
+数据库表	shu ju ku biao	77614
+保存数据	bao cun shu ju	77591
+版本信息	ban ben xin xi	77569
+线段树	xian duan shu	77546
+查询语句	cha xun yu ju	77523
+参考文献	can kao wen xian	77500
+字节流	zi jie liu	77478
+用例	yong li	77455
+地址栏	di zhi lan	77432
+非阻塞	fei zu se	77410
+堆内存	dui nei cun	77387
+强制转换	qiang zhi zhuan huan	77364
+物理内存	wu li nei cun	77341
+移动设备	yi dong she bei	77319
+对象引用	dui xiang yin yong	77296
+库函数	ku han shu	77273
+表结构	biao jie gou	77250
+非静态	fei jing tai	77228
+选项卡	xuan xiang ka	77205
+标准输出	biao zhun shu chu	77182
+代码示例	dai ma shi li	77160
+未定义	wei ding yi	77137
+写数据	xie shu ju	77114
+实际开发	shi ji kai fa	77091
+浮点	fu dian	77069
+状态栏	zhuang tai lan	77046
+连接数	lian jie shu	77023
+缩进	suo jin	77000
+回调方法	hui diao fang fa	76978
+最小值	zui xiao zhi	76955
+系统启动	xi tong qi dong	76932
+代码片段	dai ma pian duan	76910
+编码方式	bian ma fang shi	76887
+函数实现	han shu shi xian	76864
+参数说明	can shu shuo ming	76841
+临时文件	lin shi wen jian	76819
+创建表	chuang jian biao	76796
+原始数据	yuan shi shu ju	76773
+映射关系	ying she guan xi	76750
+数据交换	shu ju jiao huan	76728
+触发器	chu fa qi	76705
+引用计数	yin yong ji shu	76682
+解耦	jie ou	76660
+对象创建	dui xiang chuang jian	76637
+源程序	yuan cheng xu	76614
+共享数据	gong xiang shu ju	76591
+下载文件	xia zai wen jian	76569
+文件拷贝	wen jian kao bei	76546
+超链接	chao lian jie	76523
+解析器	jie xi qi	76500
+串口	chuan kou	76478
+全屏	quan ping	76455
+空字符串	kong zi fu chuan	76432
+虚函数	xu han shu	76410
+自适应	zi shi ying	76387
+释放资源	shi fang zi yuan	76364
+响应时间	xiang ying shi jian	76341
+处理程序	chu li cheng xu	76319
+生产环境	sheng chan huan jing	76296
+数据保存	shu ju bao cun	76273
+共享内存	gong xiang nei cun	76250
+执行程序	zhi xing cheng xu	76228
+整除	zheng chu	76205
+后台运行	hou tai yun xing	76182
+指定目录	zhi ding mu lu	76160
+动态库	dong tai ku	76137
+管理工具	guan li gong ju	76114
+模版	mo ban	76091
+元组	yuan zu	76069
+快速排序	kuai su pai xu	76046
+用户空间	yong hu kong jian	76023
+自动完成	zi dong wan cheng	76000
+连接池	lian jie chi	75978
+自增	zi zeng	75955
+大括号	da kuo hao	75932
+性能优化	xing neng you hua	75910
+字符编码	zi fu bian ma	75887
+文件上传	wen jian shang chuan	75864
+数据访问	shu ju fang wen	75841
+寻址	xun zhi	75819
+文件复制	wen jian fu zhi	75796
+函数库	han shu ku	75773
+函数声明	han shu sheng ming	75750
+序列号	xu lie hao	75728
+配置项	pei zhi xiang	75705
+菜单栏	cai dan lan	75682
+管理系统	guan li xi tong	75660
+网络传输	wang luo chuan shu	75637
+修改文件	xiu gai wen jian	75614
+新功能	xin gong neng	75591
+删除数据	shan chu shu ju	75569
+占位符	zhan wei fu	75546
+传递数据	chuan di shu ju	75523
+应用开发	ying yong kai fa	75500
+标准输入	biao zhun shu ru	75478
+文件操作	wen jian cao zuo	75455
+复选框	fu xuan kuang	75432
+创建线程	chuang jian xian cheng	75410
+字段名	zi duan ming	75387
+测试程序	ce shi cheng xu	75364
+第三方库	di san fang ku	75341
+初始状态	chu shi zhuang tai	75319
+时间段	shi jian duan	75296
+程序开发	cheng xu kai fa	75273
+脚本语言	jiao ben yu yan	75250
+增删改查	zeng shan gai cha	75228
+左移	zuo yi	75205
+数据模型	shu ju mo xing	75182
+重试	chong shi	75160
+内存溢出	nei cun yi chu	75137
+删除元素	shan chu yuan su	75114
+批处理	pi chu li	75091
+指针变量	zhi zhen bian liang	75069
+外键	wai jian	75046
+请求参数	qing qiu can shu	75023
+信号量	xin hao liang	75000
+数据操作	shu ju cao zuo	74978
+数据转换	shu ju zhuan huan	74955
+高并发	gao bing fa	74932
+源码下载	yuan ma xia zai	74910
+编译错误	bian yi cuo wu	74887
+后缀名	hou zhui ming	74864
+启动服务	qi dong fu wu	74841
+系统性能	xi tong xing neng	74819
+普通用户	pu tong yong hu	74796
+背景图片	bei jing tu pian	74773
+系统环境	xi tong huan jing	74750
+图像处理	tu xiang chu li	74728
+数组长度	shu zu chang du	74705
+空指针	kong zhi zhen	74682
+存储方式	cun chu fang shi	74660
+拦截器	lan jie qi	74637
+维基百科	wei ji bai ke	74614
+项目开发	xiang mu kai fa	74591
+字节数组	zi jie shu zu	74569
+测试环境	ce shi huan jing	74546
+保存文件	bao cun wen jian	74523
+错误处理	cuo wu chu li	74500
+递归调用	di gui diao yong	74478
+添加数据	tian jia shu ju	74455
+线程同步	xian cheng tong bu	74432
+编译过程	bian yi guo cheng	74410
+取值	qu zhi	74387
+属性值	shu xing zhi	74364
+冒泡排序	mao pao pai xu	74341
+动态分配	dong tai fen pei	74319
+配置参数	pei zhi can shu	74296
+数据段	shu ju duan	74273
+快捷方式	kuai jie fang shi	74250
+主目录	zhu mu lu	74228
+守护进程	shou hu jin cheng	74205
+操作方法	cao zuo fang fa	74182
+枚举类型	mei ju lei xing	74160
+二分查找	er fen cha zhao	74137
+自动更新	zi dong geng xin	74114
+递推	di tui	74091
+父进程	fu jin cheng	74069
+内存不足	nei cun bu zu	74046
+当前对象	dang qian dui xiang	74023
+状态转移	zhuang tai zhuan yi	74000
+状态码	zhuang tai ma	73978
+类图	lei tu	73955
+动态加载	dong tai jia zai	73932
+浮点型	fu dian xing	73910
+网络通信	wang luo tong xin	73887
+文件保存	wen jian bao cun	73864
+日志记录	ri zhi ji lu	73841
+方法参数	fang fa can shu	73819
+帮助文档	bang zhu wen dang	73796
+静态库	jing tai ku	73773
+消息发送	xiao xi fa song	73750
+开发效率	kai fa xiao lv	73728
+安全问题	an quan wen ti	73705
+消息处理	xiao xi chu li	73682
+文件包含	wen jian bao han	73660
+最优解	zui you jie	73637
+输入法	shu ru fa	73614
+请求数据	qing qiu shu ju	73591
+先进先出	xian jin xian chu	73569
+排序算法	pai xu suan fa	73546
+逆序	ni xu	73523
+系统设置	xi tong she zhi	73500
+压缩文件	ya suo wen jian	73478
+粒度	li du	73455
+语法错误	yu fa cuo wu	73432
+用户交互	yong hu jiao hu	73410
+传输层	chuan shu ceng	73387
+实例方法	shi li fang fa	73364
+访问控制	fang wen kong zhi	73341
+圆角	yuan jiao	73319
+系统变量	xi tong bian liang	73296
+修改时间	xiu gai shi jian	73273
+网络层	wang luo ceng	73250
+接口实现	jie kou shi xian	73228
+命名规则	ming ming gui ze	73205
+生成器	sheng cheng qi	73182
+静态成员	jing tai cheng yuan	73160
+可移植性	ke yi zhi xing	73137
+事务处理	shi wu chu li	73114
+定义类	ding yi lei	73091
+顺时针	shun shi zhen	73069
+错误代码	cuo wu dai ma	73046
+用户组	yong hu zu	73023
+二级	er ji	73000
+物理地址	wu li di zhi	72978
+建表	jian biao	72955
+两个指针	liang ge zhi zhen	72932
+八进制	ba jin zhi	72910
+重做	chong zuo	72887
+预编译	yu bian yi	72864
+显示图片	xian shi tu pian	72841
+新浪微博	xin lang wei bo	72819
+反序列化	fan xu lie hua	72796
+加载图片	jia zai tu pian	72773
+网络协议	wang luo xie yi	72750
+重新安装	chong xin an zhuang	72728
+键盘输入	jian pan shu ru	72705
+像素点	xiang su dian	72682
+依赖注入	yi lai zhu ru	72660
+最佳实践	zui jia shi jian	72637
+网络编程	wang luo bian cheng	72614
+伪代码	wei dai ma	72591
+动态生成	dong tai sheng cheng	72569
+多进程	duo jin cheng	72546
+转义字符	zhuan yi zi fu	72523
+系统服务	xi tong fu wu	72500
+常用命令	chang yong ming ling	72478
+多核	duo he	72455
+传输协议	chuan shu xie yi	72432
+最短路径	zui duan lu jing	72410
+新技术	xin ji shu	72387
+取模	qu mo	72364
+图片资源	tu pian zi yuan	72341
+成员方法	cheng yuan fang fa	72319
+重绘	chong hui	72296
+文件列表	wen jian lie biao	72273
+访问量	fang wen liang	72250
+性能测试	xing neng ce shi	72228
+图层	tu ceng	72205
+可见性	ke jian xing	72182
+可维护性	ke wei hu xing	72160
+历史记录	li shi ji lu	72137
+归并排序	gui bing pai xu	72114
+安装程序	an zhuang cheng xu	72091
+移出	yi chu	72069
+存储结构	cun chu jie gou	72046
+身份验证	shen fen yan zheng	72023
+二进制数	er jin zhi shu	72000
+代理方法	dai li fang fa	71978
+导航栏	dao hang lan	71955
+功能模块	gong neng mo kuai	71932
+移动端	yi dong duan	71910
+子序列	zi xu lie	71887
+自动启动	zi dong qi dong	71864
+依赖包	yi lai bao	71841
+文件下载	wen jian xia zai	71819
+系统时间	xi tong shi jian	71796
+程序启动	cheng xu qi dong	71773
+数据安全	shu ju an quan	71750
+集合类	ji he lei	71728
+图形化	tu xing hua	71705
+最短路	zui duan lu	71682
+调试程序	tiao shi cheng xu	71660
+路径名	lu jing ming	71637
+网络接口	wang luo jie kou	71614
+加载数据	jia zai shu ju	71591
+异常信息	yi chang xin xi	71569
+可扩展	ke kuo zhan	71546
+映射文件	ying she wen jian	71523
+消息传递	xiao xi chuan di	71500
+数据丢失	shu ju diu shi	71478
+数据同步	shu ju tong bu	71455
+析构	xi gou	71432
+编译程序	bian yi cheng xu	71410
+汇编语言	hui bian yu yan	71387
+软件系统	ruan jian xi tong	71364
+请求头	qing qiu tou	71341
+测试方法	ce shi fang fa	71319
+超类	chao lei	71296
+提供数据	ti gong shu ju	71273
+软件工程	ruan jian gong cheng	71250
+类成员	lei cheng yuan	71228
+算法实现	suan fa shi xian	71205
+原子操作	yuan zi cao zuo	71182
+运营商	yun ying shang	71160
+四舍五入	si she wu ru	71137
+调优	tiao you	71114
+企业级	qi ye ji	71091
+创建目录	chuang jian mu lu	71069
+反编译	fan bian yi	71046
+目标对象	mu biao dui xiang	71023
+编译安装	bian yi an zhuang	71000
+安装配置	an zhuang pei zhi	70978
+多任务	duo ren wu	70955
+插入排序	cha ru pai xu	70932
+反射机制	fan she ji zhi	70910
+示例程序	shi li cheng xu	70887
+数据项	shu ju xiang	70864
+对象模型	dui xiang mo xing	70841
+工厂方法	gong chang fang fa	70819
+编译环境	bian yi huan jing	70796
+标记语言	biao ji yu yan	70773
+验证码	yan zheng ma	70750
+窗口大小	chuang kou da xiao	70728
+权值	quan zhi	70705
+外网	wai wang	70682
+自动加载	zi dong jia zai	70660
+自动转换	zi dong zhuan huan	70637
+表空间	biao kong jian	70614
+调试器	tiao shi qi	70591
+变量类型	bian liang lei xing	70569
+操作过程	cao zuo guo cheng	70546
+后台线程	hou tai xian cheng	70523
+接收端	jie shou duan	70500
+工厂模式	gong chang mo shi	70478
+数据传递	shu ju chuan di	70455
+聚类	ju lei	70432
+工厂类	gong chang lei	70410
+功能实现	gong neng shi xian	70387
+条件判断	tiao jian pan duan	70364
+创建用户	chuang jian yong hu	70341
+用户权限	yong hu quan xian	70319
+系统使用	xi tong shi yong	70296
+多用户	duo yong hu	70273
+数学公式	shu xue gong shi	70250
+开源软件	kai yuan ruan jian	70228
+分割线	fen ge xian	70205
+回车键	hui che jian	70182
+分块	fen kuai	70160
+类型变量	lei xing bian liang	70137
+弱引用	ruo yin yong	70114
+知乎	zhi hu	70091
+取整	qu zheng	70069
+菜单项	cai dan xiang	70046
+文件读取	wen jian du qu	70023
+开发板	kai fa ban	70000
+位运算	wei yun suan	69978
+应用软件	ying yong ruan jian	69955
+用户态	yong hu tai	69932
+类加载	lei jia zai	69910
+网络地址	wang luo di zhi	69887
+网络应用	wang luo ying yong	69864
+树形结构	shu xing jie gou	69841
+启动过程	qi dong guo cheng	69819
+标题栏	biao ti lan	69796
+遍历数组	bian li shu zu	69773
+方差	fang cha	69750
+字典序	zi dian xu	69728
+内网	nei wang	69705
+数据区	shu ju qu	69682
+覆写	fu xie	69660
+事件驱动	shi jian qu dong	69637
+获取图片	huo qu tu pian	69614
+链路	lian lu	69591
+存储位置	cun chu wei zhi	69569
+下拉列表	xia la lie biao	69546
+动态创建	dong tai chuang jian	69523
+设计思想	she ji si xiang	69500
+安装方法	an zhuang fang fa	69478
+网络设备	wang luo she bei	69455
+归一化	gui yi hua	69432
+无限循环	wu xian xun huan	69410
+字符流	zi fu liu	69387
+代理类	dai li lei	69364
+首部	shou bu	69341
+提交数据	ti jiao shu ju	69319
+反斜杠	fan xie gang	69296
+中序遍历	zhong xu bian li	69273
+表数据	biao shu ju	69250
+延迟加载	yan chi jia zai	69228
+触摸事件	chu mo shi jian	69205
+缓存机制	huan cun ji zhi	69182
+模式匹配	mo shi pi pei	69160
+有向图	you xiang tu	69137
+发送邮件	fa song you jian	69114
+通信协议	tong xin xie yi	69091
+系统配置	xi tong pei zhi	69069
+显示文件	xian shi wen jian	69046
+存储单元	cun chu dan yuan	69023
+工作模式	gong zuo mo shi	69000
+三次握手	san ci wo shou	68978
+虚拟主机	xu ni zhu ji	68955
+双向链表	shuang xiang lian biao	68932
+网络数据	wang luo shu ju	68910
+监听事件	jian ting shi jian	68887
+子查询	zi cha xun	68864
+外部类	wai bu lei	68841
+源地址	yuan di zhi	68819
+引用变量	yin yong bian liang	68796
+选择排序	xuan ze pai xu	68773
+中文字符	zhong wen zi fu	68750
+奇偶	ji ou	68728
+头结点	tou jie dian	68705
+清除缓存	qing chu huan cun	68682
+表单提交	biao dan ti jiao	68660
+支付宝	zhi fu bao	68637
+数组名	shu zu ming	68614
+系统设计	xi tong she ji	68591
+图片加载	tu pian jia zai	68569
+复制文件	fu zhi wen jian	68546
+约束条件	yue shu tiao jian	68523
+程序崩溃	cheng xu beng kui	68500
+工程文件	gong cheng wen jian	68478
+信号处理	xin hao chu li	68455
+二维码	er wei ma	68432
+工作区	gong zuo qu	68410
+健壮性	jian zhuang xing	68387
+类加载器	lei jia zai qi	68364
+耦合度	ou he du	68341
+服务程序	fu wu cheng xu	68319
+当前路径	dang qian lu jing	68296
+关联关系	guan lian guan xi	68273
+压栈	ya zhan	68250
+系统管理	xi tong guan li	68228
+代理模式	dai li mo shi	68205
+导入导出	dao ru dao chu	68182
+基本语法	ji ben yu fa	68160
+开机启动	kai ji qi dong	68137
+代码编写	dai ma bian xie	68114
+环境搭建	huan jing da jian	68091
+无向图	wu xiang tu	68069
+开源框架	kai yuan kuang jia	68046
+处理事件	chu li shi jian	68023
+优先队列	you xian dui lie	68000
+相互转换	xiang hu zhuan huan	67978
+加密算法	jia mi suan fa	67955
+垃圾收集	la ji shou ji	67932
+贴图	tie tu	67910
+删除表	shan chu biao	67887
+当前版本	dang qian ban ben	67864
+子视图	zi shi tu	67841
+虚拟地址	xu ni di zhi	67819
+横屏	heng ping	67796
+响应头	xiang ying tou	67773
+请求处理	qing qiu chu li	67750
+系统架构	xi tong jia gou	67728
+源码分析	yuan ma fen xi	67705
+用户程序	yong hu cheng xu	67682
+动态添加	dong tai tian jia	67660
+字体颜色	zi ti yan se	67637
+高效率	gao xiao lv	67614
+版本库	ban ben ku	67591
+可选参数	ke xuan can shu	67569
+引脚	yin jiao	67546
+海量数据	hai liang shu ju	67523
+访问网络	fang wen wang luo	67500
+退出程序	tui chu cheng xu	67478
+对象方法	dui xiang fang fa	67455
+基础设施	ji chu she shi	67432
+重新运行	chong xin yun xing	67410
+发行版	fa xing ban	67387
+大数据量	da shu ju liang	67364
+中文乱码	zhong wen luan ma	67341
+堆排序	dui pai xu	67319
+工作线程	gong zuo xian cheng	67296
+调试工具	tiao shi gong ju	67273
+依赖库	yi lai ku	67250
+提交表单	ti jiao biao dan	67228
+链接地址	lian jie di zhi	67205
+数据更新	shu ju geng xin	67182
+倒序	dao xu	67160
+环境配置	huan jing pei zhi	67137
+循环语句	xun huan yu ju	67114
+信息保存	xin xi bao cun	67091
+图片上传	tu pian shang chuan	67069
+红黑树	hong hei shu	67046
+安装步骤	an zhuang bu zhou	67023
+存储引擎	cun chu yin qing	67000
+提示框	ti shi kuang	66978
+页面加载	ye mian jia zai	66955
+参考文档	can kao wen dang	66932
+变量声明	bian liang sheng ming	66910
+数据共享	shu ju gong xiang	66887
+拟合	ni he	66864
+基本知识	ji ben zhi shi	66841
+架构师	jia gou shi	66819
+新建项目	xin jian xiang mu	66796
+下拉框	xia la kuang	66773
+多继承	duo ji cheng	66750
+无连接	wu lian jie	66728
+创建项目	chuang jian xiang mu	66705
+代码生成	dai ma sheng cheng	66682
+架构设计	jia gou she ji	66660
+多态性	duo tai xing	66637
+斜杠	xie gang	66614
+问题分析	wen ti fen xi	66591
+最优化	zui you hua	66569
+非递归	fei di gui	66546
+事务管理	shi wu guan li	66523
+双精度	shuang jing du	66500
+易用性	yi yong xing	66478
+十进制数	shi jin zhi shu	66455
+补全	bu quan	66432
+下拉菜单	xia la cai dan	66410
+条件语句	tiao jian yu ju	66387
+运行测试	yun xing ce shi	66364
+控制工程	kong zhi gong cheng	66341
+匿名函数	ni ming han shu	66319
+类型参数	lei xing can shu	66296
+错误码	cuo wu ma	66273
+代码分析	dai ma fen xi	66250
+程序猿	cheng xu yuan	66228
+类变量	lei bian liang	66205
+动态代理	dong tai dai li	66182
+对象名	dui xiang ming	66160
+高速缓存	gao su huan cun	66137
+另存为	ling cun wei	66114
+共享库	gong xiang ku	66091
+包装类	bao zhuang lei	66069
+长连接	chang lian jie	66046
+级联	ji lian	66023
+持久性	chi jiu xing	66000
+文件传输	wen jian chuan shu	65978
+数据交互	shu ju jiao hu	65955
+设备驱动	she bei qu dong	65932
+命令模式	ming ling mo shi	65910
+占用空间	zhan yong kong jian	65887
+强引用	qiang yin yong	65864
+异步加载	yi bu jia zai	65841
+键值对	jian zhi dui	65819
+数组类型	shu zu lei xing	65796
+日期时间	ri qi shi jian	65773
+栈内存	zhan nei cun	65750
+高可用	gao ke yong	65728
+当前日期	dang qian ri qi	65705
+数据复制	shu ju fu zhi	65682
+性能提升	xing neng ti sheng	65660
+树状数组	shu zhuang shu zu	65637
+复制粘贴	fu zhi zhan tie	65614
+文件创建	wen jian chuang jian	65591
+网络资源	wang luo zi yuan	65569
+同步方法	tong bu fang fa	65546
+中断处理	zhong duan chu li	65523
+参数化	can shu hua	65500
+类类型	lei lei xing	65478
+系统对	xi tong dui	65455
+抓包	zhua bao	65432
+线性表	xian xing biao	65410
+添加用户	tian jia yong hu	65387
+多项式	duo xiang shi	65364
+高亮显示	gao liang xian shi	65341
+开发语言	kai fa yu yan	65319
+子程序	zi cheng xu	65296
+安装软件	an zhuang ruan jian	65273
+硬编码	ying bian ma	65250
+内核空间	nei he kong jian	65228
+软件设计	ruan jian she ji	65205
+技术支持	ji shu zhi chi	65182
+重复元素	chong fu yuan su	65160
+加载器	jia zai qi	65137
+提交事务	ti jiao shi wu	65114
+图片显示	tu pian xian shi	65091
+添加属性	tian jia shu xing	65069
+异步请求	yi bu qing qiu	65046
+处理速度	chu li su du	65023
+默认参数	mo ren can shu	65000
+静态文件	jing tai wen jian	64978
+符号链接	fu hao lian jie	64955
+后台进程	hou tai jin cheng	64932
+插入图片	cha ru tu pian	64910
+多级	duo ji	64887
+单继承	dan ji cheng	64864
+事件触发	shi jian chu fa	64841
+全局函数	quan ju han shu	64819
+地理位置	di li wei zhi	64796
+数据绑定	shu ju bang ding	64773
+性能瓶颈	xing neng ping jing	64750
+移动应用	yi dong ying yong	64728
+反向代理	fan xiang dai li	64705
+方法区	fang fa qu	64682
+返回键	fan hui jian	64660
+阻塞状态	zu se zhuang tai	64637
+代码结构	dai ma jie gou	64614
+自定义类	zi ding yi lei	64591
+细粒度	xi li du	64569
+系统信息	xi tong xin xi	64546
+系统版本	xi tong ban ben	64523
+资源管理	zi yuan guan li	64500
+竖屏	shu ping	64478
+底层实现	di ceng shi xian	64455
+源码包	yuan ma bao	64432
+工作效率	gong zuo xiao lv	64410
+程序退出	cheng xu tui chu	64387
+编译选项	bian yi xuan xiang	64364
+高级语言	gao ji yu yan	64341
+文件流	wen jian liu	64319
+文件结构	wen jian jie gou	64296
+边距	bian ju	64273
+内存缓存	nei cun huan cun	64250
+块设备	kuai she bei	64228
+自动安装	zi dong an zhuang	64205
+多重继承	duo chong ji cheng	64182
+属性文件	shu xing wen jian	64160
+日志输出	ri zhi shu chu	64137
+数据读取	shu ju du qu	64114
+异步操作	yi bu cao zuo	64091
+网络状态	wang luo zhuang tai	64069
+开发模式	kai fa mo shi	64046
+需求分析	xu qiu fen xi	64023
+企业应用	qi ye ying yong	64000
+同步机制	tong bu ji zhi	63978
+网页内容	wang ye nei rong	63955
+私有方法	si you fang fa	63932
+错误日志	cuo wu ri zhi	63910
+对象数组	dui xiang shu zu	63887
+跳出循环	tiao chu xun huan	63864
+发邮件	fa you jian	63841
+网络访问	wang luo fang wen	63819
+命名规范	ming ming gui fan	63796
+多对多	duo dui duo	63773
+特征向量	te zheng xiang liang	63750
+访问者	fang wen zhe	63728
+设计原则	she ji yuan ze	63705
+修改密码	xiu gai mi ma	63682
+线程创建	xian cheng chuang jian	63660
+文件权限	wen jian quan xian	63637
+多列	duo lie	63614
+树结构	shu jie gou	63591
+时间片	shi jian pian	63569
+测试工具	ce shi gong ju	63546
+重用性	zhong yong xing	63523
+连接建立	lian jie jian li	63500
+简单使用	jian dan shi yong	63478
+测试人员	ce shi ren yuan	63455
+读文件	du wen jian	63432
+泛化	fan hua	63410
+高可用性	gao ke yong xing	63387
+前端开发	qian duan kai fa	63364
+数据查询	shu ju cha xun	63341
+多点	duo dian	63319
+全选	quan xuan	63296
+内存碎片	nei cun sui pian	63273
+数据加载	shu ju jia zai	63250
+卷积	juan ji	63228
+序列图	xu lie tu	63205
+设计思路	she ji si lu	63182
+文件属性	wen jian shu xing	63160
+远程连接	yuan cheng lian jie	63137
+左对齐	zuo dui qi	63114
+远程仓库	yuan cheng cang ku	63091
+数据缓存	shu ju huan cun	63069
+存储系统	cun chu xi tong	63046
+参数配置	can shu pei zhi	63023
+下拉刷新	xia la shua xin	63000
+后台执行	hou tai zhi xing	62978
+高精度	gao jing du	62955
+直方图	zhi fang tu	62932
+面向连接	mian xiang lian jie	62910
+简单实现	jian dan shi xian	62887
+远程调用	yuan cheng diao yong	62864
+指针数组	zhi zhen shu zu	62841
+坐标轴	zuo biao zhou	62819
+子网掩码	zi wang yan ma	62796
+缓存文件	huan cun wen jian	62773
+查找文件	cha zhao wen jian	62750
+屏幕尺寸	ping mu chi cun	62728
+协同工作	xie tong gong zuo	62705
+静态资源	jing tai zi yuan	62682
+参数信息	can shu xin xi	62660
+策略模式	ce lve mo shi	62637
+重定义	chong ding yi	62614
+类型安全	lei xing an quan	62591
+实例代码	shi li dai ma	62569
+系统文件	xi tong wen jian	62546
+点对点	dian dui dian	62523
+可变参数	ke bian can shu	62500
+高优先级	gao you xian ji	62478
+权限控制	quan xian kong zhi	62455
+桥接	qiao jie	62432
+代码注释	dai ma zhu shi	62410
+业务层	ye wu ceng	62387
+数据中心	shu ju zhong xin	62364
+排序方法	pai xu fang fa	62341
+离散化	li san hua	62319
+剪贴板	jian tie ban	62296
+盘符	pan fu	62273
+导入数据	dao ru shu ju	62250
+事件监听	shi jian jian ting	62228
+简体中文	jian ti zhong wen	62205
+回调接口	hui diao jie kou	62182
+标量	biao liang	62160
+异步任务	yi bu ren wu	62137
+软件安装	ruan jian an zhuang	62114
+特殊符号	te shu fu hao	62091
+群组	qun zu	62069
+文件句柄	wen jian ju bing	62046
+系统属性	xi tong shu xing	62023
+基本方法	ji ben fang fa	62000
+静态函数	jing tai han shu	61978
+默认编码	mo ren bian ma	61955
+请求转发	qing qiu zhuan fa	61932
+时间比较	shi jian bi jiao	61910
+多路	duo lu	61887
+互斥锁	hu chi suo	61864
+方法类	fang fa lei	61841
+回车符	hui che fu	61819
+快速开发	kuai su kai fa	61796
+捕获异常	bu huo yi chang	61773
+多语言	duo yu yan	61750
+动态链接	dong tai lian jie	61728
+循环引用	xun huan yin yong	61705
+出队	chu dui	61682
+软链接	ruan lian jie	61660
+记录日志	ji lu ri zhi	61637
+状态机	zhuang tai ji	61614
+重发	chong fa	61591
+子字符串	zi zi fu chuan	61569
+最终用户	zui zhong yong hu	61546
+连接失败	lian jie shi bai	61523
+临界区	lin jie qu	61500
+上传图片	shang chuan tu pian	61478
+定时任务	ding shi ren wu	61455
+工作空间	gong zuo kong jian	61432
+核心技术	he xin ji shu	61410
+堆区	dui qu	61387
+用户需求	yong hu xu qiu	61364
+后序遍历	hou xu bian li	61341
+当前页	dang qian ye	61319
+接受者	jie shou zhe	61296
+重传	chong chuan	61273
+隐藏文件	yin cang wen jian	61250
+自动补全	zi dong bu quan	61228
+指令集	zhi ling ji	61205
+乱码问题	luan ma wen ti	61182
+新窗口	xin chuang kou	61160
+连接超时	lian jie chao shi	61137
+删除用户	shan chu yong hu	61114
+数据字典	shu ju zi dian	61091
+网络带宽	wang luo dai kuan	61069
+执行环境	zhi xing huan jing	61046
+项目结构	xiang mu jie gou	61023
+启动脚本	qi dong jiao ben	61000
+静态页面	jing tai ye mian	60978
+刷新页面	shua xin ye mian	60955
+待排序	dai pai xu	60932
+登录界面	deng lu jie mian	60910
+网络配置	wang luo pei zhi	60887
+操作文件	cao zuo wen jian	60864
+登录页面	deng lu ye mian	60841
+函数对象	han shu dui xiang	60819
+运行机制	yun xing ji zhi	60796
+协议栈	xie yi zhan	60773
+字段类型	zi duan lei xing	60750
+路由表	lu you biao	60728
+远程登录	yuan cheng deng lu	60705
+样式表	yang shi biao	60682
+下载图片	xia zai tu pian	60660
+备份文件	bei fen wen jian	60637
+背景图	bei jing tu	60614
+对象指针	dui xiang zhi zhen	60591
+动态数组	dong tai shu zu	60569
+数字字符	shu zi zi fu	60546
+开发应用	kai fa ying yong	60523
+用户创建	yong hu chuang jian	60500
+决策树	jue ce shu	60478
+查找字符	cha zhao zi fu	60455
+鼠标移动	shu biao yi dong	60432
+方向键	fang xiang jian	60410
+失去焦点	shi qu jiao dian	60387
+压力测试	ya li ce shi	60364
+编程思想	bian cheng si xiang	60341
+消息循环	xiao xi xun huan	60319
+功能类	gong neng lei	60296
+静态类	jing tai lei	60273
+跨域	kua yu	60250
+自动换行	zi dong huan hang	60228
+读写文件	du xie wen jian	60205
+任务调度	ren wu diao du	60182
+系统开销	xi tong kai xiao	60160
+图片缓存	tu pian huan cun	60137
+码农	ma nong	60114
+数字签名	shu zi qian ming	60091
+分析工具	fen xi gong ju	60069
+测试过程	ce shi guo cheng	60046
+字面量	zi mian liang	60023
+模板类	mu ban lei	60000
+活动状态	huo dong zhuang tai	59978
+锁屏	suo ping	59955
+最短距离	zui duan ju li	59932
+系统安装	xi tong an zhuang	59910
+删除节点	shan chu jie dian	59887
+系统开发	xi tong kai fa	59864
+封装性	feng zhuang xing	59841
+引用传递	yin yong chuan di	59819
+网络流	wang luo liu	59796
+弹出窗口	tan chu chuang kou	59773
+进栈	jin zhan	59750
+显示方式	xian shi fang shi	59728
+缩放比例	suo fang bi li	59705
+描述文件	miao shu wen jian	59682
+系统功能	xi tong gong neng	59660
+锁机制	suo ji zhi	59637
+临时对象	lin shi dui xiang	59614
+初值	chu zhi	59591
+弹出菜单	tan chu cai dan	59569
+右键菜单	you jian cai dan	59546
+基本配置	ji ben pei zhi	59523
+离线存储	li xian cun chu	59500
+输出格式	shu chu ge shi	59478
+延迟时间	yan chi shi jian	59455
+硬件平台	ying jian ping tai	59432
+用户管理	yong hu guan li	59410
+屏幕宽度	ping mu kuan du	59387
+二次开发	er ci kai fa	59364
+整型变量	zheng xing bian liang	59341
+网线	wang xian	59319
+动态绑定	dong tai bang ding	59296
+内存映射	nei cun ying she	59273
+线性代数	xian xing dai shu	59250
+快排	kuai pai	59228
+松耦合	song ou he	59205
+手机端	shou ji duan	59182
+全局对象	quan ju dui xiang	59160
+界面显示	jie mian xian shi	59137
+最大流	zui da liu	59114
+保留字	bao liu zi	59091
+多表	duo biao	59069
+文件写入	wen jian xie ru	59046
+内存回收	nei cun hui shou	59023
+打表	da biao	59000
+私有变量	si you bian liang	58978
+提交代码	ti jiao dai ma	58955
+域名解析	yu ming jie xi	58932
+字符设备	zi fu she bei	58910
+文本编辑	wen ben bian ji	58887
+先进后出	xian jin hou chu	58864
+补码	bu ma	58841
+算术运算	suan shu yun suan	58819
+数据管理	shu ju guan li	58796
+自动下载	zi dong xia zai	58773
+异构	yi gou	58750
+多维数组	duo wei shu zu	58728
+原理图	yuan li tu	58705
+开始菜单	kai shi cai dan	58682
+顺序存储	shun xu cun chu	58660
+二级缓存	er ji huan cun	58637
+后进先出	hou jin xian chu	58614
+表示层	biao shi ceng	58591
+标签页	biao qian ye	58569
+父窗口	fu chuang kou	58546
+交叉编译	jiao cha bian yi	58523
+机器码	ji qi ma	58500
+野指针	ye zhi zhen	58478
+流媒体	liu mei ti	58455
+文件删除	wen jian shan chu	58432
+解包	jie bao	58410
+服务进程	fu wu jin cheng	58387
+远程访问	yuan cheng fang wen	58364
+线程阻塞	xian cheng zu se	58341
+内核态	nei he tai	58319
+程序语言	cheng xu yu yan	58296
+身份认证	shen fen ren zheng	58273
+程序集	cheng xu ji	58250
+重载函数	chong zai han shu	58228
+异步处理	yi bu chu li	58205
+逻辑运算	luo ji yun suan	58182
+重新连接	chong xin lian jie	58160
+匹配模式	pi pei mo shi	58137
+控制字符	kong zhi zi fu	58114
+分区表	fen qu biao	58091
+权限管理	quan xian guan li	58069
+递归函数	di gui han shu	58046
+实用工具	shi yong gong ju	58023
+内存操作	nei cun cao zuo	58000
+均匀分布	jun yun fen bu	57978
+屏幕显示	ping mu xian shi	57955
+行高	hang gao	57932
+数据导入	shu ju dao ru	57910
+类属性	lei shu xing	57887
+视频流	shi pin liu	57864
+编辑框	bian ji kuang	57841
+比较器	bi jiao qi	57819
+函数重载	han shu zhong zai	57796
+应用实例	ying yong shi li	57773
+安装插件	an zhuang cha jian	57750
+程序结构	cheng xu jie gou	57728
+数据压缩	shu ju ya suo	57705
+开源代码	kai yuan dai ma	57682
+反汇编	fan hui bian	57660
+权限问题	quan xian wen ti	57637
+符号表	fu hao biao	57614
+文件读写	wen jian du xie	57591
+快速查找	kuai su cha zhao	57569
+逻辑结构	luo ji jie gou	57546
+字节对齐	zi jie dui qi	57523
+旋转角度	xuan zhuan jiao du	57500
+用户注册	yong hu zhu ce	57478
+设计理念	she ji li nian	57455
+解决冲突	jie jue chong tu	57432
+开发平台	kai fa ping tai	57410
+目录树	mu lu shu	57387
+管理类	guan li lei	57364
+串行化	chuan xing hua	57341
+获取焦点	huo qu jiao dian	57319
+锚点	mao dian	57296
+特征提取	te zheng ti qu	57273
+持久层	chi jiu ceng	57250
+邻接矩阵	lin jie ju zhen	57228
+多处理器	duo chu li qi	57205
+系统函数	xi tong han shu	57182
+低耦合	di ou he	57160
+算法设计	suan fa she ji	57137
+懒加载	lan jia zai	57114
+封装类	feng zhuang lei	57091
+属性列表	shu xing lie biao	57069
+文件指针	wen jian zhi zhen	57046
+删除目录	shan chu mu lu	57023
+启动时间	qi dong shi jian	57000
+子网	zi wang	56978
+操作确认	cao zuo que ren	56955
+性能分析	xing neng fen xi	56932
+强类型	qiang lei xing	56910
+编辑文件	bian ji wen jian	56887
+命令窗口	ming ling chuang kou	56864
+编码器	bian ma qi	56841
+可编辑	ke bian ji	56819
+安全机制	an quan ji zhi	56796
+信息系统	xin xi xi tong	56773
+深搜	shen sou	56750
+任务队列	ren wu dui lie	56728
+无线网络	wu xian wang luo	56705
+语法规则	yu fa gui ze	56682
+数据恢复	shu ju hui fu	56660
+统计分析	tong ji fen xi	56637
+字符转换	zi fu zhuan huan	56614
+单选	dan xuan	56591
+版本更新	ban ben geng xin	56569
+静态属性	jing tai shu xing	56546
+内核模块	nei he mo kuai	56523
+编解码	bian jie ma	56500
+死机	si ji	56478
+控制文件	kong zhi wen jian	56455
+运行库	yun xing ku	56432
+静态存储	jing tai cun chu	56410
+数据通信	shu ju tong xin	56387
+版本管理	ban ben guan li	56364
+隐式转换	yin shi zhuan huan	56341
+多字节	duo zi jie	56319
+数据连接	shu ju lian jie	56296
+代码质量	dai ma zhi liang	56273
+帧率	zhen lv	56250
+单例类	dan li lei	56228
+多对一	duo dui yi	56205
+全排列	quan pai lie	56182
+编程实现	bian cheng shi xian	56160
+启动应用	qi dong ying yong	56137
+调用顺序	diao yong shun xu	56114
+有序集合	you xu ji he	56091
+图论	tu lun	56069
+邻接表	lin jie biao	56046
+二分法	er fen fa	56023
+内存模型	nei cun mo xing	56000
+分治	fen zhi	55978
+常量池	chang liang chi	55955
+转置	zhuan zhi	55932
+语法分析	yu fa fen xi	55910
+页面跳转	ye mian tiao zhuan	55887
+内部函数	nei bu han shu	55864
+配置管理	pei zhi guan li	55841
+移动开发	yi dong kai fa	55819
+关闭窗口	guan bi chuang kou	55796
+系统内核	xi tong nei he	55773
+开发框架	kai fa kuang jia	55750
+容器类	rong qi lei	55728
+应用进程	ying yong jin cheng	55705
+消息机制	xiao xi ji zhi	55682
+设备号	she bei hao	55660
+流程控制	liu cheng kong zhi	55637
+编译系统	bian yi xi tong	55614
+希尔排序	xi er pai xu	55591
+系统日志	xi tong ri zhi	55569
+内存释放	nei cun shi fang	55546
+实线	shi xian	55523
+递归算法	di gui suan fa	55500
+编译工具	bian yi gong ju	55478
+组织结构	zu zhi jie gou	55455
+后台任务	hou tai ren wu	55432
+编码转换	bian ma zhuan huan	55410
+单精度	dan jing du	55387
+网络图片	wang luo tu pian	55364
+平板电脑	ping ban dian nao	55341
+云服务	yun fu wu	55319
+限定符	xian ding fu	55296
+读写分离	du xie fen li	55273
+概率分布	gai lv fen bu	55250
+百度地图	bai du di tu	55228
+二分图	er fen tu	55205
+增删改	zeng shan gai	55182
+新建工程	xin jian gong cheng	55160
+自动保存	zi dong bao cun	55137
+抽象工厂	chou xiang gong chang	55114
+多播	duo bo	55091
+软引用	ruan yin yong	55069
+启动方式	qi dong fang shi	55046
+测试框架	ce shi kuang jia	55023
+数据分布	shu ju fen bu	55000
+内置函数	nei zhi han shu	54978
+子窗口	zi chuang kou	54955
+散列表	san lie biao	54932
+绝对定位	jue dui ding wei	54910
+文件管理	wen jian guan li	54887
+弹出框	tan chu kuang	54864
+递归实现	di gui shi xian	54841
+多路复用	duo lu fu yong	54819
+恢复数据	hui fu shu ju	54796
+外部调用	wai bu diao yong	54773
+技术问题	ji shu wen ti	54750
+集合类型	ji he lei xing	54728
+应用领域	ying yong ling yu	54705
+用户接口	yong hu jie kou	54682
+开源社区	kai yuan she qu	54660
+单击事件	dan ji shi jian	54637
+桌面应用	zhuo mian ying yong	54614
+控制流	kong zhi liu	54591
+编译出错	bian yi chu cuo	54569
+智能指针	zhi neng zhi zhen	54546
+中位数	zhong wei shu	54523
+音视频	yin shi pin	54500
+持续更新	chi xu geng xin	54478
+拓扑排序	tuo pu pai xu	54455
+开发经验	kai fa jing yan	54432
+算法思想	suan fa si xiang	54410
+关系映射	guan xi ying she	54387
+开闭原则	kai bi yuan ze	54364
+界面设计	jie mian she ji	54341
+差分	cha fen	54319
+重定位	chong ding wei	54296
+条件查询	tiao jian cha xun	54273
+功能测试	gong neng ce shi	54250
+显示行号	xian shi hang hao	54228
+换页	huan ye	54205
+存储文件	cun chu wen jian	54182
+最近使用	zui jin shi yong	54160
+逻辑判断	luo ji pan duan	54137
+异步调用	yi bu diao yong	54114
+查看源码	cha kan yuan ma	54091
+游戏引擎	you xi yin qing	54069
+创业公司	chuang ye gong si	54046
+启动模式	qi dong mo shi	54023
+程序段	cheng xu duan	54000
+技术细节	ji shu xi jie	53978
+常用属性	chang yong shu xing	53955
+数据请求	shu ju qing qiu	53932
+程序性能	cheng xu xing neng	53910
+共享变量	gong xiang bian liang	53887
+代码优化	dai ma you hua	53864
+思维方式	si wei fang shi	53841
+线程调度	xian cheng diao du	53819
+主存	zhu cun	53796
+中序	zhong xu	53773
+控制反转	kong zhi fan zhuan	53750
+事件对象	shi jian dui xiang	53728
+置位	zhi wei	53705
+自动刷新	zi dong shua xin	53682
+动态内存	dong tai nei cun	53660
+线性回归	xian xing hui gui	53637
+内联函数	nei lian han shu	53614
+跨进程	kua jin cheng	53591
+循环结构	xun huan jie gou	53569
+线性布局	xian xing bu ju	53546
+栈溢出	zhan yi chu	53523
+同步锁	tong bu suo	53500
+动态语言	dong tai yu yan	53478
+系统进程	xi tong jin cheng	53455
+页表	ye biao	53432
+数据备份	shu ju bei fen	53410
+断点续传	duan dian xu chuan	53387
+类函数	lei han shu	53364
+事件传递	shi jian chuan di	53341
+缓存策略	huan cun ce lve	53319
+软件测试	ruan jian ce shi	53296
+外包	wai bao	53273
+深拷贝	shen kao bei	53250
+居中显示	ju zhong xian shi	53228
+点集	dian ji	53205
+网络安全	wang luo an quan	53182
+创建进程	chuang jian jin cheng	53160
+电源管理	dian yuan guan li	53137
+硬件加速	ying jian jia su	53114
+隔离级别	ge li ji bie	53091
+时序图	shi xu tu	53069
+模式识别	mo shi shi bie	53046
+脏数据	zang shu ju	53023
+软件架构	ruan jian jia gou	53000
+获取参数	huo qu can shu	52978
+转换函数	zhuan huan han shu	52955
+文字颜色	wen zi yan se	52932
+多文件	duo wen jian	52910
+排列组合	pai lie zu he	52887
+用户登陆	yong hu deng lu	52864
+传参数	chuan can shu	52841
+文件定义	wen jian ding yi	52819
+页面布局	ye mian bu ju	52796
+私有属性	si you shu xing	52773
+接口调用	jie kou diao yong	52750
+软件版本	ruan jian ban ben	52728
+界面布局	jie mian bu ju	52705
+分治法	fen zhi fa	52682
+阅读器	yue du qi	52660
+拷贝文件	kao bei wen jian	52637
+直接插入	zhi jie cha ru	52614
+回车换行	hui che huan hang	52591
+数位	shu wei	52569
+偏好设置	pian hao she zhi	52546
+历史数据	li shi shu ju	52523
+图片下载	tu pian xia zai	52500
+浅拷贝	qian kao bei	52478
+权限设置	quan xian she zhi	52455
+搜索算法	sou suo suan fa	52432
+常用操作	chang yong cao zuo	52410
+团队开发	tuan dui kai fa	52387
+资源共享	zi yuan gong xiang	52364
+版本升级	ban ben sheng ji	52341
+小图标	xiao tu biao	52319
+文件访问	wen jian fang wen	52296
+异常类型	yi chang lei xing	52273
+访问共享	fang wen gong xiang	52250
+进程创建	jin cheng chuang jian	52228
+软件产品	ruan jian chan pin	52205
+同步操作	tong bu cao zuo	52182
+多行注释	duo hang zhu shi	52160
+报错信息	bao cuo xin xi	52137
+绑定事件	bang ding shi jian	52114
+数组排序	shu zu pai xu	52091
+首选项	shou xuan xiang	52069
+旧版	jiu ban	52046
+读入数据	du ru shu ju	52023
+矩阵乘法	ju zhen cheng fa	52000
+迅雷	xun lei	51978
+单选按钮	dan xuan an niu	51955
+解压文件	jie ya wen jian	51932
+数字证书	shu zi zheng shu	51910
+前序遍历	qian xu bian li	51887
+开发流程	kai fa liu cheng	51864
+发送短信	fa song duan xin	51841
+位操作	wei cao zuo	51819
+事件响应	shi jian xiang ying	51796
+事件分发	shi jian fen fa	51773
+社交网络	she jiao wang luo	51750
+内存问题	nei cun wen ti	51728
+设备信息	she bei xin xi	51705
+磁盘分区	ci pan fen qu	51682
+数据加密	shu ju jia mi	51660
+硬件资源	ying jian zi yuan	51637
+图例	tu li	51614
+图片处理	tu pian chu li	51591
+管理软件	guan li ruan jian	51569
+数据目录	shu ju mu lu	51546
+数据采集	shu ju cai ji	51523
+共享文件	gong xiang wen jian	51500
+元字符	yuan zi fu	51478
+数据帧	shu ju zhen	51455
+软连接	ruan lian jie	51432
+输出设备	shu chu she bei	51410
+项目代码	xiang mu dai ma	51387
+编程习惯	bian cheng xi guan	51364
+函数式	han shu shi	51341
+方法重载	fang fa chong zai	51319
+流量控制	liu liang kong zhi	51296
+对象锁	dui xiang suo	51273
+终端用户	zhong duan yong hu	51250
+数据空间	shu ju kong jian	51228
+单行注释	dan xing zhu shi	51205
+类和对象	lei he dui xiang	51182
+代码提示	dai ma ti shi	51160
+调用栈	diao yong zhan	51137
+网盘	wang pan	51114
+操作命令	cao zuo ming ling	51091
+实时更新	shi shi geng xin	51069
+数据格式	shu ju ge shi	51046
+资源库	zi yuan ku	51023
+子菜单	zi cai dan	51000
+基础架构	ji chu jia gou	50978
+默认大小	mo ren da xiao	50955
+对象状态	dui xiang zhuang tai	50932
+网络通讯	wang luo tong xun	50910
+自动编译	zi dong bian yi	50887
+标签库	biao qian ku	50864
+运行方式	yun xing fang shi	50841
+网络下载	wang luo xia zai	50819
+高内聚	gao nei ju	50796
+顺序表	shun xu biao	50773
+进程管理	jin cheng guan li	50750
+用户授权	yong hu shou quan	50728
+敏捷开发	min jie kai fa	50705
+保存图片	bao cun tu pian	50682
+输入设备	shu ru she bei	50660
+播放视频	bo fang shi pin	50637
+面向过程	mian xiang guo cheng	50614
+匿名类	ni ming lei	50591
+放大缩小	fang da suo xiao	50569
+安全模式	an quan mo shi	50546
+预加载	yu jia zai	50523
+外连接	wai lian jie	50500
+时间设置	shi jian she zhi	50478
+梯度下降	ti du xia jiang	50455
+视频播放	shi pin bo fang	50432
+数据封装	shu ju feng zhuang	50410
+转义符	zhuan yi fu	50387
+字典树	zi dian shu	50364
+标签名	biao qian ming	50341
+事件绑定	shi jian bang ding	50319
+管理程序	guan li cheng xu	50296
+柱状图	zhu zhuang tu	50273
+消息推送	xiao xi tui song	50250
+文件共享	wen jian gong xiang	50228
+组合模式	zu he mo shi	50205
+打开方式	da kai fang shi	50182
+发展趋势	fa zhan qu shi	50160
+内边距	nei bian ju	50137
+模板题	mu ban ti	50114
+装饰模式	zhuang shi mo shi	50091
+字节序	zi jie xu	50069
+控制系统	kong zhi xi tong	50046
+斜率	xie lv	50023
+信息安全	xin xi an quan	50000
+表现层	biao xian ceng	50000
+先序遍历	xian xu bian li	49994
+生成树	sheng cheng shu	49988
+软键盘	ruan jian pan	49982
+回送	hui song	49975
+取地址	qu di zhi	49969
+抽象基类	chou xiang ji lei	49963
+基本属性	ji ben shu xing	49957
+找规律	zhao gui lv	49950
+数学函数	shu xue han shu	49944
+基线	ji xian	49938
+进程通信	jin cheng tong xin	49932
+标准差	biao zhun cha	49925
+链路层	lian lu ceng	49919
+理论基础	li lun ji chu	49913
+穷举	qiong ju	49907
+职业生涯	zhi ye sheng ya	49900
+链接库	lian jie ku	49894
+进程调度	jin cheng diao du	49888
+广播地址	guang bo di zhi	49882
+线程并发	xian cheng bing fa	49875
+优化问题	you hua wen ti	49869
+原语	yuan yu	49863
+安全策略	an quan ce lve	49857
+采样率	cai yang lv	49850
+科学计算	ke xue ji suan	49844
+性能调优	xing neng tiao you	49838
+排错	pai cuo	49832
+重复数据	chong fu shu ju	49825
+商业模式	shang ye mo shi	49819
+单点故障	dan dian gu zhang	49813
+大型网站	da xing wang zhan	49807
+显示图像	xian shi tu xiang	49800
+边界条件	bian jie tiao jian	49794
+移动平台	yi dong ping tai	49788
+动态页面	dong tai ye mian	49782
+优化算法	you hua suan fa	49775
+条件变量	tiao jian bian liang	49769
+互斥量	hu chi liang	49763
+发短信	fa duan xin	49757
+云平台	yun ping tai	49750
+缓冲池	huan chong chi	49744
+哈希算法	ha xi suan fa	49738
+应用环境	ying yong huan jing	49732
+纯虚函数	chun xu han shu	49725
+安全漏洞	an quan lou dong	49719
+插件安装	cha jian an zhuang	49713
+系统软件	xi tong ruan jian	49707
+四大组件	si da zu jian	49700
+压缩算法	ya suo suan fa	49694
+解析数据	jie xi shu ju	49688
+进程状态	jin cheng zhuang tai	49682
+基数排序	ji shu pai xu	49675
+白名单	bai ming dan	49669
+单选框	dan xuan kuang	49663
+贪心算法	tan xin suan fa	49657
+相对布局	xiang dui bu ju	49650
+外部存储	wai bu cun chu	49644
+程序安装	cheng xu an zhuang	49638
+执行状态	zhi xing zhuang tai	49632
+响应式	xiang ying shi	49625
+常见错误	chang jian cuo wu	49619
+性能比较	xing neng bi jiao	49613
+读写锁	du xie suo	49607
+通讯协议	tong xun xie yi	49600
+请求超时	qing qiu chao shi	49594
+文件地址	wen jian di zhi	49588
+快速幂	kuai su mi	49582
+无响应	wu xiang ying	49575
+机器指令	ji qi zhi ling	49569
+网络管理	wang luo guan li	49563
+通信机制	tong xin ji zhi	49557
+检查点	jian cha dian	49550
+删除行	shan chu hang	49544
+双核	shuang he	49538
+工具集	gong ju ji	49532
+动态网页	dong tai wang ye	49525
+运行模式	yun xing mo shi	49519
+基本命令	ji ben ming ling	49513
+多数据	duo shu ju	49507
+安装系统	an zhuang xi tong	49500
+物理设备	wu li she bei	49494
+文件处理	wen jian chu li	49488
+桥接模式	qiao jie mo shi	49482
+数据统计	shu ju tong ji	49475
+导入项目	dao ru xiang mu	49469
+组合数	zu he shu	49463
+源码编译	yuan ma bian yi	49457
+控制数据	kong zhi shu ju	49450
+系统类	xi tong lei	49444
+个人博客	ge ren bo ke	49438
+企业版	qi ye ban	49432
+下载速度	xia zai su du	49425
+背包问题	bei bao wen ti	49419
+自启动	zi qi dong	49413
+子函数	zi han shu	49407
+配置环境	pei zhi huan jing	49400
+显示隐藏	xian shi yin cang	49394
+创建工程	chuang jian gong cheng	49388
+后序	hou xu	49382
+加密解密	jia mi jie mi	49375
+编译原理	bian yi yuan li	49369
+后台程序	hou tai cheng xu	49363
+动态类型	dong tai lei xing	49357
+编码问题	bian ma wen ti	49350
+位运算符	wei yun suan fu	49344
+包管理	bao guan li	49338
+开放源码	kai fang yuan ma	49332
+堆和栈	dui he zhan	49325
+原型模式	yuan xing mo shi	49319
+文件编码	wen jian bian ma	49313
+数据解析	shu ju jie xi	49307
+对称加密	dui chen jia mi	49300
+消息通知	xiao xi tong zhi	49294
+监控系统	jian kong xi tong	49288
+调度算法	diao du suan fa	49282
+汇编指令	hui bian zhi ling	49275
+邮件发送	you jian fa song	49269
+省略号	sheng lve hao	49263
+内部存储	nei bu cun chu	49257
+字符替换	zi fu ti huan	49250
+编译内核	bian yi nei he	49244
+目标目录	mu biao mu lu	49238
+播放音乐	bo fang yin yue	49232
+泛型类	fan xing lei	49225
+表单验证	biao dan yan zheng	49219
+加解密	jia jie mi	49213
+主方法	zhu fang fa	49207
+数组越界	shu zu yue jie	49200
+数组指针	shu zu zhi zhen	49194
+内置类型	nei zhi lei xing	49188
+启动文件	qi dong wen jian	49181
+事件循环	shi jian xun huan	49175
+推送消息	tui song xiao xi	49169
+参数文件	can shu wen jian	49163
+启动项	qi dong xiang	49156
+代码实例	dai ma shi li	49150
+子图	zi tu	49144
+返回按钮	fan hui an niu	49138
+终端设备	zhong duan she bei	49131
+外键约束	wai jian yue shu	49125
+语言环境	yu yan huan jing	49119
+构建工具	gou jian gong ju	49113
+实时监控	shi shi jian kong	49106
+交互方式	jiao hu fang shi	49100
+属性动画	shu xing dong hua	49094
+功能需求	gong neng xu qiu	49088
+有序数组	you xu shu zu	49081
+内置对象	nei zhi dui xiang	49075
+连通性	lian tong xing	49069
+动态调用	dong tai diao yong	49063
+分页查询	fen ye cha xun	49056
+显示中文	xian shi zhong wen	49050
+虚函数表	xu han shu biao	49044
+性能比	xing neng bi	49038
+加密方式	jia mi fang shi	49031
+文本处理	wen ben chu li	49025
+开发软件	kai fa ruan jian	49019
+百度云	bai du yun	49013
+内存布局	nei cun bu ju	49006
+单核	dan he	49000
+坐标系统	zuo biao xi tong	48994
+跨语言	kua yu yan	48988
+自动提示	zi dong ti shi	48981
+注解方式	zhu jie fang shi	48975
+上架	shang jia	48969
+外部程序	wai bu cheng xu	48963
+系统应用	xi tong ying yong	48956
+邻域	lin yu	48950
+滑块	hua kuai	48944
+工具链	gong ju lian	48938
+应用服务	ying yong fu wu	48931
+数据迁移	shu ju qian yi	48925
+系统目录	xi tong mu lu	48919
+工具条	gong ju tiao	48913
+手动输入	shou dong shu ru	48906
+聚合函数	ju he han shu	48900
+模板引擎	mu ban yin qing	48894
+编码规范	bian ma gui fan	48888
+设备名	she bei ming	48881
+带符号	dai fu hao	48875
+集合框架	ji he kuang jia	48869
+块级元素	kuai ji yuan su	48863
+算法分析	suan fa fen xi	48856
+产品开发	chan pin kai fa	48850
+线程状态	xian cheng zhuang tai	48844
+淡入淡出	dan ru dan chu	48838
+常用函数	chang yong han shu	48831
+定时执行	ding shi zhi xing	48825
+语法高亮	yu fa gao liang	48819
+上拉	shang la	48813
+编译链接	bian yi lian jie	48806
+封包	feng bao	48800
+导航条	dao hang tiao	48794
+逻辑地址	luo ji di zhi	48788
+静态链接	jing tai lian jie	48781
+内存拷贝	nei cun kao bei	48775
+低功耗	di gong hao	48769
+开发文档	kai fa wen dang	48763
+取值范围	qu zhi fan wei	48756
+移动终端	yi dong zhong duan	48750
+请求报文	qing qiu bao wen	48744
+笔试题	bi shi ti	48738
+集成测试	ji cheng ce shi	48731
+条件编译	tiao jian bian yi	48725
+开放平台	kai fang ping tai	48719
+阻塞队列	zu se dui lie	48713
+灰度图像	hui du tu xiang	48706
+真机调试	zhen ji tiao shi	48700
+鼠标事件	shu biao shi jian	48694
+损失函数	sun shi han shu	48688
+市场份额	shi chang fen e	48681
+共享目录	gong xiang mu lu	48675
+求余	qiu yu	48669
+组播	zu bo	48663
+常量区	chang liang qu	48656
+即时通讯	ji shi tong xun	48650
+最小宽度	zui xiao kuan du	48644
+最小堆	zui xiao dui	48638
+对象复制	dui xiang fu zhi	48631
+技术方面	ji shu fang mian	48625
+保护模式	bao hu mo shi	48619
+导出数据	dao chu shu ju	48613
+关键帧	guan jian zhen	48606
+传递性	chuan di xing	48600
+绘制图形	hui zhi tu xing	48594
+打印日志	da yin ri zhi	48588
+技术文档	ji shu wen dang	48581
+真实世界	zhen shi shi jie	48575
+安装使用	an zhuang shi yong	48569
+地址映射	di zhi ying she	48563
+缓存系统	huan cun xi tong	48556
+热键	re jian	48550
+饿汉式	e han shi	48544
+系统权限	xi tong quan xian	48538
+系统参数	xi tong can shu	48531
+文件压缩	wen jian ya suo	48525
+事件源	shi jian yuan	48519
+简书	jian shu	48513
+专业知识	zhuan ye zhi shi	48506
+进程名	jin cheng ming	48500
+回文串	hui wen chuan	48494
+辅助函数	fu zhu han shu	48488
+系统安全	xi tong an quan	48481
+软中断	ruan zhong duan	48475
+源码安装	yuan ma an zhuang	48469
+公钥加密	gong yao jia mi	48463
+时钟周期	shi zhong zhou qi	48456
+泛型类型	fan xing lei xing	48450
+代码区	dai ma qu	48444
+用户认证	yong hu ren zheng	48438
+音频流	yin pin liu	48431
+自旋锁	zi xuan suo	48425
+测试点	ce shi dian	48419
+集合操作	ji he cao zuo	48413
+程序调试	cheng xu tiao shi	48406
+辅助工具	fu zhu gong ju	48400
+分支合并	fen zhi he bing	48394
+调度程序	diao du cheng xu	48387
+滑动窗口	hua dong chuang kou	48381
+进制转换	jin zhi zhuan huan	48375
+远程控制	yuan cheng kong zhi	48369
+错误页面	cuo wu ye mian	48362
+竖线	shu xian	48356
+权威指南	quan wei zhi nan	48350
+应用商店	ying yong shang dian	48344
+兼容问题	jian rong wen ti	48337
+状态模式	zhuang tai mo shi	48331
+网页设计	wang ye she ji	48325
+用户线程	yong hu xian cheng	48319
+任务栏	ren wu lan	48312
+拨打电话	bo da dian hua	48306
+父子进程	fu zi jin cheng	48300
+字长	zi chang	48294
+屏幕方向	ping mu fang xiang	48287
+帮助类	bang zhu lei	48281
+垃圾邮件	la ji you jian	48275
+守护线程	shou hu xian cheng	48269
+分表	fen biao	48262
+窗口句柄	chuang kou ju bing	48256
+主从复制	zhu cong fu zhi	48250
+包管理器	bao guan li qi	48244
+感叹号	gan tan hao	48237
+类初始化	lei chu shi hua	48231
+服务质量	fu wu zhi liang	48225
+最大匹配	zui da pi pei	48219
+同步请求	tong bu qing qiu	48212
+扩展方法	kuo zhan fang fa	48206
+半角	ban jiao	48200
+查询缓存	cha xun huan cun	48194
+键盘事件	jian pan shi jian	48187
+软件源	ruan jian yuan	48181
+位取反	wei qu fan	48175
+动态数据	dong tai shu ju	48169
+自动装箱	zi dong zhuang xiang	48162
+枚举类	mei ju lei	48156
+系统命令	xi tong ming ling	48150
+系统时钟	xi tong shi zhong	48144
+绝对地址	jue dui di zhi	48137
+网络设置	wang luo she zhi	48131
+安卓开发	an zhuo kai fa	48125
+排序规则	pai xu gui ze	48119
+烧写	shao xie	48112
+数字转换	shu zi zhuan huan	48106
+争用	zheng yong	48100
+语言特性	yu yan te xing	48094
+享元模式	xiang yuan mo shi	48087
+单实例	dan shi li	48081
+二义性	er yi xing	48075
+编译参数	bian yi can shu	48069
+名称空间	ming cheng kong jian	48062
+弱类型	ruo lei xing	48056
+互操作	hu cao zuo	48050
+实用程序	shi yong cheng xu	48044
+子数组	zi shu zu	48037
+工程项目	gong cheng xiang mu	48031
+人机交互	ren ji jiao hu	48025
+类模板	lei mu ban	48019
+传递对象	chuan di dui xiang	48012
+代码规范	dai ma gui fan	48006
+段错误	duan cuo wu	48000
+依赖管理	yi lai guan li	47994
+数学模型	shu xue mo xing	47987
+聚类算法	ju lei suan fa	47981
+用户代理	yong hu dai li	47975
+可移植	ke yi zhi	47969
+返回函数	fan hui han shu	47962
+项目源码	xiang mu yuan ma	47956
+侧边栏	ce bian lan	47950
+密钥对	mi yao dui	47944
+硬盘分区	ying pan fen qu	47937
+全文检索	quan wen jian suo	47931
+线程模型	xian cheng mo xing	47925
+暂停状态	zan ting zhuang tai	47919
+开发技术	kai fa ji shu	47912
+安装失败	an zhuang shi bai	47906
+算法导论	suan fa dao lun	47900
+代码重用	dai ma chong yong	47894
+自动重启	zi dong chong qi	47887
+高级特性	gao ji te xing	47881
+显示设备	xian shi she bei	47875
+外边距	wai bian ju	47869
+数据获取	shu ju huo qu	47862
+聊天室	liao tian shi	47856
+递推公式	di tui gong shi	47850
+编码格式	bian ma ge shi	47844
+代码测试	dai ma ce shi	47837
+数据冗余	shu ju rong yu	47831
+饼图	bing tu	47825
+命名管道	ming ming guan dao	47819
+矩阵相乘	ju zhen xiang cheng	47812
+远程分支	yuan cheng fen zhi	47806
+分类算法	fen lei suan fa	47800
+硬链接	ying lian jie	47794
+保存状态	bao cun zhuang tai	47787
+元素节点	yuan su jie dian	47781
+休眠状态	xiu mian zhuang tai	47775
+工作队列	gong zuo dui lie	47769
+技术交流	ji shu jiao liu	47762
+基础类	ji chu lei	47756
+字符匹配	zi fu pi pei	47750
+启动失败	qi dong shi bai	47744
+异或运算	yi huo yun suan	47737
+拆箱	chai xiang	47731
+闪退	shan tui	47725
+开发周期	kai fa zhou qi	47719
+变量命名	bian liang ming ming	47712
+暂存区	zan cun qu	47706
+原创作品	yuan chuang zuo pin	47700
+视频编码	shi pin bian ma	47694
+连接点	lian jie dian	47687
+进程退出	jin cheng tui chu	47681
+磁盘缓存	ci pan huan cun	47675
+相互调用	xiang hu diao yong	47669
+移动网络	yi dong wang luo	47662
+自动布局	zi dong bu ju	47656
+单向链表	dan xiang lian biao	47650
+共享存储	gong xiang cun chu	47644
+共享锁	gong xiang suo	47637
+信息技术	xin xi ji shu	47631
+应用名称	ying yong ming cheng	47625
+代码复用	dai ma fu yong	47619
+前序	qian xu	47612
+类目	lei mu	47606
+空白符	kong bai fu	47600
+中国移动	zhong guo yi dong	47593
+字符输入	zi fu shu ru	47587
+样本集	yang ben ji	47581
+编程能力	bian cheng neng li	47575
+解题报告	jie ti bao gao	47568
+二进制流	er jin zhi liu	47562
+模板方法	mu ban fang fa	47556
+灰度图	hui du tu	47550
+功能点	gong neng dian	47543
+查询语言	cha xun yu yan	47537
+系统库	xi tong ku	47531
+错误类型	cuo wu lei xing	47525
+内连接	nei lian jie	47518
+方法重写	fang fa chong xie	47512
+系统结构	xi tong jie gou	47506
+对象池	dui xiang chi	47500
+测试阶段	ce shi jie duan	47493
+手机应用	shou ji ying yong	47487
+新知识	xin zhi shi	47481
+模块加载	mo kuai jia zai	47475
+网站开发	wang zhan kai fa	47468
+配置使用	pei zhi shi yong	47462
+可变数组	ke bian shu zu	47456
+终止程序	zhong zhi cheng xu	47450
+自增长	zi zeng zhang	47443
+乐观锁	le guan suo	47437
+标志符	biao zhi fu	47431
+获取时间	huo qu shi jian	47425
+存取速度	cun qu su du	47418
+有效时间	you xiao shi jian	47412
+关联对象	guan lian dui xiang	47406
+数据表示	shu ju biao shi	47400
+中断请求	zhong duan qing qiu	47393
+内核线程	nei he xian cheng	47387
+内核启动	nei he qi dong	47381
+显示模式	xian shi mo shi	47375
+字符指针	zi fu zhi zhen	47368
+搜索文件	sou suo wen jian	47362
+无符号数	wu fu hao shu	47356
+暴力枚举	bao li mei ju	47350
+外观模式	wai guan mo shi	47343
+插入节点	cha ru jie dian	47337
+程序出错	cheng xu chu cuo	47331
+登陆界面	deng lu jie mian	47325
+日志系统	ri zhi xi tong	47318
+设备节点	she bei jie dian	47312
+目标程序	mu biao cheng xu	47306
+机器语言	ji qi yu yan	47300
+浮点运算	fu dian yun suan	47293
+延迟执行	yan chi zhi xing	47287
+渲染器	xuan ran qi	47281
+退出应用	tui chu ying yong	47275
+系统维护	xi tong wei hu	47268
+数据导出	shu ju dao chu	47262
+程序错误	cheng xu cuo wu	47256
+实时系统	shi shi xi tong	47250
+自由软件	zi you ruan jian	47243
+批量处理	pi liang chu li	47237
+语言开发	yu yan kai fa	47231
+屏幕适配	ping mu shi pei	47225
+数据接口	shu ju jie kou	47218
+基本组件	ji ben zu jian	47212
+瀑布流	pu bu liu	47206
+进程控制	jin cheng kong zhi	47200
+动态更新	dong tai geng xin	47193
+后台管理	hou tai guan li	47187
+技术架构	ji shu jia gou	47181
+异步线程	yi bu xian cheng	47175
+存储类型	cun chu lei xing	47168
+帧动画	zhen dong hua	47162
+扁平化	bian ping hua	47156
+顺序查找	shun xu cha zhao	47150
+混合模式	hun he mo shi	47143
+项目经验	xiang mu jing yan	47137
+导包	dao bao	47131
+数据编码	shu ju bian ma	47125
+友元函数	you yuan han shu	47118
+驱动开发	qu dong kai fa	47112
+多版本	duo ban ben	47106
+应用框架	ying yong kuang jia	47100
+可重入	ke zhong ru	47093
+指示符	zhi shi fu	47087
+连通图	lian tong tu	47081
+散列函数	san lie han shu	47075
+命令操作	ming ling cao zuo	47068
+循环播放	xun huan bo fang	47062
+列表框	lie biao kuang	47056
+表连接	biao lian jie	47050
+碎片化	sui pian hua	47043
+中文编码	zhong wen bian ma	47037
+系统平台	xi tong ping tai	47031
+测试脚本	ce shi jiao ben	47025
+编码方法	bian ma fang fa	47018
+网络技术	wang luo ji shu	47012
+小键盘	xiao jian pan	47006
+加载更多	jia zai geng duo	47000
+老年代	lao nian dai	46993
+核函数	he han shu	46987
+动态注册	dong tai zhu ce	46981
+创建日期	chuang jian ri qi	46975
+彩色图像	cai se tu xiang	46968
+测试报告	ce shi bao gao	46962
+读锁	du suo	46956
+方程组	fang cheng zu	46950
+基本介绍	ji ben jie shao	46943
+多参数	duo can shu	46937
+关闭按钮	guan bi an niu	46931
+条件概率	tiao jian gai lv	46925
+跨浏览器	kua liu lan qi	46918
+造轮子	zao lun zi	46912
+端口映射	duan kou ying she	46906
+类型转化	lei xing zhuan hua	46900
+匿名对象	ni ming dui xiang	46893
+模板函数	mu ban han shu	46887
+自动挂载	zi dong gua zai	46881
+存储管理	cun chu guan li	46875
+折半查找	zhe ban cha zhao	46868
+控制结构	kong zhi jie gou	46862
+内存结构	nei cun jie gou	46856
+数据驱动	shu ju qu dong	46850
+全角	quan jiao	46843
+阴影效果	yin ying xiao guo	46837
+分隔线	fen ge xian	46831
+控制语句	kong zhi yu ju	46825
+目标系统	mu biao xi tong	46818
+校验码	jiao yan ma	46812
+集群环境	ji qun huan jing	46806
+拒绝访问	ju jue fang wen	46799
+全连接	quan lian jie	46793
+开源工具	kai yuan gong ju	46787
+文件合并	wen jian he bing	46781
+详细设计	xiang xi she ji	46774
+生存周期	sheng cun zhou qi	46768
+启动流程	qi dong liu cheng	46762
+进程组	jin cheng zu	46756
+钥匙串	yao shi chuan	46749
+常用功能	chang yong gong neng	46743
+深复制	shen fu zhi	46737
+运行时库	yun xing shi ku	46731
+特征点	te zheng dian	46724
+日志分析	ri zhi fen xi	46718
+虚拟网络	xu ni wang luo	46712
+模态	mo tai	46706
+三元组	san yuan zu	46699
+文件选择	wen jian xuan ze	46693
+运行错误	yun xing cuo wu	46687
+颜色空间	yan se kong jian	46681
+事务控制	shi wu kong zhi	46674
+码流	ma liu	46668
+会话层	hui hua ceng	46662
+团队合作	tuan dui he zuo	46656
+折线图	zhe xian tu	46649
+杀毒软件	sha du ruan jian	46643
+相对地址	xiang dui di zhi	46637
+内部错误	nei bu cuo wu	46631
+编程技术	bian cheng ji shu	46624
+虚拟目录	xu ni mu lu	46618
+反码	fan ma	46612
+苹果开发	ping guo kai fa	46606
+归档文件	gui dang wen jian	46599
+避免死锁	bi mian si suo	46593
+项目创建	xiang mu chuang jian	46587
+资源下载	zi yuan xia zai	46581
+原型对象	yuan xing dui xiang	46574
+转换方法	zhuan huan fang fa	46568
+技术发展	ji shu fa zhan	46562
+超文本	chao wen ben	46556
+原理分析	yuan li fen xi	46549
+致命错误	zhi ming cuo wu	46543
+开源中国	kai yuan zhong guo	46537
+全屏显示	quan ping xian shi	46531
+单播	dan bo	46524
+信息检索	xin xi jian suo	46518
+系统错误	xi tong cuo wu	46512
+实例名	shi li ming	46506
+坐标转换	zuo biao zhuan huan	46499
+执行系统	zhi xing xi tong	46493
+直接映射	zhi jie ying she	46487
+非法字符	fei fa zi fu	46481
+编程经验	bian cheng jing yan	46474
+函数模板	han shu mu ban	46468
+碰撞检测	peng zhuang jian ce	46462
+单进程	dan jin cheng	46456
+异步消息	yi bu xiao xi	46449
+折线	zhe xian	46443
+叉积	cha ji	46437
+经典算法	jing dian suan fa	46431
+按键事件	an jian shi jian	46424
+音乐播放	yin yue bo fang	46418
+声明周期	sheng ming zhou qi	46412
+运行级别	yun xing ji bie	46406
+四则运算	si ze yun suan	46399
+脱机	tuo ji	46393
+兼容模式	jian rong mo shi	46387
+平衡树	ping heng shu	46381
+跳转页面	tiao zhuan ye mian	46374
+技术方案	ji shu fang an	46368
+信息内容	xin xi nei rong	46362
+对象图	dui xiang tu	46356
+屏幕旋转	ping mu xuan zhuan	46349
+操作码	cao zuo ma	46343
+有序表	you xu biao	46337
+数据验证	shu ju yan zheng	46331
+网络模型	wang luo mo xing	46324
+工具使用	gong ju shi yong	46318
+运算速度	yun suan su du	46312
+热插拔	re cha ba	46306
+触屏	chu ping	46299
+静音	jing yin	46293
+线程组	xian cheng zu	46287
+资源释放	zi yuan shi fang	46281
+原代码	yuan dai ma	46274
+列表显示	lie biao xian shi	46268
+基础概念	ji chu gai nian	46262
+程序异常	cheng xu yi chang	46256
+重装系统	chong zhuang xi tong	46249
+安卓系统	an zhuo xi tong	46243
+断点调试	duan dian tiao shi	46237
+换出	huan chu	46231
+面向服务	mian xiang fu wu	46224
+鼠标指针	shu biao zhi zhen	46218
+状态保存	zhuang tai bao cun	46212
+无线网卡	wu xian wang ka	46206
+浅复制	qian fu zhi	46199
+百度网盘	bai du wang pan	46193
+集群管理	ji qun guan li	46187
+计算机名	ji suan ji ming	46181
+回调机制	hui diao ji zhi	46174
+资源加载	zi yuan jia zai	46168
+后缀数组	hou zhui shu zu	46162
+完全背包	wan quan bei bao	46156
+广搜	guang sou	46149
+虚表	xu biao	46143
+短连接	duan lian jie	46137
+中间代码	zhong jian dai ma	46131
+继承方式	ji cheng fang shi	46124
+选择符	xuan ze fu	46118
+算法原理	suan fa yuan li	46112
+虚方法	xu fang fa	46106
+富文本	fu wen ben	46099
+按序	an xu	46093
+收藏夹	shou cang jia	46087
+深度优先	shen du you xian	46081
+压缩率	ya suo lv	46074
+嵌套循环	qian tao xun huan	46068
+自动滚动	zi dong gun dong	46062
+批量操作	pi liang cao zuo	46056
+自动登录	zi dong deng lu	46049
+连接查询	lian jie cha xun	46043
+编辑工具	bian ji gong ju	46037
+缩点	suo dian	46031
+随机存取	sui ji cun qu	46024
+递归方法	di gui fang fa	46018
+系统集成	xi tong ji cheng	46012
+内部对象	nei bu dui xiang	46006
+汇编程序	hui bian cheng xu	45999
+屏幕密度	ping mu mi du	45993
+存储容量	cun chu rong liang	45987
+删除结点	shan chu jie dian	45980
+嵌套类	qian tao lei	45974
+图像分割	tu xiang fen ge	45968
+编译速度	bian yi su du	45962
+上传下载	shang chuan xia zai	45955
+内建函数	nei jian han shu	45949
+开发测试	kai fa ce shi	45943
+常量指针	chang liang zhi zhen	45937
+系统分析	xi tong fen xi	45930
+多条语句	duo tiao yu ju	45924
+敏感数据	min gan shu ju	45918
+程序块	cheng xu kuai	45912
+批量删除	pi liang shan chu	45905
+置顶	zhi ding	45899
+原型链	yuan xing lian	45893
+高负载	gao fu zai	45887
+导出函数	dao chu han shu	45880
+行间距	hang jian ju	45874
+用户账号	yong hu zhang hao	45868
+全文索引	quan wen suo yin	45862
+严重错误	yan zhong cuo wu	45855
+代码设计	dai ma she ji	45849
+设备管理	she bei guan li	45843
+词法	ci fa	45837
+知识体系	zhi shi ti xi	45830
+静态化	jing tai hua	45824
+实时处理	shi shi chu li	45818
+高级编程	gao ji bian cheng	45812
+通用方法	tong yong fang fa	45805
+编解码器	bian jie ma qi	45799
+引导程序	yin dao cheng xu	45793
+相对定位	xiang dui ding wei	45787
+无密码	wu mi ma	45780
+事件机制	shi jian ji zhi	45774
+框图	kuang tu	45768
+字符常量	zi fu chang liang	45762
+旋转动画	xuan zhuan dong hua	45755
+软件下载	ruan jian xia zai	45749
+分页显示	fen ye xian shi	45743
+竖向	shu xiang	45737
+异常终止	yi chang zhong zhi	45730
+四次握手	si ci wo shou	45724
+反例	fan li	45718
+中文分词	zhong wen fen ci	45712
+泛型方法	fan xing fang fa	45705
+删除线	shan chu xian	45699
+基础功能	ji chu gong neng	45693
+网络拓扑	wang luo tuo pu	45687
+时间转换	shi jian zhuan huan	45680
+工具方法	gong ju fang fa	45674
+双端队列	shuang duan dui lie	45668
+图片压缩	tu pian ya suo	45662
+三角函数	san jiao han shu	45655
+个人主页	ge ren zhu ye	45649
+启动代码	qi dong dai ma	45643
+全局设置	quan ju she zhi	45637
+外围设备	wai wei she bei	45630
+安全检查	an quan jian cha	45624
+程序生成	cheng xu sheng cheng	45618
+技术开发	ji shu kai fa	45612
+测试运行	ce shi yun xing	45605
+搭建环境	da jian huan jing	45599
+项目部署	xiang mu bu shu	45593
+数据排序	shu ju pai xu	45587
+自动装配	zi dong zhuang pei	45580
+远程库	yuan cheng ku	45574
+下载工具	xia zai gong ju	45568
+选择图片	xuan ze tu pian	45562
+实时计算	shi shi ji suan	45555
+语法糖	yu fa tang	45549
+静态编译	jing tai bian yi	45543
+执行引擎	zhi xing yin qing	45537
+性能对比	xing neng dui bi	45530
+计算几何	ji suan ji he	45524
+先序	xian xu	45518
+通知机制	tong zhi ji zhi	45512
+任务处理	ren wu chu li	45505
+架构模式	jia gou mo shi	45499
+矩阵运算	ju zhen yun suan	45493
+行为模式	xing wei mo shi	45487
+回溯法	hui su fa	45480
+杀死进程	sha si jin cheng	45474
+状态图	zhuang tai tu	45468
+微信支付	wei xin zhi fu	45462
+提供程序	ti gong cheng xu	45455
+数据存取	shu ju cun qu	45449
+圆角矩形	yuan jiao ju xing	45443
+加强版	jia qiang ban	45437
+行内元素	xing nei yuan su	45430
+时间处理	shi jian chu li	45424
+消息系统	xiao xi xi tong	45418
+分屏	fen ping	45412
+上升沿	shang sheng yan	45405
+任务栈	ren wu zhan	45399
+锁表	suo biao	45393
+聚集索引	ju ji suo yin	45387
+时间序列	shi jian xu lie	45380
+动态显示	dong tai xian shi	45374
+访问权	fang wen quan	45368
+中文文档	zhong wen wen dang	45362
+抗锯齿	kang ju chi	45355
+事件队列	shi jian dui lie	45349
+前台页面	qian tai ye mian	45343
+加载顺序	jia zai shun xu	45337
+二分答案	er fen da an	45330
+内核对象	nei he dui xiang	45324
+基本运算	ji ben yun suan	45318
+对象比较	dui xiang bi jiao	45312
+段地址	duan di zhi	45305
+维护者	wei hu zhe	45299
+音频播放	yin pin bo fang	45293
+消息响应	xiao xi xiang ying	45287
+系统测试	xi tong ce shi	45280
+双系统	shuang xi tong	45274
+系统升级	xi tong sheng ji	45268
+重排序	chong pai xu	45262
+三层架构	san ceng jia gou	45255
+基本框架	ji ben kuang jia	45249
+异步通信	yi bu tong xin	45243
+启动顺序	qi dong shun xu	45237
+公司项目	gong si xiang mu	45230
+屏幕高度	ping mu gao du	45224
+差异化	cha yi hua	45218
+经典问题	jing dian wen ti	45212
+边缘检测	bian yuan jian ce	45205
+事件流	shi jian liu	45199
+有符号数	you fu hao shu	45193
+调度策略	diao du ce lve	45186
+静态分析	jing tai fen xi	45180
+黑盒	hei he	45174
+内存警告	nei cun jing gao	45168
+导出文件	dao chu wen jian	45161
+线程管理	xian cheng guan li	45155
+前台进程	qian tai jin cheng	45149
+远程调试	yuan cheng tiao shi	45143
+目标路径	mu biao lu jing	45136
+词频	ci pin	45130
+系统生成	xi tong sheng cheng	45124
+打包工具	da bao gong ju	45118
+文本域	wen ben yu	45111
+系统盘	xi tong pan	45105
+接口设计	jie kou she ji	45099
+屏幕截图	ping mu jie tu	45093
+联合查询	lian he cha xun	45086
+个人网站	ge ren wang zhan	45080
+设计阶段	she ji jie duan	45074
+类装载器	lei zhuang zai qi	45068
+缓冲器	huan chong qi	45061
+内存优化	nei cun you hua	45055
+图像显示	tu xiang xian shi	45049
+循环节	xun huan jie	45043
+栈指针	zhan zhi zhen	45036
+分包	fen bao	45030
+实例分析	shi li fen xi	45024
+消息框	xiao xi kuang	45018
+数据收集	shu ju shou ji	45011
+物理引擎	wu li yin qing	45005
+自动填充	zi dong tian chong	44999
+消息转发	xiao xi zhuan fa	44993
+压缩图片	ya suo tu pian	44986
+外链	wai lian	44980
+键盘录入	jian pan lu ru	44974
+属性页	shu xing ye	44968
+词法分析	ci fa fen xi	44961
+下标越界	xia biao yue jie	44955
+最小割	zui xiao ge	44949
+连通分量	lian tong fen liang	44943
+角点	jiao dian	44936
+云存储	yun cun chu	44930
+时间轴	shi jian zhou	44924
+框架使用	kuang jia shi yong	44918
+僵尸进程	jiang shi jin cheng	44911
+导入工程	dao ru gong cheng	44905
+应用逻辑	ying yong luo ji	44899
+成员对象	cheng yuan dui xiang	44893
+添加节点	tian jia jie dian	44886
+打开菜单	da kai cai dan	44880
+页面设置	ye mian she zhi	44874
+编译报错	bian yi bao cuo	44868
+图形库	tu xing ku	44861
+指针传递	zhi zhen chuan di	44855
+二分搜索	er fen sou suo	44849
+手机系统	shou ji xi tong	44843
+暴力破解	bao li po jie	44836
+长整数	chang zheng shu	44830
+预分配	yu fen pei	44824
+系统程序	xi tong cheng xu	44818
+文档流	wen dang liu	44811
+窗口标题	chuang kou biao ti	44805
+单节点	dan jie dian	44799
+特征空间	te zheng kong jian	44793
+纯代码	chun dai ma	44786
+主文件	zhu wen jian	44780
+侧滑菜单	ce hua cai dan	44774
+应用性能	ying yong xing neng	44768
+安卓手机	an zhuo shou ji	44761
+流操作	liu cao zuo	44755
+网卡驱动	wang ka qu dong	44749
+数学知识	shu xue zhi shi	44743
+特征选择	te zheng xuan ze	44736
+异步编程	yi bu bian cheng	44730
+点积	dian ji	44724
+数字信号	shu zi xin hao	44718
+内核配置	nei he pei zhi	44711
+虚拟设备	xu ni she bei	44705
+驱动模块	qu dong mo kuai	44699
+互操作性	hu cao zuo xing	44693
+生成图片	sheng cheng tu pian	44686
+查找算法	cha zhao suan fa	44680
+后验概率	hou yan gai lv	44674
+零基础	ling ji chu	44668
+状态压缩	zhuang tai ya suo	44661
+稀疏矩阵	xi shu ju zhen	44655
+系统框架	xi tong kuang jia	44649
+集群配置	ji qun pei zhi	44643
+切图	qie tu	44636
+文档注释	wen dang zhu shi	44630
+手势识别	shou shi shi bie	44624
+插件开发	cha jian kai fa	44618
+有效数字	you xiao shu zi	44611
+码率	ma lv	44605
+结束进程	jie shu jin cheng	44599
+全文搜索	quan wen sou suo	44593
+注册码	zhu ce ma	44586
+链接错误	lian jie cuo wu	44580
+桌面环境	zhuo mian huan jing	44574
+真机测试	zhen ji ce shi	44568
+多实例	duo shi li	44561
+播放音频	bo fang yin pin	44555
+环境设置	huan jing she zhi	44549
+循环链表	xun huan lian biao	44543
+信息管理	xin xi guan li	44536
+宽字符	kuan zi fu	44530
+简单工厂	jian dan gong chang	44524
+输入验证	shu ru yan zheng	44518
+屏幕坐标	ping mu zuo biao	44511
+编程环境	bian cheng huan jing	44505
+页眉	ye mei	44499
+图形处理	tu xing chu li	44493
+协同过滤	xie tong guo lv	44486
+快速启动	kuai su qi dong	44480
+数据总线	shu ju zong xian	44474
+误删	wu shan	44468
+文件搜索	wen jian sou suo	44461
+时间同步	shi jian tong bu	44455
+版本兼容	ban ben jian rong	44449
+程序模块	cheng xu mo kuai	44443
+递推关系	di tui guan xi	44436
+用户反馈	yong hu fan kui	44430
+虚拟空间	xu ni kong jian	44424
+名词解释	ming ci jie shi	44418
+左外连接	zuo wai lian jie	44411
+上标	shang biao	44405
+控制变量	kong zhi bian liang	44399
+安装教程	an zhuang jiao cheng	44392
+基准测试	ji zhun ce shi	44386
+硬件驱动	ying jian qu dong	44380
+码表	ma biao	44374
+悬停	xuan ting	44367
+编程工具	bian cheng gong ju	44361
+物理意义	wu li yi yi	44355
+回归测试	hui gui ce shi	44349
+组合数学	zu he shu xue	44342
+性能监控	xing neng jian kong	44336
+样式属性	yang shi shu xing	44330
+欢迎界面	huan ying jie mian	44324
+项目构建	xiang mu gou jian	44317
+大整数	da zheng shu	44311
+消息映射	xiao xi ying she	44305
+信号线	xin hao xian	44299
+类扩展	lei kuo zhan	44292
+逆序数	ni xu shu	44286
+网络系统	wang luo xi tong	44280
+查询优化	cha xun you hua	44274
+写文档	xie wen dang	44267
+监控工具	jian kong gong ju	44261
+编程技巧	bian cheng ji qiao	44255
+切换动画	qie huan dong hua	44249
+仿真器	fang zhen qi	44242
+前端页面	qian duan ye mian	44236
+推送通知	tui song tong zhi	44230
+颜色值	yan se zhi	44224
+打开程序	da kai cheng xu	44217
+硬件地址	ying jian di zhi	44211
+可复用性	ke fu yong xing	44205
+刷新数据	shua xin shu ju	44199
+事件模型	shi jian mo xing	44192
+有效位	you xiao wei	44186
+官方教程	guan fang jiao cheng	44180
+语义化	yu yi hua	44174
+项目设置	xiang mu she zhi	44167
+网络类型	wang luo lei xing	44161
+表关联	biao guan lian	44155
+挂起状态	gua qi zhuang tai	44149
+虚基类	xu ji lei	44142
+安全认证	an quan ren zheng	44136
+磁道	ci dao	44130
+语义分析	yu yi fen xi	44124
+输入模式	shu ru mo shi	44117
+批量插入	pi liang cha ru	44111
+树莓派	shu mei pai	44105
+流控制	liu kong zhi	44099
+产品质量	chan pin zhi liang	44092
+界面效果	jie mian xiao guo	44086
+鼠标悬停	shu biao xuan ting	44080
+二级域名	er ji yu ming	44074
+极客	ji ke	44067
+职业发展	zhi ye fa zhan	44061
+内存对齐	nei cun dui qi	44055
+渲染引擎	xuan ran yin qing	44049
+配置问题	pei zhi wen ti	44042
+递归遍历	di gui bian li	44036
+辅助功能	fu zhu gong neng	44030
+隐藏域	yin cang yu	44024
+日志打印	ri zhi da yin	44017
+外部中断	wai bu zhong duan	44011
+编址	bian zhi	44005
+响应报文	xiang ying bao wen	43999
+看门狗	kan men gou	43992
+子任务	zi ren wu	43986
+字符串类	zi fu chuan lei	43980
+用例图	yong li tu	43974
+通知中心	tong zhi zhong xin	43967
+筛选器	shai xuan qi	43961
+框架设计	kuang jia she ji	43955
+协方差	xie fang cha	43949
+频域	pin yu	43942
+晶振	jing zhen	43936
+括号匹配	kuo hao pi pei	43930
+中文字体	zhong wen zi ti	43924
+传递函数	chuan di han shu	43917
+批量更新	pi liang geng xin	43911
+粗粒度	cu li du	43905
+电池电量	dian chi dian liang	43899
+安全管理	an quan guan li	43892
+导出表	dao chu biao	43886
+软件平台	ruan jian ping tai	43880
+路由协议	lu you xie yi	43874
+软件工具	ruan jian gong ju	43867
+新建用户	xin jian yong hu	43861
+编程方法	bian cheng fang fa	43855
+慢查询	man cha xun	43849
+日期格式	ri qi ge shi	43842
+反引号	fan yin hao	43836
+滚动数组	gun dong shu zu	43830
+缺页	que ye	43824
+常用类	chang yong lei	43817
+串行队列	chuan xing dui lie	43811
+混合编程	hun he bian cheng	43805
+生成函数	sheng cheng han shu	43799
+简单实例	jian dan shi li	43792
+免费版	mian fei ban	43786
+密码保护	mi ma bao hu	43780
+安全控制	an quan kong zhi	43774
+层次遍历	ceng ci bian li	43767
+嗅探	xiu tan	43761
+开发调试	kai fa tiao shi	43755
+终端命令	zhong duan ming ling	43749
+人脸检测	ren lian jian ce	43742
+拥塞控制	yong se kong zhi	43736
+提供方	ti gong fang	43730
+插槽	cha cao	43724
+双链表	shuang lian biao	43717
+编程模式	bian cheng mo shi	43711
+网易新闻	wang yi xin wen	43705
+应用图标	ying yong tu biao	43699
+故障恢复	gu zhang hui fu	43692
+裸题	luo ti	43686
+逆序对	ni xu dui	43680
+内存分析	nei cun fen xi	43674
+工具软件	gong ju ruan jian	43667
+时间日期	shi jian ri qi	43661
+容斥原理	rong chi yuan li	43655
+桶排序	tong pai xu	43649
+清理缓存	qing li huan cun	43642
+中文显示	zhong wen xian shi	43636
+访问限制	fang wen xian zhi	43630
+经验分享	jing yan fen xiang	43624
+图片转换	tu pian zhuan huan	43617
+随机森林	sui ji sen lin	43611
+点到点	dian dao dian	43605
+数据校验	shu ju jiao yan	43598
+数据组织	shu ju zu zhi	43592
+时间类型	shi jian lei xing	43586
+值传递	zhi chuan di	43580
+属性表	shu xing biao	43573
+时域	shi yu	43567
+交换排序	jiao huan pai xu	43561
+签名文件	qian ming wen jian	43555
+聚合关系	ju he guan xi	43548
+文本分类	wen ben fen lei	43542
+毫秒级	hao miao ji	43536
+采样频率	cai yang pin lv	43530
+世界坐标	shi jie zuo biao	43523
+冲突解决	chong tu jie jue	43517
+单调队列	dan diao dui lie	43511
+搜索树	sou suo shu	43505
+匹配问题	pi pei wen ti	43498
+激活函数	ji huo han shu	43492
+淡入	dan ru	43486
+应用部署	ying yong bu shu	43480
+移动硬盘	yi dong ying pan	43473
+单用户	dan yong hu	43467
+代码混淆	dai ma hun xiao	43461
+二分类	er fen lei	43455
+块元素	kuai yuan su	43448
+标签属性	biao qian shu xing	43442
+分库分表	fen ku fen biao	43436
+红外	hong wai	43430
+双向关联	shuang xiang guan lian	43423
+静态注册	jing tai zhu ce	43417
+上传数据	shang chuan shu ju	43411
+子模式	zi mo shi	43405
+滚动视图	gun dong shi tu	43398
+二级指针	er ji zhi zhen	43392
+数组操作	shu zu cao zuo	43386
+下降沿	xia jiang yan	43380
+信令	xin ling	43373
+悲观锁	bei guan suo	43367
+简洁性	jian jie xing	43361
+编译打包	bian yi da bao	43355
+系统底层	xi tong di ceng	43348
+时间函数	shi jian han shu	43342
+百度知道	bai du zhi dao	43336
+第三方包	di san fang bao	43330
+播放声音	bo fang sheng yin	43323
+虚引用	xu yin yong	43317
+关系模型	guan xi mo xing	43311
+字符变量	zi fu bian liang	43305
+网络加载	wang luo jia zai	43298
+扩展模块	kuo zhan mo kuai	43292
+文件解析	wen jian jie xi	43286
+线性模型	xian xing mo xing	43280
+代码类	dai ma lei	43273
+事件冒泡	shi jian mao pao	43267
+关闭程序	guan bi cheng xu	43261
+组件化	zu jian hua	43255
+质因子	zhi yin zi	43248
+重复提交	chong fu ti jiao	43242
+工程配置	gong cheng pei zhi	43236
+最小二乘	zui xiao er cheng	43230
+随机函数	sui ji han shu	43223
+多通道	duo tong dao	43217
+组网	zu wang	43211
+目录服务	mu lu fu wu	43205
+投影矩阵	tou ying ju zhen	43198
+数据划分	shu ju hua fen	43192
+企业管理	qi ye guan li	43186
+多点触摸	duo dian chu mo	43180
+慕课网	mu ke wang	43173
+线性结构	xian xing jie gou	43167
+处理单元	chu li dan yuan	43161
+静态网页	jing tai wang ye	43155
+进程内存	jin cheng nei cun	43148
+内核函数	nei he han shu	43142
+欧氏距离	ou shi ju li	43136
+前后台	qian hou tai	43130
+应用编程	ying yong bian cheng	43123
+图片缩放	tu pian suo fang	43117
+建站	jian zhan	43111
+有序性	you xu xing	43105
+池化	chi hua	43098
+可测试性	ke ce shi xing	43092
+检查程序	jian cha cheng xu	43086
+异步方法	yi bu fang fa	43080
+出错处理	chu cuo chu li	43073
+安装部署	an zhuang bu shu	43067
+字体设置	zi ti she zhi	43061
+工具提示	gong ju ti shi	43055
+区域设置	qu yu she zhi	43048
+图形绘制	tu xing hui zhi	43042
+搜索栏	sou suo lan	43036
+滑动事件	hua dong shi jian	43030
+代码补全	dai ma bu quan	43023
+取模运算	qu mo yun suan	43017
+机器视觉	ji qi shi jue	43011
+绑定服务	bang ding fu wu	43005
+扩展包	kuo zhan bao	42998
+磁盘管理	ci pan guan li	42992
+运行系统	yun xing xi tong	42986
+盒模型	he mo xing	42980
+类型系统	lei xing xi tong	42973
+目标检测	mu biao jian ce	42967
+直接存取	zhi jie cun qu	42961
+线程中断	xian cheng zhong duan	42955
+拆包	chai bao	42948
+远程桌面	yuan cheng zhuo mian	42942
+显卡驱动	xian ka qu dong	42936
+网页开发	wang ye kai fa	42930
+启动界面	qi dong jie mian	42923
+黑盒测试	hei he ce shi	42917
+外键关联	wai jian guan lian	42911
+临界资源	lin jie zi yuan	42905
+地址传递	di zhi chuan di	42898
+服务框架	fu wu kuang jia	42892
+多人协作	duo ren xie zuo	42886
+服务调用	fu wu diao yong	42880
+归档日志	gui dang ri zhi	42873
+数学库	shu xue ku	42867
+网络故障	wang luo gu zhang	42861
+归零	gui ling	42855
+树链剖分	shu lian pou fen	42848
+页面缓存	ye mian huan cun	42842
+高级选项	gao ji xuan xiang	42836
+项目实战	xiang mu shi zhan	42830
+程序修改	cheng xu xiu gai	42823
+有道	you dao	42817
+查找树	cha zhao shu	42811
+统计学习	tong ji xue xi	42805
+部署项目	bu shu xiang mu	42798
+关联查询	guan lian cha xun	42792
+作用域链	zuo yong yu lian	42786
+稳定排序	wen ding pai xu	42779
+代码管理	dai ma guan li	42773
+滑动条	hua dong tiao	42767
+拼写检查	pin xie jian cha	42761
+初始序列	chu shi xu lie	42754
+反向传播	fan xiang chuan bo	42748
+参数估计	can shu gu ji	42742
+流处理	liu chu li	42736
+清除浮动	qing chu fu dong	42729
+延时加载	yan shi jia zai	42723
+顺序结构	shun xu jie gou	42717
+生态圈	sheng tai quan	42711
+复合类型	fu he lei xing	42704
+桌面系统	zhuo mian xi tong	42698
+线性变换	xian xing bian huan	42692
+编译配置	bian yi pei zhi	42686
+旋转屏幕	xuan zhuan ping mu	42679
+逆向工程	ni xiang gong cheng	42673
+转换流	zhuan huan liu	42667
+时间显示	shi jian xian shi	42661
+编码解码	bian ma jie ma	42654
+路径压缩	lu jing ya suo	42648
+软件质量	ruan jian zhi liang	42642
+关联容器	guan lian rong qi	42636
+代码托管	dai ma tuo guan	42629
+域名系统	yu ming xi tong	42623
+热部署	re bu shu	42617
+软件使用	ruan jian shi yong	42611
+内联元素	nei lian yuan su	42604
+接口回调	jie kou hui diao	42598
+精度问题	jing du wen ti	42592
+寻址方式	xun zhi fang shi	42586
+中国电信	zhong guo dian xin	42579
+扫一扫	sao yi sao	42573
+破解版	po jie ban	42567
+科学技术	ke xue ji shu	42561
+网络架构	wang luo jia gou	42554
+抓包工具	zhua bao gong ju	42548
+登录验证	deng lu yan zheng	42542
+地址总线	di zhi zong xian	42536
+命令详解	ming ling xiang jie	42529
+单调性	dan diao xing	42523
+循环队列	xun huan dui lie	42517
+唤醒等待	huan xing deng dai	42511
+点语法	dian yu fa	42504
+动态编译	dong tai bian yi	42498
+搜素	sou su	42492
+硬件信息	ying jian xin xi	42486
+系统引导	xi tong yin dao	42479
+框架开发	kuang jia kai fa	42473
+执行力	zhi xing li	42467
+扫描线	sao miao xian	42461
+遗传算法	yi chuan suan fa	42454
+系统核心	xi tong he xin	42448
+剪切板	jian qie ban	42442
+重做日志	chong zuo ri zhi	42436
+多选框	duo xuan kuang	42429
+自动部署	zi dong bu shu	42423
+密码框	mi ma kuang	42417
+签名证书	qian ming zheng shu	42411
+移位操作	yi wei cao zuo	42404
+先验概率	xian yan gai lv	42398
+图形学	tu xing xue	42392
+占用量	zhan yong liang	42386
+值类型	zhi lei xing	42379
+页面渲染	ye mian xuan ran	42373
+随机化	sui ji hua	42367
+异常捕获	yi chang bu huo	42361
+盒子模型	he zi mo xing	42354
+编译源码	bian yi yuan ma	42348
+双缓冲	shuang huan chong	42342
+有序广播	you xu guang bo	42336
+版本冲突	ban ben chong tu	42329
+畅通工程	chang tong gong cheng	42323
+多重背包	duo chong bei bao	42317
+映射函数	ying she han shu	42311
+清除数据	qing chu shu ju	42304
+同步函数	tong bu han shu	42298
+磁盘阵列	ci pan zhen lie	42292
+语法树	yu fa shu	42286
+顺序号	shun xu hao	42279
+最大深度	zui da shen du	42273
+拒绝服务	ju jue fu wu	42267
+离线安装	li xian an zhuang	42261
+系统需求	xi tong xu qiu	42254
+中断向量	zhong duan xiang liang	42248
+发布证书	fa bu zheng shu	42242
+代价函数	dai jia han shu	42236
+绑定变量	bang ding bian liang	42229
+网站架构	wang zhan jia gou	42223
+柱面	zhu mian	42217
+免费软件	mian fei ruan jian	42211
+访问级别	fang wen ji bie	42204
+代码检查	dai ma jian cha	42198
+白盒测试	bai he ce shi	42192
+无锁	wu suo	42186
+滑动效果	hua dong xiao guo	42179
+合并文件	he bing wen jian	42173
+警告框	jing gao kuang	42167
+伪元素	wei yuan su	42161
+二级菜单	er ji cai dan	42154
+顺序处理	shun xu chu li	42148
+串口通信	chuan kou tong xin	42142
+程序状态	cheng xu zhuang tai	42136
+右外连接	you wai lian jie	42129
+作业调度	zuo ye diao du	42123
+信息隐藏	xin xi yin cang	42117
+指令地址	zhi ling di zhi	42111
+概率模型	gai lv mo xing	42104
+同步控制	tong bu kong zhi	42098
+补间动画	bu jian dong hua	42092
+文件查找	wen jian cha zhao	42086
+单点登录	dan dian deng lu	42079
+指针参数	zhi zhen can shu	42073
+豌豆荚	wan dou jia	42067
+停止线程	ting zhi xian cheng	42061
+媒体播放	mei ti bo fang	42054
+常用工具	chang yong gong ju	42048
+陀螺仪	tuo luo yi	42042
+页面切换	ye mian qie huan	42036
+位域	wei yu	42029
+用户账户	yong hu zhang hu	42023
+控件属性	kong jian shu xing	42017
+代码重构	dai ma chong gou	42011
+编程实践	bian cheng shi jian	42004
+网络框架	wang luo kuang jia	41998
+日期转换	ri qi zhuan huan	41992
+启动盘	qi dong pan	41985
+获取路径	huo qu lu jing	41979
+贪心策略	tan xin ce lve	41973
+代码行数	dai ma xing shu	41967
+分叉	fen cha	41960
+友情链接	you qing lian jie	41954
+自动构建	zi dong gou jian	41948
+改变颜色	gai bian yan se	41942
+编程珠玑	bian cheng zhu ji	41935
+右连接	you lian jie	41929
+命名约定	ming ming yue ding	41923
+泛型编程	fan xing bian cheng	41917
+跨域访问	kua yu fang wen	41910
+范型	fan xing	41904
+订阅号	ding yue hao	41898
+内核开发	nei he kai fa	41892
+百度文库	bai du wen ku	41885
+旋转矩阵	xuan zhuan ju zhen	41879
+矩阵变换	ju zhen bian huan	41873
+合并排序	he bing pai xu	41867
+腾讯微博	teng xun wei bo	41860
+软件研发	ruan jian yan fa	41854
+特征值	te zheng zhi	41848
+存取方法	cun qu fang fa	41842
+记忆化	ji yi hua	41835
+页面设计	ye mian she ji	41829
+源码实现	yuan ma shi xian	41823
+指针移动	zhi zhen yi dong	41817
+逆矩阵	ni ju zhen	41810
+问题求解	wen ti qiu jie	41804
+淘宝网	tao bao wang	41798
+仿射变换	fang she bian huan	41792
+用户标识	yong hu biao shi	41785
+整型常量	zheng xing chang liang	41779
+虚拟环境	xu ni huan jing	41773
+选择结构	xuan ze jie gou	41767
+文件备份	wen jian bei fen	41760
+线性渐变	xian xing jian bian	41754
+伪指令	wei zhi ling	41748
+概要设计	gai yao she ji	41742
+文件加密	wen jian jia mi	41735
+信息增益	xin xi zeng yi	41729
+查找时间	cha zhao shi jian	41723
+穷举法	qiong ju fa	41717
+传智播客	chuan zhi bo ke	41710
+内核编译	nei he bian yi	41704
+数学方法	shu xue fang fa	41698
+属性注入	shu xing zhu ru	41692
+符号常量	fu hao chang liang	41685
+删除程序	shan chu cheng xu	41679
+线框	xian kuang	41673
+线程通信	xian cheng tong xin	41667
+路由选择	lu you xuan ze	41660
+图像特征	tu xiang te zheng	41654
+多表查询	duo biao cha xun	41648
+枚举变量	mei ju bian liang	41642
+推送服务	tui song fu wu	41635
+上下滚动	shang xia gun dong	41629
+消息提示	xiao xi ti shi	41623
+类与对象	lei yu dui xiang	41617
+模运算	mo yun suan	41610
+应用市场	ying yong shi chang	41604
+代理服务	dai li fu wu	41598
+线程锁	xian cheng suo	41592
+官网文档	guan wang wen dang	41585
+强一致性	qiang yi zhi xing	41579
+三维数组	san wei shu zu	41573
+上下滑动	shang xia hua dong	41567
+前置条件	qian zhi tiao jian	41560
+插值	cha zhi	41554
+主从同步	zhu cong tong bu	41548
+定界符	ding jie fu	41542
+人工干预	ren gong gan yu	41535
+关联规则	guan lian gui ze	41529
+硬件故障	ying jian gu zhang	41523
+坐标变换	zuo biao bian huan	41517
+距离计算	ju li ji suan	41510
+质因数	zhi yin shu	41504
+定位服务	ding wei fu wu	41498
+项目实施	xiang mu shi shi	41492
+上载	shang zai	41485
+音频编码	yin pin bian ma	41479
+离散数学	li san shu xue	41473
+倒排索引	dao pai suo yin	41467
+广度优先	guang du you xian	41460
+比特率	bi te lv	41454
+社交网站	she jiao wang zhan	41448
+成熟度	cheng shou du	41442
+即时通信	ji shi tong xin	41435
+推荐算法	tui jian suan fa	41429
+渐变色	jian bian se	41423
+日志收集	ri zhi shou ji	41417
+编程规范	bian cheng gui fan	41410
+标准规范	biao zhun gui fan	41404
+头插法	tou cha fa	41398
+面向切面	mian xiang qie mian	41392
+注册过程	zhu ce guo cheng	41385
+微信开发	wei xin kai fa	41379
+免安装	mian an zhuang	41373
+类型推断	lei xing tui duan	41367
+图像质量	tu xiang zhi liang	41360
+自动备份	zi dong bei fen	41354
+演示程序	yan shi cheng xu	41348
+自动拆箱	zi dong chai xiang	41342
+图片展示	tu pian zhan shi	41335
+调用约定	diao yong yue ding	41329
+小根堆	xiao gen dui	41323
+参数绑定	can shu bang ding	41317
+按需加载	an xu jia zai	41310
+连通块	lian tong kuai	41304
+分词器	fen ci qi	41298
+会话管理	hui hua guan li	41292
+网际	wang ji	41285
+顺序调用	shun xu diao yong	41279
+单处理器	dan chu li qi	41273
+点乘	dian cheng	41267
+快速查询	kuai su cha xun	41260
+运输层	yun shu ceng	41254
+视图切换	shi tu qie huan	41248
+反射技术	fan she ji shu	41242
+日期函数	ri qi han shu	41235
+服务化	fu wu hua	41229
+帧布局	zhen bu ju	41223
+转义序列	zhuan yi xu lie	41217
+硬件设计	ying jian she ji	41210
+逻辑控制	luo ji kong zhi	41204
+智能设备	zhi neng she bei	41198
+索引查找	suo yin cha zhao	41191
+字符处理	zi fu chu li	41185
+卷积核	juan ji he	41179
+满二叉树	man er cha shu	41173
+插件使用	cha jian shi yong	41166
+泛型接口	fan xing jie kou	41160
+伪分布式	wei fen bu shi	41154
+分支管理	fen zhi guan li	41148
+加载网页	jia zai wang ye	41141
+异常错误	yi chang cuo wu	41135
+获取值	huo qu zhi	41129
+变现	bian xian	41123
+系统消息	xi tong xiao xi	41116
+系统硬件	xi tong ying jian	41110
+自动跳转	zi dong tiao zhuan	41104
+文件锁	wen jian suo	41098
+仿函数	fang han shu	41091
+包依赖	bao yi lai	41085
+硬连接	ying lian jie	41079
+视频网站	shi pin wang zhan	41073
+安全措施	an quan cuo shi	41066
+超级链接	chao ji lian jie	41060
+双向通信	shuang xiang tong xin	41054
+项目打包	xiang mu da bao	41048
+自动测试	zi dong ce shi	41041
+缓冲流	huan chong liu	41035
+计数排序	ji shu pai xu	41029
+描述方法	miao shu fang fa	41023
+数据持久	shu ju chi jiu	41016
+插件化	cha jian hua	41010
+组合框	zu he kuang	41004
+服务列表	fu wu lie biao	40998
+拷贝构造	kao bei gou zao	40991
+编译优化	bian yi you hua	40985
+播放列表	bo fang lie biao	40979
+文件尺寸	wen jian chi cun	40973
+欧拉回路	ou la hui lu	40966
+无损压缩	wu sun ya suo	40960
+时间计算	shi jian ji suan	40954
+回文数	hui wen shu	40948
+指针常量	zhi zhen chang liang	40941
+程序实例	cheng xu shi li	40935
+滚动效果	gun dong xiao guo	40929
+日志管理	ri zhi guan li	40923
+网络异常	wang luo yi chang	40916
+标签栏	biao qian lan	40910
+异步通知	yi bu tong zhi	40904
+折半	zhe ban	40898
+源服务器	yuan fu wu qi	40891
+页面效果	ye mian xiao guo	40885
+文件恢复	wen jian hui fu	40879
+程序分析	cheng xu fen xi	40873
+设计规范	she ji gui fan	40866
+电子设备	dian zi she bei	40860
+科学研究	ke xue yan jiu	40854
+门面模式	men mian mo shi	40848
+后台开发	hou tai kai fa	40841
+对换	dui huan	40835
+默认方法	mo ren fang fa	40829
+代码大全	dai ma da quan	40823
+函数绑定	han shu bang ding	40816
+安卓应用	an zhuo ying yong	40810
+模块开发	mo kuai kai fa	40804
+静态绑定	jing tai bang ding	40798
+母函数	mu han shu	40791
+时间复杂度	shi jian fu za du	40785
+设备描述	she bei miao shu	40779
+内核驱动	nei he qu dong	40773
+传引用	chuan yin yong	40766
+消息通信	xiao xi tong xin	40760
+手机开发	shou ji kai fa	40754
+全屏幕	quan ping mu	40748
+静态代理	jing tai dai li	40741
+循环嵌套	xun huan qian tao	40735
+网络开发	wang luo kai fa	40729
+注解配置	zhu jie pei zhi	40723
+加密技术	jia mi ji shu	40716
+大众点评	da zhong dian ping	40710
+栈和队列	zhan he dui lie	40704
+编程指南	bian cheng zhi nan	40698
+零配置	ling pei zhi	40691
+高德地图	gao de di tu	40685
+系统故障	xi tong gu zhang	40679
+虚拟路径	xu ni lu jing	40673
+参数解析	can shu jie xi	40666
+概念模型	gai nian mo xing	40660
+凸多边形	tu duo bian xing	40654
+矩阵分解	ju zhen fen jie	40648
+私有云	si you yun	40641
+软件发布	ruan jian fa bu	40635
+二叉堆	er cha dui	40629
+技术选型	ji shu xuan xing	40623
+开发版	kai fa ban	40616
+修改字段	xiu gai zi duan	40610
+多分类	duo fen lei	40604
+静态导入	jing tai dao ru	40598
+建造者	jian zao zhe	40591
+新浪博客	xin lang bo ke	40585
+删除项目	shan chu xiang mu	40579
+操作表	cao zuo biao	40573
+插入文本	cha ru wen ben	40566
+配置安装	pei zhi an zhuang	40560
+拆点	chai dian	40554
+检查更新	jian cha geng xin	40548
+视频处理	shi pin chu li	40541
+高阶函数	gao jie han shu	40535
+粒子系统	li zi xi tong	40529
+网站建设	wang zhan jian she	40523
+后台下载	hou tai xia zai	40516
+级联删除	ji lian shan chu	40510
+领域模型	ling yu mo xing	40504
+通信技术	tong xin ji shu	40498
+双向队列	shuang xiang dui lie	40491
+地理信息	di li xin xi	40485
+定义域	ding yi yu	40479
+页面刷新	ye mian shua xin	40473
+小米手机	xiao mi shou ji	40466
+长按事件	chang an shi jian	40460
+避免错误	bi mian cuo wu	40454
+开发指南	kai fa zhi nan	40448
+标准文件	biao zhun wen jian	40441
+网络拥塞	wang luo yong se	40435
+静态工厂	jing tai gong chang	40429
+斐波那契	fei bo na qi	40423
+数字图像	shu zi tu xiang	40416
+异常机制	yi chang ji zhi	40410
+记录路径	ji lu lu jing	40404
+图形渲染	tu xing xuan ran	40397
+小端模式	xiao duan mo shi	40391
+生成策略	sheng cheng ce lve	40385
+函数用法	han shu yong fa	40379
+端口转发	duan kou zhuan fa	40372
+摘要算法	zhai yao suan fa	40366
+多级目录	duo ji mu lu	40360
+无线通信	wu xian tong xin	40354
+五类	wu lei	40347
+映射方式	ying she fang shi	40341
+饼状图	bing zhuang tu	40335
+多节点	duo jie dian	40329
+中文支持	zhong wen zhi chi	40322
+码字	ma zi	40316
+描述符表	miao shu fu biao	40310
+关键路径	guan jian lu jing	40304
+查找替换	cha zhao ti huan	40297
+视频压缩	shi pin ya suo	40291
+基础部分	ji chu bu fen	40285
+静态块	jing tai kuai	40279
+上位机	shang wei ji	40272
+段长度	duan chang du	40266
+公有云	gong you yun	40260
+缓存框架	huan cun kuang jia	40254
+守护程序	shou hu cheng xu	40247
+控制块	kong zhi kuai	40241
+目录配置	mu lu pei zhi	40235
+钩子函数	gou zi han shu	40229
+叉乘	cha cheng	40222
+图像压缩	tu xiang ya suo	40216
+打印流	da yin liu	40210
+算法代码	suan fa dai ma	40204
+启动画面	qi dong hua mian	40197
+公有成员	gong you cheng yuan	40191
+发布订阅	fa bu ding yue	40185
+测试时间	ce shi shi jian	40179
+费用流	fei yong liu	40172
+输出模式	shu chu mo shi	40166
+代码片	dai ma pian	40160
+视频监控	shi pin jian kong	40154
+质量保证	zhi liang bao zheng	40147
+高斯消元	gao si xiao yuan	40141
+系统操作	xi tong cao zuo	40135
+写访问	xie fang wen	40129
+数组参数	shu zu can shu	40122
+增加字段	zeng jia zi duan	40116
+字符操作	zi fu cao zuo	40110
+消息分发	xiao xi fen fa	40104
+矢量图	shi liang tu	40097
+空间数据	kong jian shu ju	40091
+处理流	chu li liu	40085
+数据抽象	shu ju chou xiang	40079
+提示窗口	ti shi chuang kou	40072
+软件应用	ruan jian ying yong	40066
+光栅化	guang shan hua	40060
+分类讨论	fen lei tao lun	40054
+访问类型	fang wen lei xing	40047
+双指针	shuang zhi zhen	40041
+固定宽度	gu ding kuan du	40035
+企业开发	qi ye kai fa	40029
+无刷新	wu shua xin	40022
+导航菜单	dao hang cai dan	40016
+系统优化	xi tong you hua	40010
+移动通信	yi dong tong xin	40004
+时间格式	shi jian ge shi	39997
+执行流	zhi xing liu	39991
+片选	pian xuan	39985
+技术类	ji shu lei	39979
+背景透明	bei jing tou ming	39972
+数据通道	shu ju tong dao	39966
+空类	kong lei	39960
+记住密码	ji zhu mi ma	39954
+压测	ya ce	39947
+统计模型	tong ji mo xing	39941
+复合语句	fu he yu ju	39935
+主数据	zhu shu ju	39929
+点修改	dian xiu gai	39922
+目标机	mu biao ji	39916
+跨域请求	kua yu qing qiu	39910
+日志工具	ri zhi gong ju	39904
+回归分析	hui gui fen xi	39897
+渐变动画	jian bian dong hua	39891
+编辑页面	bian ji ye mian	39885
+连网	lian wang	39879
+算法类	suan fa lei	39872
+静态域	jing tai yu	39866
+杨辉三角	yang hui san jiao	39860
+文本替换	wen ben ti huan	39854
+相似度	xiang si du	39847
+端口占用	duan kou zhan yong	39841
+预测模型	yu ce mo xing	39835
+分支结构	fen zhi jie gou	39829
+多窗口	duo chuang kou	39822
+接口测试	jie kou ce shi	39816
+加载动画	jia zai dong hua	39810
+打包发布	da bao fa bu	39804
+心跳包	xin tiao bao	39797
+编程之美	bian cheng zhi mei	39791
+缩放动画	suo fang dong hua	39785
+常用算法	chang yong suan fa	39779
+区间查询	qu jian cha xun	39772
+抽象层次	chou xiang ceng ci	39766
+摇一摇	yao yi yao	39760
+全局搜索	quan ju sou suo	39754
+恶意软件	e yi ruan jian	39747
+回弹	hui tan	39741
+鸟哥	niao ge	39735
+事件总线	shi jian zong xian	39729
+会话状态	hui hua zhuang tai	39722
+核心编程	he xin bian cheng	39716
+编译指令	bian yi zhi ling	39710
+数据链路	shu ju lian lu	39704
+显示不全	xian shi bu quan	39697
+布局属性	bu ju shu xing	39691
+固态硬盘	gu tai ying pan	39685
+短信发送	duan xin fa song	39679
+链式存储	lian shi cun chu	39672
+类关系	lei guan xi	39666
+对称矩阵	dui chen ju zhen	39660
+指针函数	zhi zhen han shu	39654
+文本分析	wen ben fen xi	39647
+节点删除	jie dian shan chu	39641
+面向用户	mian xiang yong hu	39635
+增量备份	zeng liang bei fen	39629
+条件断点	tiao jian duan dian	39622
+原生应用	yuan sheng ying yong	39616
+友元类	you yuan lei	39610
+数据储存	shu ju chu cun	39604
+日志处理	ri zhi chu li	39597
+活动图	huo dong tu	39591
+点击效果	dian ji xiao guo	39585
+环境安装	huan jing an zhuang	39578
+割点	ge dian	39572
+技术书籍	ji shu shu ji	39566
+实时同步	shi shi tong bu	39560
+主席树	zhu xi shu	39553
+读入文件	du ru wen jian	39547
+控件使用	kong jian shi yong	39541
+双击事件	shuang ji shi jian	39535
+视图控件	shi tu kong jian	39528
+读研	du yan	39522
+增删查改	zeng shan cha gai	39516
+功能开发	gong neng kai fa	39510
+蓝屏	lan ping	39503
+商业智能	shang ye zhi neng	39497
+代码调试	dai ma tiao shi	39491
+语言基础	yu yan ji chu	39485
+初始化块	chu shi hua kuai	39478
+即插即用	ji cha ji yong	39472
+技术规范	ji shu gui fan	39466
+灾难恢复	zai nan hui fu	39460
+编码习惯	bian ma xi guan	39453
+配置文档	pei zhi wen dang	39447
+中介者	zhong jie zhe	39441
+好友列表	hao you lie biao	39435
+查询接口	cha xun jie kou	39428
+结合性	jie he xing	39422
+文件传送	wen jian chuan song	39416
+系统恢复	xi tong hui fu	39410
+分配权限	fen pei quan xian	39403
+用户隐私	yong hu yin si	39397
+软件框架	ruan jian kuang jia	39391
+应用管理	ying yong guan li	39385
+技术框架	ji shu kuang jia	39378
+可达性	ke da xing	39372
+编程开发	bian cheng kai fa	39366
+召回率	zhao hui lv	39360
+图像分类	tu xiang fen lei	39353
+比特币	bi te bi	39347
+层序遍历	ceng xu bian li	39341
+翻页效果	fan ye xiao guo	39335
+动态图	dong tai tu	39328
+深度遍历	shen du bian li	39322
+程序暂停	cheng xu zan ting	39316
+系统任务	xi tong ren wu	39310
+语言模型	yu yan mo xing	39303
+伪静态	wei jing tai	39297
+指纹识别	zhi wen shi bie	39291
+开发证书	kai fa zheng shu	39285
+尾插法	wei cha fa	39278
+压缩存储	ya suo cun chu	39272
+双绞线	shuang jiao xian	39266
+阅读程序	yue du cheng xu	39260
+密码修改	mi ma xiu gai	39253
+密钥长度	mi yao chang du	39247
+除错	chu cuo	39241
+滑动删除	hua dong shan chu	39235
+监控程序	jian kong cheng xu	39228
+表视图	biao shi tu	39222
+同源策略	tong yuan ce lve	39216
+概率统计	gai lv tong ji	39210
+计量单位	ji liang dan wei	39203
+集合运算	ji he yun suan	39197
+绿色版	lv se ban	39191
+网站设计	wang zhan she ji	39185
+去噪	qu zao	39178
+程序发布	cheng xu fa bu	39172
+开源组件	kai yuan zu jian	39166
+图片放大	tu pian fang da	39160
+大小端	da xiao duan	39153
+第一范式	di yi fan shi	39147
+系统控制	xi tong kong zhi	39141
+核心系统	he xin xi tong	39135
+后台播放	hou tai bo fang	39128
+百度经验	bai du jing yan	39122
+编码字符	bian ma zi fu	39116
+软件编程	ruan jian bian cheng	39110
+逆序输出	ni xu shu chu	39103
+聚类分析	ju lei fen xi	39097
+机顶盒	ji ding he	39091
+虚继承	xu ji cheng	39085
+系统分区	xi tong fen qu	39078
+自动升级	zi dong sheng ji	39072
+虚拟终端	xu ni zhong duan	39066
+通信系统	tong xin xi tong	39060
+对象连接	dui xiang lian jie	39053
+二级索引	er ji suo yin	39047
+生成模型	sheng cheng mo xing	39041
+广播机制	guang bo ji zhi	39035
+红叉	hong cha	39028
+局部刷新	ju bu shua xin	39022
+底层驱动	di ceng qu dong	39016
+待补充	dai bu chong	39010
+第二范式	di er fan shi	39003
+裁剪图片	cai jian tu pian	38997
+部署环境	bu shu huan jing	38991
+实战经验	shi zhan jing yan	38985
+数据建模	shu ju jian mo	38978
+功能设计	gong neng she ji	38972
+参数详解	can shu xiang jie	38966
+引用名	yin yong ming	38960
+无差错	wu cha cuo	38953
+数据属性	shu ju shu xing	38947
+图片格式	tu pian ge shi	38941
+网站性能	wang zhan xing neng	38935
+父级元素	fu ji yuan su	38928
+装系统	zhuang xi tong	38922
+控件类	kong jian lei	38916
+模板库	mu ban ku	38910
+系统编程	xi tong bian cheng	38903
+博客频道	bo ke pin dao	38897
+服务发现	fu wu fa xian	38891
+中断事件	zhong duan shi jian	38885
+软件配置	ruan jian pei zhi	38878
+寻路	xun lu	38872
+排它锁	pai ta suo	38866
+创建型	chuang jian xing	38860
+画矩形	hua ju xing	38853
+抓取网页	zhua qu wang ye	38847
+软件中断	ruan jian zhong duan	38841
+逻辑卷	luo ji juan	38835
+最佳路径	zui jia lu jing	38828
+游戏编程	you xi bian cheng	38822
+索引器	suo yin qi	38816
+分析函数	fen xi han shu	38810
+同步复制	tong bu fu zhi	38803
+手势操作	shou shi cao zuo	38797
+资源调度	zi yuan diao du	38791
+技术内幕	ji shu nei mu	38784
+签名算法	qian ming suan fa	38778
+内存屏障	nei cun ping zhang	38772
+支持系统	zhi chi xi tong	38766
+进程同步	jin cheng tong bu	38759
+环境光	huan jing guang	38753
+外部表	wai bu biao	38747
+概率密度	gai lv mi du	38741
+极光推送	ji guang tui song	38734
+分布式锁	fen bu shi suo	38728
+格式输出	ge shi shu chu	38722
+虚拟用户	xu ni yong hu	38716
+三层结构	san ceng jie gou	38709
+多文档	duo wen dang	38703
+非托管	fei tuo guan	38697
+模型视图	mo xing shi tu	38691
+跨线程	kua xian cheng	38684
+字面常量	zi mian chang liang	38678
+对象流	dui xiang liu	38672
+视频图像	shi pin tu xiang	38666
+基础语法	ji chu yu fa	38659
+公式推导	gong shi tui dao	38653
+界面切换	jie mian qie huan	38647
+页表项	ye biao xiang	38641
+网页制作	wang ye zhi zuo	38634
+公共资源	gong gong zi yuan	38628
+关系运算	guan xi yun suan	38622
+多分辨率	duo fen bian lv	38616
+启动动画	qi dong dong hua	38609
+多点触控	duo dian chu kong	38603
+安全通信	an quan tong xin	38597
+程序接口	cheng xu jie kou	38591
+编码形式	bian ma xing shi	38584
+网站后台	wang zhan hou tai	38578
+图形图像	tu xing tu xiang	38572
+游戏设计	you xi she ji	38566
+贪心法	tan xin fa	38559
+日志配置	ri zhi pei zhi	38553
+罗马数字	luo ma shu zi	38547
+领域知识	ling yu zhi shi	38541
+解方程	jie fang cheng	38534
+跨域问题	kua yu wen ti	38528
+时间延迟	shi jian yan chi	38522
+伪目标	wei mu biao	38516
+测试流程	ce shi liu cheng	38509
+上拉电阻	shang la dian zu	38503
+动态网站	dong tai wang zhan	38497
+开源类库	kai yuan lei ku	38491
+牛顿法	niu dun fa	38484
+集群部署	ji qun bu shu	38478
+文本标签	wen ben biao qian	38472
+多协议	duo xie yi	38466
+串匹配	chuan pi pei	38459
+上传代码	shang chuan dai ma	38453
+大根堆	da gen dui	38447
+闪屏	shan ping	38441
+实现需求	shi xian xu qiu	38434
+服务号	fu wu hao	38428
+加载模式	jia zai mo shi	38422
+单文档	dan wen dang	38416
+多系统	duo xi tong	38409
+访问冲突	fang wen chong tu	38403
+信息熵	xin xi shang	38397
+感知器	gan zhi qi	38391
+图算法	tu suan fa	38384
+目录操作	mu lu cao zuo	38378
+子域名	zi yu ming	38372
+导出类	dao chu lei	38366
+增加节点	zeng jia jie dian	38359
+对应点	dui ying dian	38353
+批量修改	pi liang xiu gai	38347
+文件同步	wen jian tong bu	38341
+日志框架	ri zhi kuang jia	38334
+流式布局	liu shi bu ju	38328
+最长路	zui chang lu	38322
+访问表	fang wen biao	38316
+自动打包	zi dong da bao	38309
+单一职责	dan yi zhi ze	38303
+信息结构	xin xi jie gou	38297
+内存计算	nei cun ji suan	38291
+选择算法	xuan ze suan fa	38284
+验收测试	yan shou ce shi	38278
+地址解析	di zhi jie xi	38272
+公众平台	gong zhong ping tai	38266
+技术研究	ji shu yan jiu	38259
+测试命令	ce shi ming ling	38253
+矩阵计算	ju zhen ji suan	38247
+内存共享	nei cun gong xiang	38241
+分享功能	fen xiang gong neng	38234
+汉字编码	han zi bian ma	38228
+函数回调	han shu hui diao	38222
+有名管道	you ming guan dao	38216
+网络攻击	wang luo gong ji	38209
+代码审查	dai ma shen cha	38203
+带外数据	dai wai shu ju	38197
+综合应用	zong he ying yong	38191
+图形引擎	tu xing yin qing	38184
+界面开发	jie mian kai fa	38178
+网银	wang yin	38172
+代码阅读	dai ma yue du	38166
+多国语言	duo guo yu yan	38159
+安全访问	an quan fang wen	38153
+嵌套查询	qian tao cha xun	38147
+电脑配置	dian nao pei zhi	38141
+系统问题	xi tong wen ti	38134
+读入一行	du ru yi hang	38128
+共用体	gong yong ti	38122
+推荐引擎	tui jian yin qing	38116
+读取图像	du qu tu xiang	38109
+无障碍	wu zhang ai	38103
+框架搭建	kuang jia da jian	38097
+双向绑定	shuang xiang bang ding	38091
+文本输出	wen ben shu chu	38084
+源码剖析	yuan ma pou xi	38078
+直接寻址	zhi jie xun zhi	38072
+组合查询	zu he cha xun	38066
+通信框架	tong xin kuang jia	38059
+银行系统	yin hang xi tong	38053
+编程问题	bian cheng wen ti	38047
+联合索引	lian he suo yin	38041
+多模块	duo mo kuai	38034
+分治算法	fen zhi suan fa	38028
+高级查询	gao ji cha xun	38022
+手机助手	shou ji zhu shou	38016
+忘记密码	wang ji mi ma	38009
+协同开发	xie tong kai fa	38003
+数据保护	shu ju bao hu	37997
+上拉加载	shang la jia zai	37990
+内核进程	nei he jin cheng	37984
+数独	shu du	37978
+日期选择	ri qi xuan ze	37972
+软件资源	ruan jian zi yuan	37965
+基本技能	ji ben ji neng	37959
+有序链表	you xu lian biao	37953
+电商平台	dian shang ping tai	37947
+语法解析	yu fa jie xi	37940
+模板技术	mu ban ji shu	37934
+热备份	re bei fen	37928
+透视投影	tou shi tou ying	37922
+写时复制	xie shi fu zhi	37915
+图片裁剪	tu pian cai jian	37909
+中间语言	zhong jian yu yan	37903
+定时刷新	ding shi shua xin	37897
+触屏事件	chu ping shi jian	37890
+分组查询	fen zu cha xun	37884
+电路设计	dian lu she ji	37878
+备份恢复	bei fen hui fu	37872
+忽略文件	hu lve wen jian	37865
+软件结构	ruan jian jie gou	37859
+实模式	shi mo shi	37853
+文字处理	wen zi chu li	37847
+设计模型	she ji mo xing	37840
+内存分布	nei cun fen bu	37834
+图结构	tu jie gou	37828
+游戏框架	you xi kuang jia	37822
+聊天程序	liao tian cheng xu	37815
+系统监控	xi tong jian kong	37809
+聚簇索引	ju cu suo yin	37803
+设备模型	she bei mo xing	37797
+横向滑动	heng xiang hua dong	37790
+信息资源	xin xi zi yuan	37784
+加亮	jia liang	37778
+加载机制	jia zai ji zhi	37772
+简单程序	jian dan cheng xu	37765
+媒体查询	mei ti cha xun	37759
+安全防护	an quan fang hu	37753
+性能需求	xing neng xu qiu	37747
+配置详解	pei zhi xiang jie	37740
+列表控件	lie biao kong jian	37734
+可选类型	ke xuan lei xing	37728
+线段相交	xian duan xiang jiao	37722
+选项菜单	xuan xiang cai dan	37715
+后缀树	hou zhui shu	37709
+多项目	duo xiang mu	37703
+连接时间	lian jie shi jian	37697
+单点更新	dan dian geng xin	37690
+翻译器	fan yi qi	37684
+写内存	xie nei cun	37678
+多目标	duo mu biao	37672
+强连通	qiang lian tong	37665
+字符识别	zi fu shi bie	37659
+芯片组	xin pian zu	37653
+表分区	biao fen qu	37647
+迭代法	die dai fa	37640
+数据测试	shu ju ce shi	37634
+运行日志	yun xing ri zhi	37628
+圆角图片	yuan jiao tu pian	37622
+颜色渐变	yan se jian bian	37615
+优化技巧	you hua ji qiao	37609
+网络部分	wang luo bu fen	37603
+计算系统	ji suan xi tong	37597
+顶级域名	ding ji yu ming	37590
+用户控件	yong hu kong jian	37584
+凸优化	tu you hua	37578
+局部特征	ju bu te zheng	37572
+间接寻址	jian jie xun zhi	37565
+单机模式	dan ji mo shi	37559
+对象赋值	dui xiang fu zhi	37553
+转场动画	zhuan chang dong hua	37547
+计算性能	ji suan xing neng	37540
+解释程序	jie shi cheng xu	37534
+测试设备	ce shi she bei	37528
+区间更新	qu jian geng xin	37522
+聊天界面	liao tian jie mian	37515
+通信接口	tong xin jie kou	37509
+学术论文	xue shu lun wen	37503
+渲染效果	xuan ran xiao guo	37497
+数字输入	shu zi shu ru	37490
+编码效率	bian ma xiao lv	37484
+智能硬件	zhi neng ying jian	37478
+单表查询	dan biao cha xun	37472
+复制数组	fu zhi shu zu	37465
+档案文件	dang an wen jian	37459
+人月神话	ren yue shen hua	37453
+常用指令	chang yong zhi ling	37447
+托管代码	tuo guan dai ma	37440
+邮件系统	you jian xi tong	37434
+事件拦截	shi jian lan jie	37428
+相对坐标	xiang dui zuo biao	37422
+网络营销	wang luo ying xiao	37415
+随机算法	sui ji suan fa	37409
+企业服务	qi ye fu wu	37403
+免密码	mian mi ma	37397
+分页机制	fen ye ji zhi	37390
+管道文件	guan dao wen jian	37384
+中断机制	zhong duan ji zhi	37378
+虚拟键盘	xu ni jian pan	37372
+重启动	chong qi dong	37365
+内聚性	nei ju xing	37359
+事实标准	shi shi biao zhun	37353
+数字电视	shu zi dian shi	37347
+移位运算	yi wei yun suan	37340
+布局控件	bu ju kong jian	37334
+虚拟磁盘	xu ni ci pan	37328
+信噪比	xin zao bi	37322
+指令系统	zhi ling xi tong	37315
+透明背景	tou ming bei jing	37309
+管理控制	guan li kong zhi	37303
+行人检测	xing ren jian ce	37297
+视频下载	shi pin xia zai	37290
+寻道时间	xun dao shi jian	37284
+词性	ci xing	37278
+抽象函数	chou xiang han shu	37272
+物理介质	wu li jie zhi	37265
+状压	zhuang ya	37259
+电路图	dian lu tu	37253
+软件管理	ruan jian guan li	37247
+即时聊天	ji shi liao tian	37240
+数据过滤	shu ju guo lv	37234
+递归计算	di gui ji suan	37228
+限制输入	xian zhi shu ru	37222
+驱动安装	qu dong an zhuang	37215
+安全框架	an quan kuang jia	37209
+错误解决	cuo wu jie jue	37203
+虚拟系统	xu ni xi tong	37196
+事件委托	shi jian wei tuo	37190
+色彩空间	se cai kong jian	37184
+实体类型	shi ti lei xing	37178
+错误数据	cuo wu shu ju	37171
+联合主键	lian he zhu jian	37165
+赋值语句	fu zhi yu ju	37159
+通话记录	tong hua ji lu	37153
+委托机制	wei tuo ji zhi	37146
+开发规范	kai fa gui fan	37140
+投影变换	tou ying bian huan	37134
+超线程	chao xian cheng	37128
+自媒体	zi mei ti	37121
+触点	chu dian	37115
+工具安装	gong ju an zhuang	37109
+织梦	zhi meng	37103
+基函数	ji han shu	37096
+线程死锁	xian cheng si suo	37090
+乱序执行	luan xu zhi xing	37084
+冒泡法	mao pao fa	37078
+端口冲突	duan kou chong tu	37071
+线性规划	xian xing gui hua	37065
+网站优化	wang zhan you hua	37059
+云主机	yun zhu ji	37053
+有效字符	you xiao zi fu	37046
+特殊数据	te shu shu ju	37040
+协议分析	xie yi fen xi	37034
+数据值	shu ju zhi	37028
+距离度量	ju li du liang	37021
+编程知识	bian cheng zhi shi	37015
+简单排序	jian dan pai xu	37009
+运行循环	yun xing xun huan	37003
+遍历文件	bian li wen jian	36996
+静态加载	jing tai jia zai	36990
+七层模型	qi ceng mo xing	36984
+建模工具	jian mo gong ju	36978
+元注解	yuan zhu jie	36971
+协议规范	xie yi gui fan	36965
+单任务	dan ren wu	36959
+完整项目	wan zheng xiang mu	36953
+递归查询	di gui cha xun	36946
+样条	yang tiao	36940
+签名验证	qian ming yan zheng	36934
+网卡信息	wang ka xin xi	36928
+数据集成	shu ju ji cheng	36921
+父页面	fu ye mian	36915
+内排序	nei pai xu	36909
+宏函数	hong han shu	36903
+写保护	xie bao hu	36896
+暴力搜索	bao li sou suo	36890
+开发模型	kai fa mo xing	36884
+贪吃蛇	tan chi she	36878
+回文子串	hui wen zi chuan	36871
+实际案例	shi ji an li	36865
+流水号	liu shui hao	36859
+深度测试	shen du ce shi	36853
+算法优化	suan fa you hua	36846
+帮助系统	bang zhu xi tong	36840
+手写代码	shou xie dai ma	36834
+特权级	te quan ji	36828
+回发	hui fa	36821
+精确计算	jing que ji suan	36815
+显式转换	xian shi zhuan huan	36809
+技术知识	ji shu zhi shi	36803
+线性扫描	xian xing sao miao	36796
+数组遍历	shu zu bian li	36790
+顺序栈	shun xu zhan	36784
+支付接口	zhi fu jie kou	36778
+无线连接	wu xian lian jie	36771
+时间对象	shi jian dui xiang	36765
+偏序	pian xu	36759
+卷积网络	juan ji wang luo	36753
+寻道	xun dao	36746
+静态路由	jing tai lu you	36740
+增量更新	zeng liang geng xin	36734
+重力感应	zhong li gan ying	36728
+归约	gui yue	36721
+网络工具	wang luo gong ju	36715
+延时函数	yan shi han shu	36709
+常用配置	chang yong pei zhi	36703
+技术原理	ji shu yuan li	36696
+文件组织	wen jian zu zhi	36690
+可执行文件	ke zhi xing wen jian	36684
+网际协议	wang ji xie yi	36678
+扩展程序	kuo zhan cheng xu	36671
+六大原则	liu da yuan ze	36665
+微信分享	wei xin fen xiang	36659
+编程效率	bian cheng xiao lv	36653
+子段	zi duan	36646
+数组复制	shu zu fu zhi	36640
+调度方式	diao du fang shi	36634
+通信网络	tong xin wang luo	36628
+出错率	chu cuo lv	36621
+有损压缩	you sun ya suo	36615
+谷歌地图	gu ge di tu	36609
+上推	shang tui	36603
+目标识别	mu biao shi bie	36596
+目标跟踪	mu biao gen zong	36590
+窗口函数	chuang kou han shu	36584
+函数栈	han shu zhan	36578
+信号传输	xin hao chuan shu	36571
+光流	guang liu	36565
+顺序图	shun xu tu	36559
+模型选择	mo xing xuan ze	36553
+系统广播	xi tong guang bo	36546
+办公软件	ban gong ruan jian	36540
+可管理性	ke guan li xing	36534
+引导页	yin dao ye	36528
+盈利模式	ying li mo shi	36521
+超级终端	chao ji zhong duan	36515
+大端模式	da duan mo shi	36509
+问题定位	wen ti ding wei	36503
+微信平台	wei xin ping tai	36496
+架构方面	jia gou fang mian	36490
+重用机制	chong yong ji zhi	36484
+函数应用	han shu ying yong	36478
+基础类库	ji chu lei ku	36471
+离线处理	li xian chu li	36465
+内容页	nei rong ye	36459
+左侧菜单	zuo ce cai dan	36453
+文件时间	wen jian shi jian	36446
+纹理映射	wen li ying she	36440
+存储技术	cun chu ji shu	36434
+改变目录	gai bian mu lu	36428
+缺省参数	que sheng can shu	36421
+原型继承	yuan xing ji cheng	36415
+算法研究	suan fa yan jiu	36409
+错误记录	cuo wu ji lu	36403
+键位	jian wei	36396
+安装文档	an zhuang wen dang	36390
+密钥交换	mi yao jiao huan	36384
+表示图	biao shi tu	36377
+详细教程	xiang xi jiao cheng	36371
+交互图	jiao hu tu	36365
+回退栈	hui tui zhan	36359
+图像检索	tu xiang jian suo	36352
+多数据源	duo shu ju yuan	36346
+定点数	ding dian shu	36340
+高斯滤波	gao si lv bo	36334
+可选值	ke xuan zhi	36327
+旋转变换	xuan zhuan bian huan	36321
+系统调度	xi tong diao du	36315
+卡特兰数	ka te lan shu	36309
+移动互联	yi dong hu lian	36302
+网页布局	wang ye bu ju	36296
+黑客攻击	hei ke gong ji	36290
+三极管	san ji guan	36284
+四元数	si yuan shu	36277
+场景切换	chang jing qie huan	36271
+外排序	wai pai xu	36265
+保活	bao huo	36259
+知识结构	zhi shi jie gou	36252
+质量管理	zhi liang guan li	36246
+虚拟存储	xu ni cun chu	36240
+编辑距离	bian ji ju li	36234
+返回顶部	fan hui ding bu	36227
+密钥管理	mi yao guan li	36221
+状态方程	zhuang tai fang cheng	36215
+模式描述	mo shi miao shu	36209
+时间操作	shi jian cao zuo	36202
+视频采集	shi pin cai ji	36196
+格式转换	ge shi zhuan huan	36190
+滑动切换	hua dong qie huan	36184
+交叉连接	jiao cha lian jie	36177
+聊天工具	liao tian gong ju	36171
+多租户	duo zu hu	36165
+权限分配	quan xian fen pei	36159
+数据信号	shu ju xin hao	36152
+内核栈	nei he zhan	36146
+骨骼动画	gu ge dong hua	36140
+常指针	chang zhi zhen	36134
+音频处理	yin pin chu li	36127
+项目测试	xiang mu ce shi	36121
+关联映射	guan lian ying she	36115
+帮助命令	bang zhu ming ling	36109
+快慢指针	kuai man zhi zhen	36102
+无边框	wu bian kuang	36096
+元编程	yuan bian cheng	36090
+高级技术	gao ji ji shu	36084
+下方显示	xia fang xian shi	36077
+信息加密	xin xi jia mi	36071
+帮助手册	bang zhu shou ce	36065
+批量上传	pi liang shang chuan	36059
+程序架构	cheng xu jia gou	36052
+割边	ge bian	36046
+单调栈	dan diao zhan	36040
+调度队列	diao du dui lie	36034
+半连接	ban lian jie	36027
+检错	jian cuo	36021
+深度网络	shen du wang luo	36015
+经典案例	jing dian an li	36009
+图表库	tu biao ku	36002
+超媒体	chao mei ti	35996
+通用代码	tong yong dai ma	35990
+存取时间	cun qu shi jian	35984
+留言板	liu yan ban	35977
+级联操作	ji lian cao zuo	35971
+可持久化	ke chi jiu hua	35965
+感知机	gan zhi ji	35959
+入侵检测	ru qin jian ce	35952
+编程框架	bian cheng kuang jia	35946
+完成端口	wan cheng duan kou	35940
+网络分析	wang luo fen xi	35934
+矩阵操作	ju zhen cao zuo	35927
+自连接	zi lian jie	35921
+函数分析	han shu fen xi	35915
+搜索技术	sou suo ji shu	35909
+设计语言	she ji yu yan	35902
+小波变换	xiao bo bian huan	35896
+数字识别	shu zi shi bie	35890
+代码模板	dai ma mu ban	35884
+添加行	tian jia xing	35877
+编码表示	bian ma biao shi	35871
+区间修改	qu jian xiu gai	35865
+纹理贴图	wen li tie tu	35859
+自动编号	zi dong bian hao	35852
+通用工具	tong yong gong ju	35846
+原子变量	yuan zi bian liang	35840
+修订版	xiu ding ban	35834
+图灵奖	tu ling jiang	35827
+无序数组	wu xu shu zu	35821
+图片浏览	tu pian liu lan	35815
+结构型	jie gou xing	35809
+文件存取	wen jian cun qu	35802
+闪回	shan hui	35796
+事务隔离	shi wu ge li	35790
+计算机类	ji suan ji lei	35784
+项目架构	xiang mu jia gou	35777
+硬件电路	ying jian dian lu	35771
+混淆代码	hun xiao dai ma	35765
+匿名方法	ni ming fang fa	35759
+图文混排	tu wen hun pai	35752
+桌面图标	zhuo mian tu biao	35746
+黑科技	hei ke ji	35740
+循环右移	xun huan you yi	35734
+通信模型	tong xin mo xing	35727
+公平锁	gong ping suo	35721
+简单模拟	jian dan mo ni	35715
+技术路线	ji shu lu xian	35709
+字母排序	zi mu pai xu	35702
+提交审核	ti jiao shen he	35696
+中文参数	zhong wen can shu	35690
+中文教程	zhong wen jiao cheng	35684
+工作方法	gong zuo fang fa	35677
+录制视频	lu zhi shi pin	35671
+错误异常	cuo wu yi chang	35665
+三国	san guo	35659
+工具介绍	gong ju jie shao	35652
+尾递归	wei di gui	35646
+验证程序	yan zheng cheng xu	35640
+开发手册	kai fa shou ce	35634
+技术讨论	ji shu tao lun	35627
+点光源	dian guang yuan	35621
+移动窗口	yi dong chuang kou	35615
+上拉刷新	shang la shua xin	35609
+公共数据	gong gong shu ju	35602
+读访问	du fang wen	35596
+外网访问	wai wang fang wen	35590
+批量添加	pi liang tian jia	35583
+运行报错	yun xing bao cuo	35577
+写出数据	xie chu shu ju	35571
+决策过程	jue ce guo cheng	35565
+代码高亮	dai ma gao liang	35558
+系统控件	xi tong kong jian	35552
+遍历目录	bian li mu lu	35546
+参考资源	can kao zi yuan	35540
+雷军	lei jun	35533
+待分类	dai fen lei	35527
+函数覆盖	han shu fu gai	35521
+统计工具	tong ji gong ju	35515
+重采样	zhong cai yang	35508
+技术难点	ji shu nan dian	35502
+杀进程	sha jin cheng	35496
+权限系统	quan xian xi tong	35490
+构造类型	gou zao lei xing	35483
+弹出层	tan chu ceng	35477
+极客学院	ji ke xue yuan	35471
+深度搜索	shen du sou suo	35465
+素数表	su shu biao	35458
+中间结点	zhong jian jie dian	35452
+分别编译	fen bie bian yi	35446
+启动页	qi dong ye	35440
+故障排除	gu zhang pai chu	35433
+消息路由	xiao xi lu you	35427
+外部排序	wai bu pai xu	35421
+串行通信	chuan xing tong xin	35415
+简单计算	jian dan ji suan	35408
+启动图片	qi dong tu pian	35402
+封装库	feng zhuang ku	35396
+层次模型	ceng ci mo xing	35390
+渗透测试	shen tou ce shi	35383
+逻辑分析	luo ji fen xi	35377
+计算程序	ji suan cheng xu	35371
+版本回退	ban ben hui tui	35365
+错误条件	cuo wu tiao jian	35358
+四元组	si yuan zu	35352
+机器运行	ji qi yun xing	35346
+模型预测	mo xing yu ce	35340
+关闭标签	guan bi biao qian	35333
+图文教程	tu wen jiao cheng	35327
+数据依赖	shu ju yi lai	35321
+热更新	re geng xin	35315
+验证框架	yan zheng kuang jia	35308
+差错控制	cha cuo kong zhi	35302
+搜索空间	sou suo kong jian	35296
+生成日志	sheng cheng ri zhi	35290
+光照模型	guang zhao mo xing	35283
+异步传输	yi bu chuan shu	35277
+微内核	wei nei he	35271
+内容协商	nei rong xie shang	35265
+泛化关系	fan hua guan xi	35258
+音频视频	yin pin shi pin	35252
+兄弟连	xiong di lian	35246
+网络监控	wang luo jian kong	35240
+记法	ji fa	35233
+预编译头	yu bian yi tou	35227
+字典排序	zi dian pai xu	35221
+安全模型	an quan mo xing	35215
+完全恢复	wan quan hui fu	35208
+运算器	yun suan qi	35202
+返回路径	fan hui lu jing	35196
+智能机	zhi neng ji	35190
+词频统计	ci pin tong ji	35183
+参数优化	can shu you hua	35177
+错误问题	cuo wu wen ti	35171
+数学期望	shu xue qi wang	35165
+白盒	bai he	35158
+部署图	bu shu tu	35152
+数据科学	shu ju ke xue	35146
+系数矩阵	xi shu ju zhen	35140
+最优路径	zui you lu jing	35133
+视频解码	shi pin jie ma	35127
+分组交换	fen zu jiao huan	35121
+回归树	hui gui shu	35115
+逐行扫描	zhu hang sao miao	35108
+应用技术	ying yong ji shu	35102
+图形编程	tu xing bian cheng	35096
+屏幕宽高	ping mu kuan gao	35090
+中文输入	zhong wen shu ru	35083
+批量导入	pi liang dao ru	35077
+顺序容器	shun xu rong qi	35071
+响应链	xiang ying lian	35065
+远程通信	yuan cheng tong xin	35058
+系统运维	xi tong yun wei	35052
+伪列	wei lie	35046
+引导界面	yin dao jie mian	35040
+模拟登录	mo ni deng lu	35033
+高效算法	gao xiao suan fa	35027
+修改字体	xiu gai zi ti	35021
+因式分解	yin shi fen jie	35015
+图片切换	tu pian qie huan	35008
+七牛	qi niu	35002
+动态联编	dong tai lian bian	34996
+技术管理	ji shu guan li	34990
+模板匹配	mu ban pi pei	34983
+点云	dian yun	34977
+工控	gong kong	34971
+链接表	lian jie biao	34965
+优化操作	you hua cao zuo	34958
+颜色代码	yan se dai ma	34952
+远程监控	yuan cheng jian kong	34946
+核心动画	he xin dong hua	34940
+多视图	duo shi tu	34933
+鼠标中键	shu biao zhong jian	34927
+完全图	wan quan tu	34921
+编程错误	bian cheng cuo wu	34915
+团队建设	tuan dui jian she	34908
+位置服务	wei zhi fu wu	34902
+关联类	guan lian lei	34896
+数学理论	shu xue li lun	34890
+快捷操作	kuai jie cao zuo	34883
+线性查找	xian xing cha zhao	34877
+设置别名	she zhi bie ming	34871
+显示转换	xian shi zhuan huan	34865
+样本空间	yang ben kong jian	34858
+词性标注	ci xing biao zhu	34852
+协调者	xie tiao zhe	34846
+工业控制	gong ye kong zhi	34840
+数字标识	shu zi biao shi	34833
+智能终端	zhi neng zhong duan	34827
+图片轮播	tu pian lun bo	34821
+元素定位	yuan su ding wei	34815
+加壳	jia ke	34808
+链表操作	lian biao cao zuo	34802
+瀑布模型	pu bu mo xing	34796
+集群搭建	ji qun da jian	34789
+日期控件	ri qi kong jian	34783
+校验器	jiao yan qi	34777
+模块安装	mo kuai an zhuang	34771
+模板模式	mu ban mo shi	34764
+视频录制	shi pin lu zhi	34758
+动态控制	dong tai kong zhi	34752
+区域划分	qu yu hua fen	34746
+实时预览	shi shi yu lan	34739
+几何变换	ji he bian huan	34733
+开发设计	kai fa she ji	34727
+虚拟货币	xu ni huo bi	34721
+吞吐能力	tun tu neng li	34714
+多叉树	duo cha shu	34708
+摩尔定律	mo er ding lv	34702
+轮廓线	lun kuo xian	34696
+渲染管线	xuan ran guan xian	34689
+滑动返回	hua dong fan hui	34683
+路径规划	lu jing gui hua	34677
+域名服务	yu ming fu wu	34671
+工程实践	gong cheng shi jian	34664
+常见算法	chang jian suan fa	34658
+管道流	guan dao liu	34652
+可理解性	ke li jie xing	34646
+数据引擎	shu ju yin qing	34639
+数据流图	shu ju liu tu	34633
+随机过程	sui ji guo cheng	34627
+取指令	qu zhi ling	34621
+孤儿进程	gu er jin cheng	34614
+技术分析	ji shu fen xi	34608
+缺页中断	que ye zhong duan	34602
+二次规划	er ci gui hua	34596
+基础代码	ji chu dai ma	34589
+特征检测	te zheng jian ce	34583
+技术研发	ji shu yan fa	34577
+资料整理	zi liao zheng li	34571
+隐藏键盘	yin cang jian pan	34564
+基本数据类型	ji ben shu ju lei xing	34558
+后端开发	hou duan kai fa	34552
+登陆验证	deng lu yan zheng	34546
+暴搜	bao sou	34539
+自增列	zi zeng lie	34533
+动静分离	dong jing fen li	34527
+新视图	xin shi tu	34521
+字面值	zi mian zhi	34514
+待解决	dai jie jue	34508
+颜色表	yan se biao	34502
+系统备份	xi tong bei fen	34496
+串行端口	chuan xing duan kou	34489
+极值	ji zhi	34483
+频繁项集	pin fan xiang ji	34477
+逆向思维	ni xiang si wei	34471
+叉树	cha shu	34464
+成员类	cheng yuan lei	34458
+状态字	zhuang tai zi	34452
+经验法则	jing yan fa ze	34446
+地图应用	di tu ying yong	34439
+虚拟光驱	xu ni guang qu	34433
+评价指标	ping jia zhi biao	34427
+包过滤	bao guo lv	34421
+组合问题	zu he wen ti	34414
+聊天软件	liao tian ruan jian	34408
+懒汉模式	lan han mo shi	34402
+关联分析	guan lian fen xi	34396
+模式分类	mo shi fen lei	34389
+设计架构	she ji jia gou	34383
+图形设备	tu xing she bei	34377
+遮罩层	zhe zhao ceng	34371
+小马	xiao ma	34364
+循环数组	xun huan shu zu	34358
+连接释放	lian jie shi fang	34352
+互斥对象	hu chi dui xiang	34346
+图片旋转	tu pian xuan zhuan	34339
+技术资料	ji shu zi liao	34333
+接口开发	jie kou kai fa	34327
+长轮询	chang lun xun	34321
+开源系统	kai yuan xi tong	34314
+搜索策略	sou suo ce lve	34308
+功能块	gong neng kuai	34302
+双机热备	shuang ji re bei	34296
+索引优化	suo yin you hua	34289
+三大框架	san da kuang jia	34283
+分布计算	fen bu ji suan	34277
+文档解析	wen dang jie xi	34271
+系统编译	xi tong bian yi	34264
+概念理解	gai nian li jie	34258
+模型驱动	mo xing qu dong	34252
+信号和槽	xin hao he cao	34246
+出点	chu dian	34239
+断点下载	duan dian xia zai	34233
+规则引擎	gui ze yin qing	34227
+基础算法	ji chu suan fa	34221
+循环移位	xun huan yi wei	34214
+状态空间	zhuang tai kong jian	34208
+重新查询	chong xin cha xun	34202
+开发类	kai fa lei	34196
+激活码	ji huo ma	34189
+网络平台	wang luo ping tai	34183
+二项分布	er xiang fen bu	34177
+定址	ding zhi	34171
+方向向量	fang xiang xiang liang	34164
+购物网站	gou wu wang zhan	34158
+集合排序	ji he pai xu	34152
+流量统计	liu liang tong ji	34146
+程序验证	cheng xu yan zheng	34139
+资源操作	zi yuan cao zuo	34133
+地理编码	di li bian ma	34127
+常用控件	chang yong kong jian	34121
+开发教程	kai fa jiao cheng	34114
+组件开发	zu jian kai fa	34108
+同步通信	tong bu tong xin	34102
+图像增强	tu xiang zeng qiang	34096
+灰度值	hui du zhi	34089
+轮播图	lun bo tu	34083
+安卓项目	an zhuo xiang mu	34077
+安装指南	an zhuang zhi nan	34071
+协作图	xie zuo tu	34064
+流式计算	liu shi ji suan	34058
+物化视图	wu hua shi tu	34052
+图像变换	tu xiang bian huan	34046
+内核程序	nei he cheng xu	34039
+前端应用	qian duan ying yong	34033
+嵌套事务	qian tao shi wu	34027
+库编译	ku bian yi	34021
+项目实践	xiang mu shi jian	34014
+事件捕获	shi jian bu huo	34008
+链地址法	lian di zhi fa	34002
+区间合并	qu jian he bing	33995
+子结构	zi jie gou	33989
+建立时间	jian li shi jian	33983
+模态窗口	mo tai chuang kou	33977
+视图状态	shi tu zhuang tai	33970
+运动估计	yun dong gu ji	33964
+模式设计	mo shi she ji	33958
+粒子效果	li zi xiao guo	33952
+安全技术	an quan ji shu	33945
+文件分割	wen jian fen ge	33939
+监听模式	jian ting mo shi	33933
+视频聊天	shi pin liao tian	33927
+电子工程	dian zi gong cheng	33920
+移动游戏	yi dong you xi	33914
+程序优化	cheng xu you hua	33908
+交叉引用	jiao cha yin yong	33902
+复用器	fu yong qi	33895
+实时时钟	shi shi shi zhong	33889
+同步异步	tong bu yi bu	33883
+端系统	duan xi tong	33877
+系统部署	xi tong bu shu	33870
+规则集	gui ze ji	33864
+布局优化	bu ju you hua	33858
+新媒体	xin mei ti	33852
+细节处理	xi jie chu li	33845
+希腊字母	xi la zi mu	33839
+手机型号	shou ji xing hao	33833
+酷壳	ku ke	33827
+二路归并	er lu gui bing	33820
+分治策略	fen zhi ce lve	33814
+三方库	san fang ku	33808
+悬浮窗	xuan fu chuang	33802
+查表法	cha biao fa	33795
+测试资源	ce shi zi yuan	33789
+依赖倒置	yi lai dao zhi	33783
+记录锁	ji lu suo	33777
+计算逻辑	ji suan luo ji	33770
+客户体验	ke hu ti yan	33764
+行缓冲	xing huan chong	33758
+节点操作	jie dian cao zuo	33752
+对拍	dui pai	33745
+常引用	chang yin yong	33739
+快速部署	kuai su bu shu	33733
+词向量	ci xiang liang	33727
+仿微信	fang wei xin	33720
+布尔运算	bu er yun suan	33714
+布局容器	bu ju rong qi	33708
+幂等性	mi deng xing	33702
+扩展开发	kuo zhan kai fa	33695
+全局事务	quan ju shi wu	33689
+动画特效	dong hua te xiao	33683
+禁止中断	jin zhi zhong duan	33677
+反转链表	fan zhuan lian biao	33670
+测试开发	ce shi kai fa	33664
+软件过程	ruan jian guo cheng	33658
+动效	dong xiao	33652
+变长参数	bian chang can shu	33645
+软件构建	ruan jian gou jian	33639
+进程池	jin cheng chi	33633
+消息存储	xiao xi cun chu	33627
+中文手册	zhong wen shou ce	33620
+后续遍历	hou xu bian li	33614
+映射地址	ying she di zhi	33608
+三级缓存	san ji huan cun	33602
+位非	wei fei	33595
+键码	jian ma	33589
+媒体库	mei ti ku	33583
+代码分享	dai ma fen xiang	33577
+端口扫描	duan kou sao miao	33570
+编程艺术	bian cheng yi shu	33564
+访问许可	fang wen xu ke	33558
+恢复程序	hui fu cheng xu	33552
+手势滑动	shou shi hua dong	33545
+桥梁模式	qiao liang mo shi	33539
+冲突检测	chong tu jian ce	33533
+外部工具	wai bu gong ju	33527
+最大熵	zui da shang	33520
+组地址	zu di zhi	33514
+设置中心	she zhi zhong xin	33508
+路由配置	lu you pei zhi	33502
+寻找文件	xun zhao wen jian	33495
+常用软件	chang yong ruan jian	33489
+云环境	yun huan jing	33483
+初创企业	chu chuang qi ye	33477
+服务部署	fu wu bu shu	33470
+顺序搜索	shun xu sou suo	33464
+特征匹配	te zheng pi pei	33458
+两端对齐	liang duan dui qi	33452
+加速计	jia su ji	33445
+基础操作	ji chu cao zuo	33439
+平台移植	ping tai yi zhi	33433
+内存保护	nei cun bao hu	33427
+图片拉伸	tu pian la shen	33420
+静默安装	jing mo an zhuang	33414
+委托模式	wei tuo mo shi	33408
+应用签名	ying yong qian ming	33402
+数据库类	shu ju ku lei	33395
+数据库连接	shu ju ku lian jie	33389
+图形系统	tu xing xi tong	33383
+快速选择	kuai su xuan ze	33377
+接口服务	jie kou fu wu	33370
+通信连接	tong xin lian jie	33364
+最长子串	zui chang zi chuan	33358
+选择网络	xuan ze wang luo	33352
+项目一	xiang mu yi	33345
+项目经历	xiang mu jing li	33339
+异常问题	yi chang wen ti	33333
+文本挖掘	wen ben wa jue	33327
+无缝连接	wu feng lian jie	33320
+慢启动	man qi dong	33314
+启动报错	qi dong bao cuo	33308
+字符函数	zi fu han shu	33302
+文件控制	wen jian kong zhi	33295
+链接脚本	lian jie jiao ben	33289
+故障切换	gu zhang qie huan	33283
+情感分析	qing gan fen xi	33277
+竖排	shu pai	33270
+推送证书	tui song zheng shu	33264
+数字段	shu zi duan	33258
+存档文件	cun dang wen jian	33252
+开发资源	kai fa zi yuan	33245
+物体检测	wu ti jian ce	33239
+存到文件	cun dao wen jian	33233
+三维重建	san wei chong jian	33227
+日期类	ri qi lei	33220
+中划线	zhong hua xian	33214
+代码能力	dai ma neng li	33208
+公共子串	gong gong zi chuan	33202
+私有继承	si you ji cheng	33195
+互信息	hu xin xi	33189
+有效状态	you xiao zhuang tai	33183
+自动回复	zi dong hui fu	33176
+闲置时间	xian zhi shi jian	33170
+开放系统	kai fang xi tong	33164
+用户栈	yong hu zhan	33158
+僵死进程	jiang si jin cheng	33151
+帧速率	zhen su lv	33145
+内存机制	nei cun ji zhi	33139
+功能区	gong neng qu	33133
+游戏数据	you xi shu ju	33126
+传递闭包	chuan di bi bao	33120
+崩溃日志	beng kui ri zhi	33114
+数据质量	shu ju zhi liang	33108
+链接属性	lian jie shu xing	33101
+友盟统计	you meng tong ji	33095
+点运算	dian yun suan	33089
+手工测试	shou gong ce shi	33083
+深度缓存	shen du huan cun	33076
+企业客户	qi ye ke hu	33070
+设备树	she bei shu	33064
+实用功能	shi yong gong neng	33058
+网页爬虫	wang ye pa chong	33051
+交换元素	jiao huan yuan su	33045
+栈元素	zhan yuan su	33039
+信息反馈	xin xi fan kui	33033
+编辑程序	bian ji cheng xu	33026
+分发机制	fen fa ji zhi	33020
+控制模块	kong zhi mo kuai	33014
+故障处理	gu zhang chu li	33008
+测试任务	ce shi ren wu	33001
+计算技术	ji suan ji shu	32995
+魔术方法	mo shu fang fa	32989
+推荐书籍	tui jian shu ji	32983
+覆盖物	fu gai wu	32976
+源码阅读	yuan ma yue du	32970
+线性分类	xian xing fen lei	32964
+逐帧动画	zhu zhen dong hua	32958
+中文路径	zhong wen lu jing	32951
+协议解析	xie yi jie xi	32945
+底层开发	di ceng kai fa	32939
+获取标签	huo qu biao qian	32933
+起始页	qi shi ye	32926
+顺序发生	shun xu fa sheng	32920
+数组方法	shu zu fang fa	32914
+自描述	zi miao shu	32908
+解析几何	jie xi ji he	32901
+逻辑电路	luo ji dian lu	32895
+二分匹配	er fen pi pei	32889
+函数编程	han shu bian cheng	32883
+管理维护	guan li wei hu	32876
+图像空间	tu xiang kong jian	32870
+密码过期	mi ma guo qi	32864
+回溯算法	hui su suan fa	32858
+开源工程	kai yuan gong cheng	32851
+数学建模	shu xue jian mo	32845
+简单算法	jian dan suan fa	32839
+工作文件	gong zuo wen jian	32833
+斜率优化	xie lv you hua	32826
+错误分析	cuo wu fen xi	32820
+博客系统	bo ke xi tong	32814
+压缩解压	ya suo jie ya	32808
+证书链	zheng shu lian	32801
+信息协议	xin xi xie yi	32795
+差分约束	cha fen yue shu	32789
+界面跳转	jie mian tiao zhuan	32783
+程序问题	cheng xu wen ti	32776
+分治思想	fen zhi si xiang	32770
+实例域	shi li yu	32764
+开发实践	kai fa shi jian	32758
+串口通讯	chuan kou tong xun	32751
+资源打包	zi yuan da bao	32745
+手写数字	shou xie shu zi	32739
+滑动菜单	hua dong cai dan	32733
+编译调试	bian yi tiao shi	32726
+管理经验	guan li jing yan	32720
+电子技术	dian zi ji shu	32714
+众数	zhong shu	32708
+射击游戏	she ji you xi	32701
+显示桌面	xian shi zhuo mian	32695
+花生壳	hua sheng ke	32689
+丑数	chou shu	32683
+点更新	dian geng xin	32676
+生物信息	sheng wu xin xi	32670
+二叉链表	er cha lian biao	32664
+代码签名	dai ma qian ming	32658
+分组函数	fen zu han shu	32651
+证书管理	zheng shu guan li	32645
+图片水印	tu pian shui yin	32639
+块状元素	kuai zhuang yuan su	32633
+系统识别	xi tong shi bie	32626
+剖分	pou fen	32620
+多道程序	duo dao cheng xu	32614
+微信接口	wei xin jie kou	32608
+忙等待	mang deng dai	32601
+数码管	shu ma guan	32595
+自解压	zi jie ya	32589
+任务启动	ren wu qi dong	32583
+物体识别	wu ti shi bie	32576
+自动重连	zi dong chong lian	32570
+成绩排名	cheng ji pai ming	32564
+管理过程	guan li guo cheng	32558
+程序扩展	cheng xu kuo zhan	32551
+取对象	qu dui xiang	32545
+实用类	shi yong lei	32539
+消息提醒	xiao xi ti xing	32533
+登录注册	deng lu zhu ce	32526
+软件性能	ruan jian xing neng	32520
+存储配置	cun chu pei zhi	32514
+广告平台	guang gao ping tai	32508
+安全更新	an quan geng xin	32501
+网站发布	wang zhan fa bu	32495
+最新消息	zui xin xiao xi	32489
+路径搜索	lu jing sou suo	32483
+合成器	he cheng qi	32476
+工作集	gong zuo ji	32470
+用户消息	yong hu xiao xi	32464
+置换群	zhi huan qun	32458
+平移变换	ping yi bian huan	32451
+文字识别	wen zi shi bie	32445
+基准线	ji zhun xian	32439
+实时视频	shi shi shi pin	32433
+对象排序	dui xiang pai xu	32426
+异常检测	yi chang jian ce	32420
+暴力法	bao li fa	32414
+未响应	wei xiang ying	32408
+网络新闻	wang luo xin wen	32401
+行地址	hang di zhi	32395
+服务例程	fu wu li cheng	32389
+逆向分析	ni xiang fen xi	32382
+页面置换	ye mian zhi huan	32376
+分析阶段	fen xi jie duan	32370
+双网卡	shuang wang ka	32364
+同余方程	tong yu fang cheng	32357
+财务管理	cai wu guan li	32351
+主流框架	zhu liu kuang jia	32345
+写时拷贝	xie shi kao bei	32339
+代码整理	dai ma zheng li	32332
+加密协议	jia mi xie yi	32326
+角点检测	jiao dian jian ce	32320
+判断素数	pan duan su shu	32314
+数据倾斜	shu ju qing xie	32307
+用户任务	yong hu ren wu	32301
+书籍推荐	shu ji tui jian	32295
+保存更改	bao cun geng gai	32289
+双向认证	shuang xiang ren zheng	32282
+爱奇艺	ai qi yi	32276
+字处理	zi chu li	32270
+开关按钮	kai guan an niu	32264
+参考帧	can kao zhen	32257
+授权表	shou quan biao	32251
+今日头条	jin ri tou tiao	32245
+模拟退火	mo ni tui huo	32239
+缓冲技术	huan chong ji shu	32232
+虚拟继承	xu ni ji cheng	32226
+加速度计	jia su du ji	32220
+无人机	wu ren ji	32214
+自绘	zi hui	32207
+右值	you zhi	32201
+中缀	zhong zhui	32195
+人机界面	ren ji jie mian	32189
+安全测试	an quan ce shi	32182
+用户区	yong hu qu	32176
+结构模式	jie gou mo shi	32170
+技术栈	ji shu zhan	32164
+游戏制作	you xi zhi zuo	32157
+推公式	tui gong shi	32151
+转发器	zhuan fa qi	32145
+极限编程	ji xian bian cheng	32139
+题目解析	ti mu jie xi	32132
+决策函数	jue ce han shu	32126
+垃圾清理	la ji qing li	32120
+多次点击	duo ci dian ji	32114
+实体模型	shi ti mo xing	32107
+屏幕亮度	ping mu liang du	32101
+树状图	shu zhuang tu	32095
+移动代码	yi dong dai ma	32089
+维护过程	wei hu guo cheng	32082
+软件维护	ruan jian wei hu	32076
+多对象	duo dui xiang	32070
+找回密码	zhao hui mi ma	32064
+认证机构	ren zheng ji gou	32057
+异常安全	yi chang an quan	32051
+活动进程	huo dong jin cheng	32045
+问题排查	wen ti pai cha	32039
+开发技巧	kai fa ji qiao	32032
+乘积最大	cheng ji zui da	32026
+发布网站	fa bu wang zhan	32020
+用友	yong you	32014
+电脑使用	dian nao shi yong	32007
+算法训练	suan fa xun lian	32001
+编程实例	bian cheng shi li	31995
+模拟输入	mo ni shu ru	31989
+特征抽取	te zheng chou qu	31982
+脚本编程	jiao ben bian cheng	31976
+加法器	jia fa qi	31970
+屏幕切换	ping mu qie huan	31964
+分析模型	fen xi mo xing	31957
+最小路径	zui xiao lu jing	31951
+安装问题	an zhuang wen ti	31945
+易语言	yi yu yan	31939
+软件设置	ruan jian she zhi	31932
+运动检测	yun dong jian ce	31926
+技术网站	ji shu wang zhan	31920
+齐次坐标	qi ci zuo biao	31914
+内存调试	nei cun tiao shi	31907
+报表工具	bao biao gong ju	31901
+支持软件	zhi chi ruan jian	31895
+智能手表	zhi neng shou biao	31889
+业务知识	ye wu zhi shi	31882
+隐式意图	yin shi yi tu	31876
+匿名管道	ni ming guan dao	31870
+文档处理	wen dang chu li	31864
+消息总线	xiao xi zong xian	31857
+技术要点	ji shu yao dian	31851
+滤镜效果	lv jing xiao guo	31845
+系统源码	xi tong yuan ma	31839
+编程思路	bian cheng si lu	31832
+蘑菇街	mo gu jie	31826
+五笔	wu bi	31820
+函数依赖	han shu yi lai	31814
+系统相机	xi tong xiang ji	31807
+副本集	fu ben ji	31801
+字体加粗	zi ti jia cu	31795
+前置声明	qian zhi sheng ming	31789
+监听键盘	jian ting jian pan	31782
+短链接	duan lian jie	31776
+单件模式	dan jian mo shi	31770
+客户化	ke hu hua	31764
+系统出错	xi tong chu cuo	31757
+图像序列	tu xiang xu lie	31751
+图像缩放	tu xiang suo fang	31745
+空标签	kong biao qian	31739
+响应者链	xiang ying zhe lian	31732
+基础工具	ji chu gong ju	31726
+机房重构	ji fang chong gou	31720
+筛选法	shai xuan fa	31714
+批量下载	pi liang xia zai	31707
+信号槽	xin hao cao	31701
+注册登录	zhu ce deng lu	31695
+复数类	fu shu lei	31689
+存储转发	cun chu zhuan fa	31682
+对象归档	dui xiang gui dang	31676
+科学上网	ke xue shang wang	31670
+主题模型	zhu ti mo xing	31664
+角色名	jue se ming	31657
+粘贴板	zhan tie ban	31651
+系统相册	xi tong xiang ce	31645
+市场分析	shi chang fen xi	31639
+验证系统	yan zheng xi tong	31632
+工程管理	gong cheng guan li	31626
+矩阵转置	ju zhen zhuan zhi	31620
+研发过程	yan fa guo cheng	31614
+对象服务	dui xiang fu wu	31607
+视频通话	shi pin tong hua	31601
+压缩感知	ya suo gan zhi	31595
+动态调试	dong tai tiao shi	31588
+夜间模式	ye jian mo shi	31582
+工程应用	gong cheng ying yong	31576
+顺序控制	shun xu kong zhi	31570
+图形符号	tu xing fu hao	31563
+旁路	pang lu	31557
+组合控件	zu he kong jian	31551
+环形队列	huan xing dui lie	31545
+事物管理	shi wu guan li	31538
+动态分析	dong tai fen xi	31532
+打印路径	da yin lu jing	31526
+时间类	shi jian lei	31520
+熵编码	shang bian ma	31513
+系统声音	xi tong sheng yin	31507
+键盘隐藏	jian pan yin cang	31501
+滑动冲突	hua dong chong tu	31495
+泊松分布	bo song fen bu	31488
+重置密码	chong zhi mi ma	31482
+代码风格	dai ma feng ge	31476
+液晶屏	ye jing ping	31470
+故障诊断	gu zhang zhen duan	31463
+新控件	xin kong jian	31457
+信息工程	xin xi gong cheng	31451
+均衡器	jun heng qi	31445
+增量编译	zeng liang bian yi	31438
+小代码	xiao dai ma	31432
+应用安全	ying yong an quan	31426
+可扩充性	ke kuo chong xing	31420
+抠图	kou tu	31413
+文件分配	wen jian fen pei	31407
+语义信息	yu yi xin xi	31401
+隔离机制	ge li ji zhi	31395
+双向传输	shuang xiang chuan shu	31388
+变参	bian can	31382
+地理定位	di li ding wei	31376
+开发实战	kai fa shi zhan	31370
+职责链	zhi ze lian	31363
+移动设计	yi dong she ji	31357
+脚本错误	jiao ben cuo wu	31351
+作业控制	zuo ye kong zhi	31345
+半平面交	ban ping mian jiao	31338
+反向工程	fan xiang gong cheng	31332
+无线通讯	wu xian tong xun	31326
+用户文档	yong hu wen dang	31320
+边沿触发	bian yan chu fa	31313
+加入项目	jia ru xiang mu	31307
+启动事务	qi dong shi wu	31301
+设备型号	she bei xing hao	31295
+面经	mian jing	31288
+标记变量	biao ji bian liang	31282
+网络互连	wang luo hu lian	31276
+高仿微信	gao fang wei xin	31270
+根文件夹	gen wen jian jia	31263
+远程终端	yuan cheng zhong duan	31257
+问题修复	wen ti xiu fu	31251
+马士兵	ma shi bing	31245
+日历控件	ri li kong jian	31238
+求逆序数	qiu ni xu shu	31232
+中断屏蔽	zhong duan ping bi	31226
+实体映射	shi ti ying she	31220
+常用插件	chang yong cha jian	31213
+操作控制	cao zuo kong zhi	31207
+系统下载	xi tong xia zai	31201
+软工	ruan gong	31195
+转移指令	zhuan yi zhi ling	31188
+假设检验	jia she jian yan	31182
+启动页面	qi dong ye mian	31176
+安全等级	an quan deng ji	31170
+数据录入	shu ju lu ru	31163
+枚举法	mei ju fa	31157
+流程引擎	liu cheng yin qing	31151
+包冲突	bao chong tu	31145
+用户内存	yong hu nei cun	31138
+架构分析	jia gou fen xi	31132
+决策问题	jue ce wen ti	31126
+智能电视	zhi neng dian shi	31120
+私有仓库	si you cang ku	31113
+协作工具	xie zuo gong ju	31107
+样本分布	yang ben fen bu	31101
+物理系统	wu li xi tong	31095
+程序存储	cheng xu cun chu	31088
+虚幻引擎	xu huan yin qing	31082
+裸设备	luo she bei	31076
+常用标签	chang yong biao qian	31070
+跟踪算法	gen zong suan fa	31063
+原子类	yuan zi lei	31057
+常用设置	chang yong she zhi	31051
+沙盒路径	sha he lu jing	31045
+内购	nei gou	31038
+日期处理	ri qi chu li	31032
+照片墙	zhao pian qiang	31026
+代码布局	dai ma bu ju	31020
+流计算	liu ji suan	31013
+远程推送	yuan cheng tui song	31007
+主从配置	zhu cong pei zhi	31001
+多表关联	duo biao guan lian	30995
+漏洞利用	lou dong li yong	30988
+环境问题	huan jing wen ti	30982
+用户兴趣	yong hu xing qu	30976
+符号文件	fu hao wen jian	30970
+关闭键盘	guan bi jian pan	30963
+同步原语	tong bu yuan yu	30957
+模拟程序	mo ni cheng xu	30951
+离线算法	li xian suan fa	30945
+取指	qu zhi	30938
+可拓展性	ke tuo zhan xing	30932
+同轴电缆	tong zhou dian lan	30926
+界面库	jie mian ku	30920
+快捷图标	kuai jie tu biao	30913
+有道词典	you dao ci dian	30907
+栈地址	zhan di zhi	30901
+随机颜色	sui ji yan se	30895
+集群技术	ji qun ji shu	30888
+项目搭建	xiang mu da jian	30882
+密码破解	mi ma po jie	30876
+开关机	kai guan ji	30870
+程序移植	cheng xu yi zhi	30863
+创新工场	chuang xin gong chang	30857
+语言标准	yu yan biao zhun	30851
+载入图片	zai ru tu pian	30845
+隐式动画	yin shi dong hua	30838
+图像旋转	tu xiang xuan zhuan	30832
+牛客网	niu ke wang	30826
+连连看	lian lian kan	30820
+图片预览	tu pian yu lan	30813
+麻省理工	ma sheng li gong	30807
+事件系统	shi jian xi tong	30801
+工作平台	gong zuo ping tai	30794
+用户注销	yong hu zhu xiao	30788
+资料来源	zi liao lai yuan	30782
+连通分支	lian tong fen zhi	30776
+堆排	dui pai	30769
+平台架构	ping tai jia gou	30763
+逻辑设备	luo ji she bei	30757
+九宫格	jiu gong ge	30751
+恢复能力	hui fu neng li	30744
+首行缩进	shou hang suo jin	30738
+区间覆盖	qu jian fu gai	30732
+网上商城	wang shang shang cheng	30726
+传输线	chuan shu xian	30719
+尺度空间	chi du kong jian	30713
+抽屉原理	chou ti yuan li	30707
+编译类型	bian yi lei xing	30701
+安装卸载	an zhuang xie zai	30694
+传输媒体	chuan shu mei ti	30688
+信号与槽	xin hao yu cao	30682
+信息采集	xin xi cai ji	30676
+曲线拟合	qu xian ni he	30669
+网络命令	wang luo ming ling	30663
+位标识	wei biao shi	30657
+美图	mei tu	30651
+合成模式	he cheng mo shi	30644
+多网卡	duo wang ka	30638
+新建窗口	xin jian chuang kou	30632
+物理模拟	wu li mo ni	30626
+结对编程	jie dui bian cheng	30619
+暴风影音	bao feng ying yin	30613
+计算使用	ji suan shi yong	30607
+位移动画	wei yi dong hua	30601
+模态视图	mo tai shi tu	30594
+列地址	lie di zhi	30588
+括号序列	kuo hao xu lie	30582
+汉明距离	han ming ju li	30576
+网络优化	wang luo you hua	30569
+风险分析	feng xian fen xi	30563
+变焦	bian jiao	30557
+哈希冲突	ha xi chong tu	30551
+字符驱动	zi fu qu dong	30544
+控制软件	kong zhi ruan jian	30538
+跳跃表	tiao yue biao	30532
+非主属性	fei zhu shu xing	30526
+压缩版	ya suo ban	30519
+产品分析	chan pin fen xi	30513
+内存越界	nei cun yue jie	30507
+复杂网络	fu za wang luo	30501
+外部样式	wai bu yang shi	30494
+多终端	duo zhong duan	30488
+数列排序	shu lie pai xu	30482
+测试策略	ce shi ce lve	30476
+值对象	zhi dui xiang	30469
+刷新显示	shua xin xian shi	30463
+管道符号	guan dao fu hao	30457
+系统中断	xi tong zhong duan	30451
+共享软件	gong xiang ruan jian	30444
+协议转换	xie yi zhuan huan	30438
+原生控件	yuan sheng kong jian	30432
+同步传输	tong bu chuan shu	30426
+程序解释	cheng xu jie shi	30419
+容器控件	rong qi kong jian	30413
+硬件开发	ying jian kai fa	30407
+企业架构	qi ye jia gou	30401
+封装器	feng zhuang qi	30394
+主属性	zhu shu xing	30388
+沙盒机制	sha he ji zhi	30382
+游戏类	you xi lei	30376
+失序	shi xu	30369
+实时搜索	shi shi sou suo	30363
+控制总线	kong zhi zong xian	30357
+数字输出	shu zi shu chu	30351
+饿汉模式	e han mo shi	30344
+邮箱验证	you xiang yan zheng	30338
+动态图片	dong tai tu pian	30332
+服务集群	fu wu ji qun	30326
+乱码解决	luan ma jie jue	30319
+高级技巧	gao ji ji qiao	30313
+二进制文件	er jin zhi wen jian	30307
+位段	wei duan	30301
+日期计算	ri qi ji suan	30294
+最大团	zui da tuan	30288
+自动登陆	zi dong deng lu	30282
+模拟点击	mo ni dian ji	30276
+东软	dong ruan	30269
+内存检测	nei cun jian ce	30263
+磁盘镜像	ci pan jing xiang	30257
+空间索引	kong jian suo yin	30251
+网络监听	wang luo jian ting	30244
+适配层	shi pei ceng	30238
+开源控件	kai yuan kong jian	30232
+性能评估	xing neng ping gu	30226
+类型形参	lei xing xing can	30219
+顺序存取	shun xu cun qu	30213
+动归	dong gui	30207
+参数空间	can shu kong jian	30201
+混合云	hun he yun	30194
+聚合数据	ju he shu ju	30188
+进程通讯	jin cheng tong xun	30182
+信息产业	xin xi chan ye	30176
+工具开发	gong ju kai fa	30169
+串口调试	chuan kou tiao shi	30163
+稀疏编码	xi shu bian ma	30157
+语言程序	yu yan cheng xu	30151
+重写规则	chong xie gui ze	30144
+源码管理	yuan ma guan li	30138
+链表排序	lian biao pai xu	30132
+隔行扫描	ge hang sao miao	30126
+实验楼	shi yan lou	30119
+触摸板	chu mo ban	30113
+通用模板	tong yong mu ban	30107
+信息编码	xin xi bian ma	30101
+显示终端	xian shi zhong duan	30094
+数据路径	shu ju lu jing	30088
+长链接	chang lian jie	30082
+函数传参	han shu chuan can	30076
+简单搜索	jian dan sou suo	30069
+语音信号	yu yin xin hao	30063
+指数分布	zhi shu fen bu	30057
+数据抓取	shu ju zhua qu	30051
+数理统计	shu li tong ji	30044
+规则库	gui ze ku	30038
+图片编辑	tu pian bian ji	30032
+指令周期	zhi ling zhou qi	30026
+模型表示	mo xing biao shi	30019
+非零值	fei ling zhi	30013
+公共对象	gong gong dui xiang	30007
+绑定域名	bang ding yu ming	30000

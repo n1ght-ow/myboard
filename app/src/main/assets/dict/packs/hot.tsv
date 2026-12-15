@@ -1,8 +1,8 @@
 # id=hot
 # name=网络热词
 # description=常见网络热词、新词与社会热词
-# version=1
-# source=内置离线词包（人工整理）
+# version=2
+# source=内置离线词包（人工整理 + 雾凇拼音/THUOCL 扩展）
 内卷	nei juan	120000
 躺平	tang ping	120000
 破防	po fang	110000
@@ -43,3 +43,863 @@
 新质生产力	xin zhi sheng chan li	80000
 银发经济	yin fa jing ji	70000
 首发经济	shou fa jing ji	70000
+直播电商	zhi bo dian shang	90000
+跨境电商	kua jing dian shang	89954
+谷子经济	gu zi jing ji	89907
+冰雪经济	bing xue jing ji	89861
+数字经济	shu zi jing ji	89814
+平台经济	ping tai jing ji	89768
+共享经济	gong xiang jing ji	89721
+夜间经济	ye jian jing ji	89675
+体验经济	ti yan jing ji	89628
+粉丝经济	fen si jing ji	89581
+颜值经济	yan zhi jing ji	89535
+懒人经济	lan ren jing ji	89488
+宅经济	zhai jing ji	89442
+陪伴经济	pei ban jing ji	89395
+情绪消费	qing xu xiao fei	89349
+性价比	xing jia bi	89302
+质价比	zhi jia bi	89255
+社交货币	she jiao huo bi	89209
+精神内耗	jing shen nei hao	89162
+钝感力	dun gan li	89116
+配得感	pei de gan	89069
+仪式感	yi shi gan	89023
+高级感	gao ji gan	88976
+少女感	shao nv gan	88929
+少年感	shao nian gan	88883
+破碎感	po sui gan	88836
+宿命感	su ming gan	88790
+故事感	gu shi gan	88743
+电影感	dian ying gan	88697
+多巴胺	duo ba an	88650
+美拉德	mei la de	88604
+薄荷曼波	bo he man bo	88557
+新中式	xin zhong shi	88510
+国风	guo feng	88464
+汉服	han fu	88417
+旗袍	qi pao	88371
+盘扣	pan kou	88324
+围炉煮茶	wei lu zhu cha	88278
+特种兵式	te zhong bing shi	88231
+特种兵旅游	te zhong bing lv you	88184
+特种兵	te zhong bing	88138
+城市漫步	cheng shi man bu	88091
+穷游	qiong you	88045
+穷鬼套餐	qiong gui tao can	87998
+饭搭子	fan da zi	87952
+旅游搭子	lv you da zi	87905
+运动搭子	yun dong da zi	87858
+学习搭子	xue xi da zi	87812
+上班搭子	shang ban da zi	87765
+咖啡搭子	ka fei da zi	87719
+宠物搭子	chong wu da zi	87672
+早八人	zao ba ren	87626
+尾款人	wei kuan ren	87579
+干饭人	gan fan ren	87533
+打工人	da gong ren	87486
+干饭魂	gan fan hun	87439
+小镇做题家	xiao zhen zuo ti jia	87393
+凡尔赛	fan er sai	87346
+柠檬精	ning meng jing	87300
+爷青回	ye qing hui	87253
+爷青结	ye qing jie	87207
+绝绝子	jue jue zi	87160
+无语子	wu yu zi	87113
+真香	zhen xiang	87067
+打脸	da lian	87020
+反转	fan zhuan	86974
+吃瓜群众	chi gua qun zhong	86927
+瓜田	gua tian	86881
+瓜主	gua zhu	86834
+吃瓜	chi gua	86787
+塌房	ta fang	86741
+官宣	guan xuan	86694
+恋爱脑	lian ai nao	86648
+社死	she si	86601
+社交恐惧	she jiao kong ju	86555
+社交牛逼症	she jiao niu bi zheng	86508
+摆烂	bai lan	86462
+摸鱼	mo yu	86415
+划水	hua shui	86368
+电子榨菜	dian zi zha cai	86322
+嘴替	zui ti	86275
+吗喽	ma lou	86229
+水灵灵	shui ling ling	86182
+偷感	tou gan	86136
+上头	shang tou	86089
+下头	xia tou	86042
+抓马	zhua ma	85996
+离谱	li pu	85949
+沙雕	sha diao	85903
+电子宠物	dian zi chong wu	85856
+云玩家	yun wan jia	85810
+云旅游	yun lv you	85763
+云吸猫	yun xi mao	85716
+下饭剧	xia fan ju	85670
+神曲	shen qu	85623
+洗脑	xi nao	85577
+魔性	mo xing	85530
+微短剧	wei duan ju	85484
+短剧	duan ju	85437
+中视频	zhong shi pin	85390
+长视频	chang shi pin	85344
+短视频	duan shi pin	85297
+直播	zhi bo	85251
+网红店	wang hong dian	85204
+打卡地	da ka di	85158
+出片	chu pian	85111
+宝藏店铺	bao zang dian pu	85065
+多巴胺穿搭	duo ba an chuan da	85018
+美拉德风	mei la de feng	84971
+新中式穿搭	xin zhong shi chuan da	84925
+白嫖	bai piao	84878
+安利	an li	84832
+避雷	bi lei	84785
+踩雷	cai lei	84739
+入坑	ru keng	84692
+出坑	chu keng	84645
+回坑	hui keng	84599
+氪金	ke jin	84552
+抽卡	chou ka	84506
+开黑	kai hei	84459
+上分	shang fen	84413
+段位	duan wei	84366
+赛季	sai ji	84319
+游戏攻略	you xi gong lve	84273
+游戏补丁	you xi bu ding	84226
+视频教程	shi pin jiao cheng	84180
+论文查重	lun wen cha chong	84133
+毕业论文	bi ye lun wen	84087
+网络游戏	wang luo you xi	84040
+单机游戏	dan ji you xi	83994
+手机游戏	shou ji you xi	83947
+视频直播	shi pin zhi bo	83900
+网络直播	wang luo zhi bo	83854
+网络购物	wang luo gou wu	83807
+网上购物	wang shang gou wu	83761
+网络支付	wang luo zhi fu	83714
+移动支付	yi dong zhi fu	83668
+扫码支付	sao ma zhi fu	83621
+共享单车	gong xiang dan che	83574
+共享充电	gong xiang chong dian	83528
+共享充电宝	gong xiang chong dian bao	83481
+外卖平台	wai mai ping tai	83435
+外卖小哥	wai mai xiao ge	83388
+快递小哥	kuai di xiao ge	83342
+网约车	wang yue che	83295
+短视频平台	duan shi pin ping tai	83248
+社交媒体	she jiao mei ti	83202
+社交平台	she jiao ping tai	83155
+网络社交	wang luo she jiao	83109
+网上冲浪	wang shang chong lang	83062
+网络流量	wang luo liu liang	83016
+标题党	biao ti dang	82969
+封面党	feng mian dang	82923
+剪辑技巧	jian ji ji qiao	82876
+转场特效	zhuan chang te xiao	82829
+滤镜特效	lv jing te xiao	82783
+弹幕视频	dan mu shi pin	82736
+种草视频	zhong cao shi pin	82690
+开箱视频	kai xiang shi pin	82643
+测评视频	ce ping shi pin	82597
+攻略视频	gong lve shi pin	82550
+探店视频	tan dian shi pin	82503
+旅行攻略	lv xing gong lve	82457
+旅游攻略	lv you gong lve	82410
+美食攻略	mei shi gong lve	82364
+摄影技巧	she ying ji qiao	82317
+穿搭技巧	chuan da ji qiao	82271
+美妆教程	mei zhuang jiao cheng	82224
+护肤教程	hu fu jiao cheng	82177
+健身教程	jian shen jiao cheng	82131
+考研攻略	kao yan gong lve	82084
+考公攻略	kao gong gong lve	82038
+留学攻略	liu xue gong lve	81991
+面试技巧	mian shi ji qiao	81945
+简历模板	jian li mu ban	81898
+应届生求职	ying jie sheng qiu zhi	81851
+校园招聘	xiao yuan zhao pin	81805
+社会招聘	she hui zhao pin	81758
+实习招聘	shi xi zhao pin	81712
+远程办公	yuan cheng ban gong	81665
+居家办公	ju jia ban gong	81619
+数字游民	shu zi you min	81572
+自由职业	zi you zhi ye	81526
+副业兼职	fu ye jian zhi	81479
+社交	she jiao	81432
+网络	wang luo	81386
+视频	shi pin	81339
+电竞	dian jing	81293
+动漫	dong man	81246
+漫画	man hua	81200
+追星	zhui xing	81153
+饭圈	fan quan	81106
+粉丝	fen si	81060
+网红	wang hong	81013
+博主	bo zhu	80967
+主播	zhu bo	80920
+弹幕	dan mu	80874
+打卡	da ka	80827
+探店	tan dian	80780
+旅行	lv xing	80734
+旅游	lv you	80687
+美食	mei shi	80641
+穿搭	chuan da	80594
+美妆	mei zhuang	80548
+护肤	hu fu	80501
+健身	jian shen	80455
+露营	lu ying	80408
+骑行	qi xing	80361
+徒步	tu bu	80315
+街拍	jie pai	80268
+电影	dian ying	80222
+音乐	yin yue	80175
+综艺	zong yi	80129
+电视剧	dian shi ju	80082
+剧情	ju qing	80035
+角色	jue se	79989
+手游	shou you	79942
+端游	duan you	79896
+网游	wang you	79849
+玩家	wan jia	79803
+大神	da shen	79756
+菜鸟	cai niao	79709
+萌新	meng xin	79663
+大佬	da lao	79616
+收藏	shou cang	79570
+点赞	dian zan	79523
+转发	zhuan fa	79477
+私信	si xin	79430
+群聊	qun liao	79384
+朋友圈	peng you quan	79337
+微博	wei bo	79290
+抖音	dou yin	79244
+快手	kuai shou	79197
+小红书	xiao hong shu	79151
+哔哩哔哩	bi li bi li	79104
+视频号	shi pin hao	79058
+公众号	gong zhong hao	79011
+表情包	biao qing bao	78964
+热搜	re sou	78918
+榜单	bang dan	78871
+话题	hua ti	78825
+挑战	tiao zhan	78778
+日常	ri chang	78732
+碎片	sui pian	78685
+治愈	zhi yu	78638
+萌宠	meng chong	78592
+宠物	chong wu	78545
+猫咪	mao mi	78499
+狗狗	gou gou	78452
+好物	hao wu	78406
+测评	ce ping	78359
+开箱	kai xiang	78312
+攻略	gong lve	78266
+教程	jiao cheng	78219
+避坑	bi keng	78173
+指南	zhi nan	78126
+平替	ping ti	78080
+平价	ping jia	78033
+省钱	sheng qian	77987
+发型	fa xing	77940
+香水	xiang shui	77893
+包包	bao bao	77847
+鞋子	xie zi	77800
+服饰	fu shi	77754
+家居	jia ju	77707
+装修	zhuang xiu	77661
+收纳	shou na	77614
+清洁	qing jie	77567
+育儿	yu er	77521
+母婴	mu ying	77474
+孕产	yun chan	77428
+养生	yang sheng	77381
+健康	jian kang	77335
+减肥	jian fei	77288
+瑜伽	yu jia	77241
+跑步	pao bu	77195
+马拉松	ma la song	77148
+自驾	zi jia	77102
+民宿	min su	77055
+酒店	jiu dian	77009
+机票	ji piao	76962
+高铁	gao tie	76916
+周末	zhou mo	76869
+假期	jia qi	76822
+春节	chun jie	76776
+国庆	guo qing	76729
+中秋	zhong qiu	76683
+端午	duan wu	76636
+春节档	chun jie dang	76590
+暑期档	shu qi dang	76543
+票房	piao fang	76496
+演唱会	yan chang hui	76450
+音乐节	yin yue jie	76403
+展览	zhan lan	76357
+博物馆	bo wu guan	76310
+漫展	man zhan	76264
+小说	xiao shuo	76217
+网文	wang wen	76170
+追剧	zhui ju	76124
+追番	zhui fan	76077
+甜宠	tian chong	76031
+悬疑	xuan yi	75984
+科幻	ke huan	75938
+古装	gu zhuang	75891
+仙侠	xian xia	75845
+武侠	wu xia	75798
+都市	du shi	75751
+言情	yan qing	75705
+选秀	xuan xiu	75658
+偶像	ou xiang	75612
+团体	tuan ti	75565
+应援	ying yuan	75519
+打榜	da bang	75472
+超话	chao hua	75425
+恋情	lian qing	75379
+分手	fen shou	75332
+结婚	jie hun	75286
+离婚	li hun	75239
+爆料	bao liao	75193
+狗仔	gou zai	75146
+头条	tou tiao	75099
+刷屏	shua ping	75053
+爆火	bao huo	75006
+顶流	ding liu	74960
+流量	liu liang	74913
+热度	re du	74867
+播放量	bo fang liang	74820
+收视率	shou shi lv	74773
+评分	ping fen	74727
+口碑	kou bei	74680
+尴尬	gan ga	74634
+无语	wu yu	74587
+拖延症	tuo yan zheng	74541
+强迫症	qiang po zheng	74494
+佛系	fo xi	74448
+考研	kao yan	74401
+考公	kao gong	74354
+上岸	shang an	74308
+复读	fu du	74261
+考编	kao bian	74215
+教资	jiao zi	74168
+雅思	ya si	74122
+托福	tuo fu	74075
+留学	liu xue	74028
+保研	bao yan	73982
+论文	lun wen	73935
+查重	cha chong	73889
+答辩	da bian	73842
+校招	xiao zhao	73796
+社招	she zhao	73749
+实习	shi xi	73702
+秋招	qiu zhao	73656
+春招	chun zhao	73609
+入职	ru zhi	73563
+离职	li zhi	73516
+跳槽	tiao cao	73470
+转行	zhuan hang	73423
+副业	fu ye	73377
+兼职	jian zhi	73330
+弹性工作	tan xing gong zuo	73283
+工资	gong zi	73237
+年终奖	nian zhong jiang	73190
+绩效	ji xiao	73144
+加班	jia ban	73097
+冲浪	chong lang	73051
+柠檬	ning meng	73004
+羡慕	xian mu	72957
+暖心	nuan xin	72911
+可爱	ke ai	72864
+萌化	meng hua	72818
+宝藏	bao zang	72771
+团购	tuan gou	72725
+拼单	pin dan	72678
+素人	su ren	72631
+达人	da ren	72585
+创作者	chuang zuo zhe	72538
+内容	nei rong	72492
+封面	feng mian	72445
+剪辑	jian ji	72399
+运镜	yun jing	72352
+转场	zhuan chang	72306
+滤镜	lv jing	72259
+特效	te xiao	72212
+字幕	zi mu	72166
+配音	pei yin	72119
+打赏	da shang	72073
+礼物	li wu	72026
+连线	lian xian	71980
+连麦	lian mai	71933
+带货	dai huo	71886
+上链接	shang lian jie	71840
+秒杀	miao sha	71793
+抢购	qiang gou	71747
+预售	yu shou	71700
+定金	ding jin	71654
+尾款	wei kuan	71607
+满减	man jian	71560
+优惠券	you hui quan	71514
+折扣	zhe kou	71467
+促销	cu xiao	71421
+双十一	shuang shi yi	71374
+双十二	shuang shi er	71328
+年货节	nian huo jie	71281
+开学季	kai xue ji	71234
+毕业季	bi ye ji	71188
+电脑游戏	dian nao you xi	71141
+网络视频	wang luo shi pin	71095
+相声小品	xiang sheng xiao pin	71048
+原创作者	yuan chuang zuo zhe	71002
+自由职业者	zi you zhi ye zhe	70955
+中国网络游戏	zhong guo wang luo you xi	70909
+动漫展	dong man zhan	70862
+脱口秀	tuo kou xiu	70815
+个人演唱会	ge ren yan chang hui	70769
+音乐节目	yin yue jie mu	70722
+三次元	san ci yuan	70676
+高收视率	gao shou shi lv	70629
+网页游戏	wang ye you xi	70583
+二次元	er ci yuan	70536
+小品相声	xiao pin xiang sheng	70489
+快手短剧	kuai shou duan ju	70443
+手机游戏开发	shou ji you xi kai fa	70396
+演唱会版	yan chang hui ban	70350
+抖音达人	dou yin da ren	70303
+游戏达人	you xi da ren	70257
+网红打卡	wang hong da ka	70210
+直播平台	zhi bo ping tai	70163
+毕业论文查重	bi ye lun wen cha chong	70117
+手机直播	shou ji zhi bo	70070
+列表生成式	lie biao sheng cheng shi	70024
+演唱会票	yan chang hui piao	69977
+宠物博主	chong wu bo zhu	69931
+抖音网红	dou yin wang hong	69884
+旅行博主	lv xing bo zhu	69838
+旅行达人	lv xing da ren	69791
+瑜伽达人	yu jia da ren	69744
+电竞主播	dian jing zhu bo	69698
+网红民宿	wang hong min su	69651
+网红神曲	wang hong shen qu	69605
+李健演唱会	li jian yan chang hui	69558
+抖音短视频	dou yin duan shi pin	69512
+玩手机游戏	wan shou ji you xi	69465
+电脑游戏迷	dian nao you xi mi	69418
+网约车司机	wang yue che si ji	69372
+数字人生	shu zi ren sheng	69325
+线上演唱会	xian shang yan chang hui	69279
+剧本杀	ju ben sha	69232
+去音乐节	qu yin yue jie	69186
+多元宇宙	duo yuan yu zhou	69139
+密室逃脱	mi shi tao tuo	69092
+少女感觉	shao nv gan jue	69046
+弹幕视频网站	dan mu shi pin wang zhan	68999
+拍短视频	pai duan shi pin	68953
+收视率低	shou shi lv di	68906
+收视率高	shou shi lv gao	68860
+智能体系	zhi neng ti xi	68813
+特种兵式旅游	te zhong bing shi lv you	68767
+电视剧收视率	dian shi ju shou shi lv	68720
+直播带货模式	zhi bo dai huo mo shi	68673
+直播带货行业	zhi bo dai huo hang ye	68627
+直播电商基地	zhi bo dian shang ji di	68580
+脱口秀圈	tuo kou xiu quan	68534
+长短视频	chang duan shi pin	68487
+音乐节奏	yin yue jie zou	68441
+音乐节奏游戏	yin yue jie zou you xi	68394
+音乐节拍	yin yue jie pai	68347
+骑行共享单车	qi xing gong xiang dan che	68301
+抢收视率	qiang shou shi lv	68254
+二次元衣服	er ci yuan yi fu	68208
+二次元角色	er ci yuan jue se	68161
+二次元音乐	er ci yuan yin yue	68115
+亚洲音乐节	ya zhou yin yue jie	68068
+凡尔赛文学	fan er sai wen xue	68021
+刀郎演唱会	dao lang yan chang hui	67975
+刘旸脱口秀	liu yang tuo kou xiu	67928
+创作者大会	chuang zuo zhe da hui	67882
+创作者经济	chuang zuo zhe jing ji	67835
+加油干饭人	jia you gan fan ren	67789
+周年演唱会	zhou nian yan chang hui	67742
+国潮音乐节	guo chao yin yue jie	67695
+国际音乐节	guo ji yin yue jie	67649
+夏季音乐节	xia ji yin yue jie	67602
+夏日多巴胺	xia ri duo ba an	67556
+多元音乐节	duo yuan yin yue jie	67509
+大型音乐节	da xing yin yue jie	67463
+大模型平台	da mo xing ping tai	67416
+平均收视率	ping jun shou shi lv	67370
+张北音乐节	zhang bei yin yue jie	67323
+弹性工作制	tan xing gong zuo zhi	67276
+思政脱口秀	si zheng tuo kou xiu	67230
+成都演唱会	cheng du yan chang hui	67183
+户外音乐节	hu wai yin yue jie	67137
+摇滚音乐节	yao gun yin yue jie	67090
+收视率下降	shou shi lv xia jiang	67044
+收视率保证	shou shi lv bao zheng	66997
+收视率保障	shou shi lv bao zhang	66950
+收视率冠军	shou shi lv guan jun	66904
+收视率女王	shou shi lv nv wang	66857
+收视率很高	shou shi lv hen gao	66811
+收视率惨淡	shou shi lv can dan	66764
+收视率排行	shou shi lv pai hang	66718
+收视率方面	shou shi lv fang mian	66671
+收视率暴跌	shou shi lv bao die	66624
+收视率最高	shou shi lv zui gao	66578
+收视率极高	shou shi lv ji gao	66531
+收视率爆棚	shou shi lv bao peng	66485
+收视率第一	shou shi lv di yi	66438
+收视率调查	shou shi lv diao cha	66392
+收视率超高	shou shi lv chao gao	66345
+收视率造假	shou shi lv zao jia	66299
+日系二次元	ri xi er ci yuan	66252
+智能体重秤	zhi neng ti zhong cheng	66205
+最强打工人	zui qiang da gong ren	66159
+最高收视率	zui gao shou shi lv	66112
+有点仪式感	you dian yi shi gan	66066
+来开演唱会	lai kai yan chang hui	66019
+校园招聘会	xiao yuan zhao pin hui	65973
+橘洲音乐节	ju zhou yin yue jie	65926
+沙滩音乐节	sha tan yin yue jie	65879
+注重仪式感	zhu zhong yi shi gan	65833
+爵士音乐节	jue shi yin yue jie	65786
+电子音乐节	dian zi yin yue jie	65740
+电视收视率	dian shi shou shi lv	65693
+短视频上传	duan shi pin shang chuan	65647
+短视频传播	duan shi pin chuan bo	65600
+短视频宣传	duan shi pin xuan chuan	65553
+短视频行业	duan shi pin hang ye	65507
+社交恐惧症	she jiao kong ju zheng	65460
+笑果脱口秀	xiao guo tuo kou xiu	65414
+系列短视频	xi lie duan shi pin	65367
+线上脱口秀	xian shang tuo kou xiu	65321
+线下脱口秀	xian xia tuo kou xiu	65274
+网约车出行	wang yue che chu xing	65228
+网约车行业	wang yue che hang ye	65181
+脱口秀大会	tuo kou xiu da hui	65134
+脱口秀大王	tuo kou xiu da wang	65088
+脱口秀小会	tuo kou xiu xiao hui	65041
+节目收视率	jie mu shou shi lv	64995
+草莓音乐节	cao mei yin yue jie	64948
+西湖音乐节	xi hu yin yue jie	64902
+要有仪式感	yao you yi shi gan	64855
+论文查重率	lun wen cha chong lv	64808
+迷笛音乐节	mi di yin yue jie	64762
+长安音乐节	chang an yin yue jie	64715
+音乐创作者	yin yue chuang zuo zhe	64669
+音乐短视频	yin yue duan shi pin	64622
+音乐脱口秀	yin yue tuo kou xiu	64576
+音乐节演出	yin yue jie yan chu	64529
+音乐节现场	yin yue jie xian chang	64482
+首播收视率	shou bo shou shi lv	64436
+麦田音乐节	mai tian yin yue jie	64389
+发展数字经济	fa zhan shu zi jing ji	64343
+专科论文查重	zhuan ke lun wen cha chong	64296
+个人简历模板	ge ren jian li mu ban	64250
+共享单车行业	gong xiang dan che hang ye	64203
+共享经济模式	gong xiang jing ji mo shi	64156
+厦门旅游攻略	xia men lv you gong lve	64110
+县长直播带货	xian zhang zhi bo dai huo	64063
+口碑和收视率	kou bei he shou shi lv	64017
+弹性工作时间	tan xing gong zuo shi jian	63970
+收视率和口碑	shou shi lv he kou bei	63924
+收视率排行榜	shou shi lv pai hang bang	63877
+春季校园招聘	chun ji xiao yuan zhao pin	63831
+有点儿仪式感	you dian er yi shi gan	63784
+校园招聘信息	xiao yuan zhao pin xin xi	63737
+校园招聘活动	xiao yuan zhao pin huo dong	63691
+求职简历模板	qiu zhi jian li mu ban	63644
+疯狂多元宇宙	feng kuang duo yuan yu zhou	63598
+知网论文查重	zhi wang lun wen cha chong	63551
+社交媒体传播	she jiao mei ti chuan bo	63505
+秋季校园招聘	qiu ji xiao yuan zhao pin	63458
+科切拉音乐节	ke qie la yin yue jie	63411
+移动支付系统	yi dong zhi fu xi tong	63365
+系列视频教程	xi lie shi pin jiao cheng	63318
+网上购物系统	wang shang gou wu xi tong	63272
+网络游戏行业	wang luo you xi hang ye	63225
+网络直播行业	wang luo zhi bo hang ye	63179
+英文简历模板	ying wen jian li mu ban	63132
+论文查重服务	lun wen cha chong fu wu	63085
+论文查重系统	lun wen cha chong xi tong	63039
+论文查重要求	lun wen cha chong yao qiu	62992
+论文查重软件	lun wen cha chong ruan jian	62946
+跨境电商模式	kua jing dian shang mo shi	62899
+跨境电商系统	kua jing dian shang xi tong	62853
+跨境电商行业	kua jing dian shang hang ye	62806
+远程办公模式	yuan cheng ban gong mo shi	62760
+银行校园招聘	yin hang xiao yuan zhao pin	62713
+骑着共享单车	qi zhe gong xiang dan che	62666
+多巴胺受体	duo ba an shou ti	62620
+盐酸多巴胺	yan suan duo ba an	62573
+网络购物维权	wang luo gou wu wei quan	62527
+微信	wei xin	62480
+小品	xiao pin	62434
+相声	xiang sheng	62387
+手机	shou ji	62340
+电脑	dian nao	62294
+面试	mian shi	62247
+数码	shu ma	62201
+简历	jian li	62154
+咖啡	ka fei	62108
+小游戏	xiao you xi	62061
+数码相机	shu ma xiang ji	62014
+大酒店	da jiu dian	61968
+笔试	bi shi	61921
+手机短信	shou ji duan xin	61875
+旅游业	lv you ye	61828
+笔记本电脑	bi ji ben dian nao	61782
+旅游局	lv you ju	61735
+旅游者	lv you zhe	61689
+留学生	liu xue sheng	61642
+特价机票	te jia ji piao	61595
+奶茶	nai cha	61549
+动画片	dong hua pian	61502
+打折机票	da zhe ji piao	61456
+手机号码	shou ji hao ma	61409
+智能手机	zhi neng shou ji	61363
+旅游区	lv you qu	61316
+摄影师	she ying shi	61269
+手机号	shou ji hao	61223
+国际机票	guo ji ji piao	61176
+飞机票	fei ji piao	61130
+个人简历	ge ren jian li	61083
+免费电影	mian fei dian ying	61037
+旅游资源	lv you zi yuan	60990
+宠物资料	chong wu zi liao	60943
+玩游戏	wan you xi	60897
+装饰装修	zhuang shi zhuang xiu	60850
+电影院	dian ying yuan	60804
+谷子	gu zi	60757
+实习生	shi xi sheng	60711
+护肤品	hu fu pin	60664
+旅游景点	lv you jing dian	60617
+数码产品	shu ma chan pin	60571
+电脑网络	dian nao wang luo	60524
+留学人员	liu xue ren yuan	60478
+手机铃声	shou ji ling sheng	60431
+游戏规则	you xi gui ze	60385
+出国留学	chu guo liu xue	60338
+单机	dan ji	60292
+电影节	dian ying jie	60245
+酒店预订	jiu dian yu ding	60198
+电脑城	dian nao cheng	60152
+小电影	xiao dian ying	60105
+旅游网	lv you wang	60059
+宠物狗	chong wu gou	60012
+游戏机	you xi ji	59966
+旅游线路	lv you xian lu	59919
+电脑配件	dian nao pei jian	59872
+上热搜	shang re sou	59826
+手办	shou ban	59779
+网剧	wang ju	59733
+咖啡厅	ka fei ting	59686
+盲盒	mang he	59640
+相声演员	xiang sheng yan yuan	59593
+旅游车	lv you che	59546
+个人电脑	ge ren dian nao	59500
+游戏介绍	you xi jie shao	59453
+咖啡因	ka fei yin	59407
+手机用户	shou ji yong hu	59360
+中国风	zhong guo feng	59314
+面试官	mian shi guan	59267
+旅游服务	lv you fu wu	59221
+中国电影	zhong guo dian ying	59174
+摄影家	she ying jia	59127
+旅游景区	lv you jing qu	59081
+机票价格	ji piao jia ge	59034
+旅游市场	lv you shi chang	58988
+装修公司	zhuang xiu gong si	58941
+武侠小说	wu xia xiao shuo	58895
+自驾车	zi jia che	58848
+健身房	jian shen fang	58801
+旅游产品	lv you chan pin	58755
+低下头	di xia tou	58708
+生态旅游	sheng tai lv you	58662
+用手机	yong shou ji	58615
+旅游管理	lv you guan li	58569
+游戏币	you xi bi	58522
+面试时	mian shi shi	58475
+咖啡馆	ka fei guan	58429
+直播员	zhi bo yuan	58382
+摄影作品	she ying zuo pin	58336
+电脑维修	dian nao wei xiu	58289
+长篇小说	chang pian xiao shuo	58243
+自驾游	zi jia you	58196
+鬼谷子	gui gu zi	58150
+电影下载	dian ying xia zai	58103
+星级酒店	xing ji jiu dian	58056
+动画制作	dong hua zhi zuo	58010
+红色旅游	hong se lv you	57963
+手机市场	shou ji shi chang	57917
+数码摄像机	shu ma she xiang ji	57870
+酒店管理	jiu dian guan li	57824
+精装修	jing zhuang xiu	57777
+国内旅游	guo nei lv you	57730
+家居用品	jia ju yong pin	57684
+团购网	tuan gou wang	57637
+进入游戏	jin ru you xi	57591
+旅游产业	lv you chan ye	57544
+全民健身	quan min jian shen	57498
+微电脑	wei dian nao	57451
+旅游项目	lv you xiang mu	57404
+数码影像	shu ma ying xiang	57358
+说相声	shuo xiang sheng	57311
+手机品牌	shou ji pin pai	57265
+电影电视	dian ying dian shi	57218
+旅游企业	lv you qi ye	57172
+国际旅游	guo ji lv you	57125
+咖啡豆	ka fei dou	57078
+单机版	dan ji ban	57032
+手机电视	shou ji dian shi	56985
+婚纱摄影	hun sha she ying	56939
+家庭装修	jia ting zhuang xiu	56892
+旅行者	lv xing zhe	56846
+小说家	xiao shuo jia	56799
+旅游胜地	lv you sheng di	56753
+旅游开发	lv you kai fa	56706
+掌上电脑	zhang shang dian nao	56659
+现场直播	xian chang zhi bo	56613
+手机电影	shou ji dian ying	56566
+游戏玩家	you xi wan jia	56520
+宠物网	chong wu wang	56473
+电影公司	dian ying gong si	56427
+电脑公司	dian nao gong si	56380
+机票代理	ji piao dai li	56333
+装修材料	zhuang xiu cai liao	56287
+言情小说	yan qing xiao shuo	56240
+神州数码	shen zhou shu ma	56194
+游戏网	you xi wang	56147
+人才测评	ren cai ce ping	56101
+旅游城市	lv you cheng shi	56054
+旅游团	lv you tuan	56007
+数码照片	shu ma zhao pian	55961
+宾馆酒店	bin guan jiu dian	55914
+用电脑	yong dian nao	55868
+电脑系统	dian nao xi tong	55821
+旅游节	lv you jie	55775
+国产手机	guo chan shou ji	55728
+游戏下载	you xi xia zai	55682
+旅游行业	lv you hang ye	55635
+国际酒店	guo ji jiu dian	55588
+上海机票	shang hai ji piao	55542
+电脑操作	dian nao cao zuo	55495
+文化旅游	wen hua lv you	55449
+家居装修	jia ju zhuang xiu	55402
+摄影机	she ying ji	55356
+台式电脑	tai shi dian nao	55309
+智能家居	zhi neng jia ju	55262
+电脑技术	dian nao ji shu	55216
+动漫游戏	dong man you xi	55169
+旅游观光	lv you guan guang	55123
+数码设备	shu ma she bei	55076
+健身中心	jian shen zhong xin	55030
+实习记者	shi xi ji zhe	54983
+家居装饰	jia ju zhuang shi	54936
+相声界	xiang sheng jie	54890
+短篇小说	duan pian xiao shuo	54843
+数码单反	shu ma dan fan	54797
+酒店业	jiu dian ye	54750
+体育健身	ti yu jian shen	54704
+旅游信息	lv you xin xi	54657
+论文答辩	lun wen da bian	54611
+旅游活动	lv you huo dong	54564
+二手电脑	er shou dian nao	54517
+苹果电脑	ping guo dian nao	54471
+五星级酒店	wu xing ji jiu dian	54424
+求职简历	qiu zhi jian li	54378
+三维动画	san wei dong hua	54331
+出境旅游	chu jing lv you	54285
+动画效果	dong hua xiao guo	54238
+考研英语	kao yan ying yu	54191
+打开电脑	da kai dian nao	54145
+咖啡色	ka fei se	54098
+游戏娱乐	you xi yu le	54052
+旅游咨询	lv you zi xun	54005
+漫画家	man hua jia	53959
+健身器材	jian shen qi cai	53912
+游戏软件	you xi ruan jian	53865
+装修工程	zhuang xiu gong cheng	53819
+手机厂商	shou ji chang shang	53772
+休闲游戏	xiu xian you xi	53726
+咖啡店	ka fei dian	53679
+专兼职	zhuan jian zhi	53633
+豪华装修	hao hua zhuang xiu	53586
+乡村旅游	xiang cun lv you	53539
+数码摄影	shu ma she ying	53493
+游戏开发	you xi kai fa	53446
+游戏账号	you xi zhang hao	53400
+游戏画面	you xi hua mian	53353
+电脑硬件	dian nao ying jian	53307
+摄影器材	she ying qi cai	53260
+电子游戏	dian zi you xi	53214
+外出旅游	wai chu lv you	53167
+观光旅游	guan guang lv you	53120
+旅游经济	lv you jing ji	53074
+电脑培训	dian nao pei xun	53027
+室内装修	shi nei zhuang xiu	52981
+烘焙	hong bei	52934
+云南旅游	yun nan lv you	52888
+电脑软件	dian nao ruan jian	52841
+相声艺术	xiang sheng yi shu	52794
+打游戏	da you xi	52748
+旅游度假	lv you du jia	52701
+面试通知	mian shi tong zhi	52655
+综艺节目	zong yi jie mu	52608
+面试者	mian shi zhe	52562
+旅游商品	lv you shang pin	52515
+往返机票	wang fan ji piao	52468
+拍电影	pai dian ying	52422
+手机上网	shou ji shang wang	52375
+益智游戏	yi zhi you xi	52329
+机票预订	ji piao yu ding	52282
+网购	wang gou	52236
+南方周末	nan fang zhou mo	52189
+旅游饭店	lv you fan dian	52143
+旅游公司	lv you gong si	52096
+游戏点卡	you xi dian ka	52049
+美食网	mei shi wang	52003
+上周末	shang zhou mo	51956
+科幻小说	ke huan xiao shuo	51910
+实习基地	shi xi ji di	51863
+国际大酒店	guo ji da jiu dian	51817
+手机图片	shou ji tu pian	51770
+电影频道	dian ying pin dao	51723
+数码科技	shu ma ke ji	51677
+小品文	xiao pin wen	51630
+旅行家	lv xing jia	51584
+出国旅游	chu guo lv you	51537
+三星手机	san xing shou ji	51491
+咖啡屋	ka fei wu	51444
+手提电脑	shou ti dian nao	51397
+海外留学	hai wai liu xue	51351
+电影网	dian ying wang	51304
+兼职教授	jian zhi jiao shou	51258
+旅行团	lv xing tuan	51211
+酒店式公寓	jiu dian shi gong yu	51165
+酒店宾馆	jiu dian bin guan	51118
+手机电池	shou ji dian chi	51072
+电脑桌	dian nao zhuo	51025
+留学中介	liu xue zhong jie	50978
+旅游合同	lv you he tong	50932
+摄影爱好者	she ying ai hao zhe	50885
+手机制式	shou ji zhi shi	50839
+旅游业发展	lv you ye fa zhan	50792
+海南旅游	hai nan lv you	50746
+旅游文化	lv you wen hua	50699
+民主测评	min zhu ce ping	50652
+动画电影	dong hua dian ying	50606
+电脑报	dian nao bao	50559
+电影制片厂	dian ying zhi pian chang	50513
+家用电脑	jia yong dian nao	50466
+休闲旅游	xiu xian lv you	50420
+旅行车	lv xing che	50373
+游戏说明	you xi shuo ming	50326
+旅游休闲	lv you xiu xian	50280
+国内机票	guo nei ji piao	50233
+新装修	xin zhuang xiu	50187
+游戏公司	you xi gong si	50140
+机票查询	ji piao cha xun	50094
+美国电影	mei guo dian ying	50047
+摄影报道	she ying bao dao	50000

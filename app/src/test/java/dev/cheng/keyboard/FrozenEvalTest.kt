@@ -334,7 +334,7 @@ class FrozenEvalTest {
         reportLines += "| Lexicon queries / decode (max) | $maxQueries | <= 150 |"
         reportLines += "| JVM heap delta | ${String.format(Locale.ROOT, "%.2f", heapDeltaBytes / 1024.0 / 1024.0)} MB | <= 64 MB |"
         reportLines += "| Base lexicon rows | $baseRows | 693,192 |"
-        reportLines += "| Offline pack rows | ${composite.extraRows.size} | >= 200 |"
+        reportLines += "| Offline pack rows | ${composite.extraRows.size} | >= 9,000 |"
         reportLines += "| Pack assets | ${String.format(Locale.ROOT, "%.1f", packAssetBytes / 1024.0)} KB | <= 512 KB |"
         reportLines += "| Bundled dictionary assets | ${String.format(Locale.ROOT, "%.2f", dictAssetBytes / 1024.0 / 1024.0)} MB | <= 100 MB |"
         reportLines += "| User words cap | ${UserLearningPolicy.MAX_WORDS} | 600 |"
@@ -409,7 +409,7 @@ class FrozenEvalTest {
         assertTrue("Heap delta regressed: ${heapDeltaBytes / 1024.0 / 1024.0}MB", heapDeltaBytes <= 64L * 1024 * 1024)
         assertTrue("Pack asset budget exceeded: $packAssetBytes", packAssetBytes <= 512L * 1024)
         assertTrue("Bundled dictionary asset budget exceeded: $dictAssetBytes", dictAssetBytes <= 100L * 1024 * 1024)
-        assertTrue("Built-in pack rows too small: ${composite.extraRows.size}", composite.extraRows.size >= 200)
+        assertTrue("Built-in pack rows too small: ${composite.extraRows.size}", composite.extraRows.size >= 9_000)
         assertTrue("Expected 7 built-in packs, got $packFiles", packFiles == 7)
         assertEquals("User word cap drifted", 600, UserLearningPolicy.MAX_WORDS)
         assertEquals("User evidence cap drifted", 40, UserLearningPolicy.MAX_EVIDENCE)

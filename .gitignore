@@ -7,5 +7,6 @@ local.properties
 tools/cache/
 captures/
 tmp/
+__pycache__/
 *.apk
 *.aab
