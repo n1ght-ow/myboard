@@ -238,7 +238,11 @@ internal object ChineseLM {
         }
     }
 
-    fun associationHints(context: String, ngram: ChineseNgram = ChineseNgram.Empty): List<String> {
+    fun associationHints(
+        context: String,
+        ngram: ChineseNgram = ChineseNgram.Empty,
+        lm: BinaryLM = BinaryLM.Empty,
+    ): List<String> {
         if (context.isBlank()) return emptyList()
         val ctx = extractTrailingCjk(context.trim(), maxChars = 4)
         if (ctx.isEmpty()) return emptyList()
@@ -253,7 +257,15 @@ internal object ChineseLM {
                 }
             }
         }
-        // Hand-curated hints come first; the local phrase table fills unseen contexts.
+        // Real-corpus binary LM fills unseen contexts before legacy mined n-gram fallback.
+        if (out.size < 16 && !lm.isEmpty) {
+            for (hint in lm.nextWords(context, 16)) {
+                if (hint != ctx && seen.add(hint)) {
+                    out += hint
+                    if (out.size >= 16) return out
+                }
+            }
+        }
         if (out.size < 16) {
             for (hint in ngram.nextWords(context, 16)) {
                 if (hint != ctx && seen.add(hint)) {
@@ -266,9 +278,14 @@ internal object ChineseLM {
     }
 
     /** Bonus in effective score units for a candidate given the preceding Chinese context. */
-    fun contextBonus(context: String, text: String, ngram: ChineseNgram = ChineseNgram.Empty): Double {
+    fun contextBonus(
+        context: String,
+        text: String,
+        ngram: ChineseNgram = ChineseNgram.Empty,
+        lm: BinaryLM = BinaryLM.Empty,
+    ): Double {
         if (context.isEmpty() || text.isEmpty()) return 0.0
-        var bonus = bestCollocation(context, text, ngram)
+        var bonus = bestCollocation("", context, text, ngram, lm, exactPrev = false)
         val ctx = extractTrailingCjk(context, maxChars = 4)
         if (ctx.isNotEmpty()) {
             val last = ctx.last()
@@ -280,9 +297,28 @@ internal object ChineseLM {
     }
 
     /** Transition score used while composing sentences or abbreviated phrases. */
-    fun transitionBonus(prevText: String, nextText: String, ngram: ChineseNgram = ChineseNgram.Empty): Double {
+    fun transitionBonus(
+        prevText: String,
+        nextText: String,
+        ngram: ChineseNgram = ChineseNgram.Empty,
+        lm: BinaryLM = BinaryLM.Empty,
+    ): Double {
         if (prevText.isEmpty() || nextText.isEmpty()) return 0.0
-        return bestCollocation(prevText, nextText, ngram) + grammarTransition(prevText, nextText)
+        return bestCollocation("", prevText, nextText, ngram, lm, exactPrev = false) + grammarTransition(prevText, nextText)
+    }
+
+    /** 3-gram aware transition score for Viterbi sentence composition. */
+    fun transitionBonus(
+        prev2: String,
+        prev1: String,
+        nextText: String,
+        ngram: ChineseNgram = ChineseNgram.Empty,
+        lm: BinaryLM = BinaryLM.Empty,
+        fullPrevText: String = prev1,
+    ): Double {
+        if (prev1.isEmpty() || nextText.isEmpty()) return 0.0
+        return bestCollocation(prev2, prev1, nextText, ngram, lm, exactPrev = true) +
+            grammarTransition(fullPrevText, nextText)
     }
 
     /** Grammar score for de/地/得 inside a complete candidate sentence, in effective score units. */
@@ -323,10 +359,31 @@ internal object ChineseLM {
         return false
     }
 
-    private fun bestCollocation(prevText: String, nextText: String, ngram: ChineseNgram): Double {
-        val hand = collocationBonus(prevText, nextText)
+    private fun bestCollocation(
+        prev2: String,
+        prev1: String,
+        nextText: String,
+        ngram: ChineseNgram,
+        lm: BinaryLM,
+        exactPrev: Boolean,
+    ): Double {
+        val hand = collocationBonus(prev1, nextText)
+        if (!lm.isEmpty) {
+            val lmGain = if (exactPrev) {
+                lm.conditionalGain(prev2.ifEmpty { null }, prev1, nextText)
+            } else {
+                lm.bigramGain(prev1, nextText)
+            }
+            return when {
+                lmGain > 0.0 && hand > 0.0 -> maxOf(hand, lmGain) + 0.25 * minOf(hand, lmGain)
+                lmGain > 0.0 -> lmGain
+                hand > 0.0 -> hand
+                lmGain < 0.0 -> lmGain.coerceAtLeast(-0.6)
+                else -> 0.0
+            }
+        }
         if (ngram.size == 0) return hand
-        val weight = ngram.transition(prevText, nextText)
+        val weight = ngram.transition(prev1, nextText)
         if (weight <= 0.0) return hand
         val data = minOf(3.2, 0.45 + 0.62 * ln(1.0 + weight / 6.0))
         return maxOf(hand, data)

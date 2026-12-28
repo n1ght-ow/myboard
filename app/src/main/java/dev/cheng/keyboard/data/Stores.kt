@@ -37,6 +37,7 @@ object PrefKeys {
     val height = floatPreferencesKey("height")
     val haptic = booleanPreferencesKey("haptic")
     val fuzzy = booleanPreferencesKey("fuzzy")
+    val fuzzyPairs = stringPreferencesKey("fuzzy_pairs")
     val askModel = stringPreferencesKey("ask_model")
     val userEpoch = longPreferencesKey("user_epoch")
     val lexiconEpoch = longPreferencesKey("lexicon_epoch")
@@ -442,6 +443,7 @@ class UserStore(context: Context) : Closeable {
         db.execSQL("CREATE TABLE IF NOT EXISTS en (word TEXT PRIMARY KEY, freq INTEGER)")
         db.execSQL("CREATE TABLE IF NOT EXISTS zh_bigram (prev TEXT, next TEXT, count INTEGER, PRIMARY KEY(prev, next))")
         db.execSQL("CREATE TABLE IF NOT EXISTS en_bigram (prev TEXT, next TEXT, count INTEGER, PRIMARY KEY(prev, next))")
+        db.execSQL("CREATE TABLE IF NOT EXISTS zh_blocked (text TEXT PRIMARY KEY, created_at INTEGER NOT NULL DEFAULT 0)")
         migrateZhEvidence()
     }
 
@@ -580,22 +582,86 @@ class UserStore(context: Context) : Closeable {
         )
     }
 
+    fun loadBlockedZh(): List<String> {
+        val out = ArrayList<String>()
+        db.rawQuery("SELECT text FROM zh_blocked ORDER BY created_at DESC", null).use { cursor ->
+            while (cursor.moveToNext()) {
+                val text = cursor.getString(0)
+                if (!text.isNullOrBlank()) out += text
+            }
+        }
+        return out
+    }
+
+    fun saveBlockedZh(text: String, nowMs: Long = System.currentTimeMillis()) {
+        if (text.isBlank()) return
+        db.execSQL(
+            "INSERT OR REPLACE INTO zh_blocked (text, created_at) VALUES (?, ?)",
+            arrayOf<Any>(text, nowMs),
+        )
+    }
+
+    fun deleteBlockedZh(text: String) {
+        if (text.isBlank()) return
+        db.execSQL("DELETE FROM zh_blocked WHERE text = ?", arrayOf<Any>(text))
+    }
+
     fun clear() {
         db.execSQL("DELETE FROM zh")
         db.execSQL("DELETE FROM en")
         db.execSQL("DELETE FROM zh_bigram")
         db.execSQL("DELETE FROM en_bigram")
+        db.execSQL("DELETE FROM zh_blocked")
     }
 }
 
 fun installLexicon(context: Context): File? {
-    val tmp = File(context.filesDir, "lexicon.db.tmp")
+    val tmp = File(context.filesDir, "lexicon.bin.tmp")
     return try {
         val stamp = context.assets.open("dict/SOURCES.txt").bufferedReader().use { it.readText() }
-        val marker = File(context.filesDir, "lexicon.stamp")
-        val out = File(context.filesDir, "lexicon.db")
+        val marker = File(context.filesDir, "lexicon.bin.stamp")
+        val out = File(context.filesDir, "lexicon.bin")
+        // Remove legacy 96MB SQLite lexicon from earlier versions to reclaim storage.
+        runCatching {
+            val legacy = File(context.filesDir, "lexicon.db")
+            if (legacy.exists()) legacy.delete()
+            val legacyMarker = File(context.filesDir, "lexicon.stamp")
+            if (legacyMarker.exists()) legacyMarker.delete()
+            val legacyTmp = File(context.filesDir, "lexicon.db.tmp")
+            if (legacyTmp.exists()) legacyTmp.delete()
+        }
         if (!out.exists() || !marker.exists() || marker.readText() != stamp) {
-            context.assets.open("dict/lexicon.db").use { input ->
+            context.assets.open("dict/lexicon.bin").use { input ->
+                tmp.outputStream().use { output ->
+                    input.copyTo(output)
+                    output.flush()
+                    runCatching { output.fd.sync() }
+                }
+            }
+            if (!tmp.renameTo(out)) {
+                if (out.exists()) out.delete()
+                if (!tmp.renameTo(out)) {
+                    tmp.copyTo(out, overwrite = true)
+                    tmp.delete()
+                }
+            }
+            marker.writeText(stamp)
+        }
+        out
+    } catch (_: Exception) {
+        runCatching { if (tmp.exists()) tmp.delete() }
+        null
+    }
+}
+
+fun installLanguageModel(context: Context): File? {
+    val tmp = File(context.filesDir, "lm.bin.tmp")
+    return try {
+        val stamp = context.assets.open("dict/SOURCES.txt").bufferedReader().use { it.readText() }
+        val marker = File(context.filesDir, "lm.bin.stamp")
+        val out = File(context.filesDir, "lm.bin")
+        if (!out.exists() || !marker.exists() || marker.readText() != stamp) {
+            context.assets.open("dict/lm.bin").use { input ->
                 tmp.outputStream().use { output ->
                     input.copyTo(output)
                     output.flush()

@@ -28,13 +28,13 @@ import dev.cheng.keyboard.ai.parsePolishStream
 import dev.cheng.keyboard.data.MAX_PINNED_CLIPS
 import dev.cheng.keyboard.data.PrefKeys
 import dev.cheng.keyboard.data.Secrets
-import dev.cheng.keyboard.data.SqliteLexicon
 import dev.cheng.keyboard.data.UserStore
 import dev.cheng.keyboard.data.DictPackStore
 import dev.cheng.keyboard.data.decodeRecentClips
 import dev.cheng.keyboard.data.decodeRecentTokens
 import dev.cheng.keyboard.data.encodeRecentClips
 import dev.cheng.keyboard.data.encodeRecentTokens
+import dev.cheng.keyboard.data.installLanguageModel
 import dev.cheng.keyboard.data.installLexicon
 import dev.cheng.keyboard.data.mergeRecentClipLists
 import dev.cheng.keyboard.data.mergeRecentClips
@@ -42,12 +42,16 @@ import dev.cheng.keyboard.data.removeClip
 import dev.cheng.keyboard.data.settingsStore
 import dev.cheng.keyboard.data.themeMode
 import dev.cheng.keyboard.data.togglePinnedClip
+import dev.cheng.keyboard.engine.BinaryLM
+import dev.cheng.keyboard.engine.BinaryLexicon
+import dev.cheng.keyboard.engine.CachingLexicon
 import dev.cheng.keyboard.engine.ChineseNgram
 import dev.cheng.keyboard.engine.Cmd
 import dev.cheng.keyboard.engine.CompositeLexicon
 import dev.cheng.keyboard.engine.Decode
 import dev.cheng.keyboard.engine.EngineAct
 import dev.cheng.keyboard.engine.EngineState
+import dev.cheng.keyboard.engine.FuzzyConfig
 import dev.cheng.keyboard.engine.InputEngine
 import dev.cheng.keyboard.engine.LatinDecoder
 import dev.cheng.keyboard.engine.PinyinDecoder
@@ -134,6 +138,8 @@ internal fun EngineState.afterInputViewFinished(): EngineState = copy(
     associating = false,
     partialText = "",
     partialSyllables = "",
+    partialSegments = emptyList(),
+    rawCursor = -1,
     autoSpace = false,
     lastEnglishWord = null,
     undoAutocorrect = null,
@@ -173,7 +179,8 @@ class KeyboardController(
     @Volatile
     private var unlockedInitialized = false
     private val lexiconLock = Any()
-    private var openLexicon: SqliteLexicon? = null
+    private var openLexicon: BinaryLexicon? = null
+    private var openLm: BinaryLM? = null
     private val gesture = KeyGesture(slopPx = 16f, caseSlopPx = 24f, swipePx = 36f)
     private val calibrator = TouchCalibrator()
     private val snapshot = androidx.compose.runtime.mutableStateOf(UiState())
@@ -187,6 +194,7 @@ class KeyboardController(
     private var lastComposingSpan: EditorTextSpan? = null
     private var enter = dev.cheng.keyboard.model.EnterKind.Newline
     private var fuzzy = false
+    private var fuzzyConfig = FuzzyConfig.All
     private var askModel = MODEL_FLASH
     private var userEpoch = 0L
     private var lexiconEpoch = -1L
@@ -233,6 +241,7 @@ class KeyboardController(
         scope.launch {
             context.settingsStore.data.collectLatest { prefs ->
                 fuzzy = prefs[PrefKeys.fuzzy] == true
+                fuzzyConfig = FuzzyConfig.decode(prefs[PrefKeys.fuzzyPairs])
                 askModel = prefs[PrefKeys.askModel] ?: MODEL_FLASH
                 val epoch = prefs[PrefKeys.userEpoch] ?: 0L
                 if (epoch != userEpoch) {
@@ -332,12 +341,15 @@ class KeyboardController(
         dbExecutor.shutdown()
         runCatching { loaderExecutor.awaitTermination(300L, TimeUnit.MILLISECONDS) }
         runCatching { dbExecutor.awaitTermination(300L, TimeUnit.MILLISECONDS) }
-        val toClose = synchronized(lexiconLock) {
-            val current = openLexicon
+        val (toCloseLex, toCloseLm) = synchronized(lexiconLock) {
+            val lex = openLexicon
+            val model = openLm
             openLexicon = null
-            current
+            openLm = null
+            lex to model
         }
-        runCatching { toClose?.close() }
+        runCatching { toCloseLex?.close() }
+        runCatching { toCloseLm?.close() }
         runCatching { users?.close() }
         users = null
         bridge.hostPackage = null
@@ -376,6 +388,8 @@ class KeyboardController(
                 shift = ShiftState.Off,
                 partialText = "",
                 partialSyllables = "",
+                partialSegments = emptyList(),
+                rawCursor = -1,
                 autoSpace = false,
                 lastEnglishWord = null,
                 undoAutocorrect = null,
@@ -525,6 +539,8 @@ class KeyboardController(
             associating = false,
             partialText = "",
             partialSyllables = "",
+            partialSegments = emptyList(),
+            rawCursor = -1,
             autoSpace = false,
             undoAutocorrect = null,
             verbatimFirst = false,
@@ -646,6 +662,19 @@ class KeyboardController(
         dispatch(EngineAct.Pick(index), shown)
     }
 
+    fun undoPartialSegment() {
+        if (engineState.partialSegments.isEmpty()) return
+        if (state.haptic) haptic(HapticKind.Delete)
+        dispatch(EngineAct.UndoPartialSegment)
+    }
+
+    fun setPreeditCursor(preeditOffset: Int, preedit: String) {
+        if (engineState.language != Language.Chinese || engineState.raw.isEmpty()) return
+        val rawIndex = dev.cheng.keyboard.ime.ui.mapPreeditOffsetToRaw(preedit, preeditOffset, engineState.raw)
+        if (state.haptic) haptic(HapticKind.Step)
+        dispatch(EngineAct.SetRawCursor(rawIndex))
+    }
+
     fun pickTypingSuggestion(suggestion: TypingSuggestion) {
         val expected = typingSnapshot ?: return
         if (suggestion !in state.typingSuggestions || !canShowTypingSuggestions()) return
@@ -678,6 +707,8 @@ class KeyboardController(
             associating = false,
             partialText = "",
             partialSyllables = "",
+            partialSegments = emptyList(),
+            rawCursor = -1,
             autoSpace = false,
             undoAutocorrect = null,
             verbatimFirst = false,
@@ -720,9 +751,17 @@ class KeyboardController(
                 )
                 publish()
             }
+            if (removed) flashNote("已移除「$text」")
         } else {
             removed = pinyin.forget(text)
-            scope.launch(db) { users?.deleteZh(text) }
+            if (removed) {
+                scope.launch(db) { users?.deleteZh(text) }
+                flashNote("已移除「$text」")
+            } else if (text.codePointCount(0, text.length) >= 2 && pinyin.blockWord(text)) {
+                removed = true
+                scope.launch(db) { users?.saveBlockedZh(text) }
+                flashNote("已屏蔽「$text」")
+            }
             if (engineState.raw.isNotEmpty()) {
                 candidateRaw = ""
                 requestPinyin(engineState.raw)
@@ -732,7 +771,6 @@ class KeyboardController(
             }
         }
         if (removed && state.haptic) haptic(HapticKind.Delete)
-        if (removed) flashNote("已移除「$text」")
     }
 
     fun toggleExpanded() {
@@ -1717,6 +1755,8 @@ class KeyboardController(
             associating = false,
             partialText = "",
             partialSyllables = "",
+            partialSegments = emptyList(),
+            rawCursor = -1,
             autoSpace = false,
             undoAutocorrect = null,
             verbatimFirst = false,
@@ -1737,6 +1777,8 @@ class KeyboardController(
             EngineAct.Backspace,
             EngineAct.BackspaceWord,
             EngineAct.ClearInput,
+            EngineAct.UndoPartialSegment,
+            is EngineAct.SetRawCursor,
             is EngineAct.Direct,
             is EngineAct.Paste,
             is EngineAct.MoveCursor,
@@ -1837,7 +1879,7 @@ class KeyboardController(
         } else {
             runCatching {
                 runBlocking {
-                    withTimeoutOrNull(80L) { request.result.await() }
+                    withTimeoutOrNull(200L) { request.result.await() }
                 }
             }.getOrNull()
         } ?: return
@@ -1848,13 +1890,14 @@ class KeyboardController(
     private fun decodePinyin(raw: String): PinyinRequest {
         val current = ++token
         val useFuzzy = fuzzy
+        val activeFuzzyConfig = if (useFuzzy) fuzzyConfig else FuzzyConfig.None
         val ctx = engineState.lastChineseContext + engineState.partialText
         val hints = if (engineState.uriOrEmail) emptyList() else engineState.touchHints
         val samples = if (engineState.uriOrEmail) emptyList() else engineState.touchSamples
         val result = scope.async(db) {
-            pinyin.decode(raw, useFuzzy, ctx, hints, samples) {
+            pinyin.decode(raw, useFuzzy, ctx, hints, samples, {
                 if (current != token) throw CancellationException("Pinyin input changed")
-            }
+            }, activeFuzzyConfig)
         }
         return PinyinRequest(current, result).also { pinyinRequest = it }
     }
@@ -1898,45 +1941,55 @@ class KeyboardController(
                 PoetryIndex.parse(reader.readText())
             }
         }.getOrDefault(PoetryIndex.Empty)
-        fresh.ngram = runCatching {
-            val stream = runCatching { context.assets.open("dict/ngrams.tsv") }
-                .getOrElse { GZIPInputStream(context.assets.open("dict/ngrams.tsv.gz")) }
-            stream.bufferedReader(Charsets.UTF_8).use { reader ->
-                ChineseNgram.parse(reader.lineSequence())
-            }
-        }.getOrDefault(ChineseNgram.Empty)
+        val lmFile = installLanguageModel(context)
+        val openedLm = if (lmFile != null) runCatching { BinaryLM.open(lmFile) }.getOrNull() else null
+        if (openedLm != null) fresh.lm = openedLm
         val file = installLexicon(context)
-        var openedSqlite: SqliteLexicon? = null
+        var openedBinary: BinaryLexicon? = null
         if (file != null) {
-            val sqlite = SQLiteDatabase.openDatabase(file.path, null, SQLiteDatabase.OPEN_READONLY)
-            val baseLexicon = SqliteLexicon(sqlite)
-            openedSqlite = baseLexicon
-            val disabled = runCatching {
-                val prefs = context.settingsStore.data.first()
-                DictPackStore.disabledSet(prefs[PrefKeys.disabledPacks])
-            }.getOrDefault(emptySet())
-            val packs = DictPackStore.loadAll(context, syllables)
-            val packRows = DictPackStore.enabledRows(packs, disabled)
-            fresh.lexicon = if (packRows.isEmpty()) baseLexicon else CompositeLexicon(baseLexicon, packRows)
+            val binary = runCatching { BinaryLexicon.open(file) }.getOrNull()
+            if (binary != null) {
+                openedBinary = binary
+                val disabled = runCatching {
+                    val prefs = context.settingsStore.data.first()
+                    DictPackStore.disabledSet(prefs[PrefKeys.disabledPacks])
+                }.getOrDefault(emptySet())
+                val packs = DictPackStore.loadAll(context, syllables)
+                val packRows = DictPackStore.enabledRows(packs, disabled)
+                val layered = if (packRows.isEmpty()) binary else CompositeLexicon(binary, packRows)
+                fresh.lexicon = CachingLexicon(layered)
+            }
         }
         val store = users
         if (store != null) {
             fresh.loadUserEntries(runCatching { store.loadZhEntries() }.getOrDefault(emptyList()))
             fresh.loadUserBigrams(runCatching { store.loadZhBigrams() }.getOrDefault(emptyList()))
+            fresh.loadBlockedWords(runCatching { store.loadBlockedZh() }.getOrDefault(emptyList()))
         }
-        val previousLexicon = if (openedSqlite != null) {
-            synchronized(lexiconLock) {
-                val prev = openLexicon
-                openLexicon = openedSqlite
-                prev
+        val (previousLexicon, previousLm) = synchronized(lexiconLock) {
+            val prevLex = if (openedBinary != null) {
+                val p = openLexicon
+                openLexicon = openedBinary
+                p
+            } else {
+                null
             }
-        } else {
-            null
+            val prevLm = if (openedLm != null) {
+                val p = openLm
+                openLm = openedLm
+                p
+            } else {
+                null
+            }
+            prevLex to prevLm
         }
         pinyin = fresh
         dictionariesReady = true
-        if (previousLexicon != null) {
-            scope.launch(db) { previousLexicon.close() }
+        if (previousLexicon != null || previousLm != null) {
+            scope.launch(db) {
+                previousLexicon?.close()
+                previousLm?.close()
+            }
         }
         runCatching {
             val stream = runCatching { context.assets.open("dict/english.tsv") }
@@ -1962,10 +2015,12 @@ class KeyboardController(
         scope.launch(db) {
             val zh = runCatching { store.loadZhEntries() }.getOrDefault(emptyList())
             val zhBigrams = runCatching { store.loadZhBigrams() }.getOrDefault(emptyList())
+            val zhBlocked = runCatching { store.loadBlockedZh() }.getOrDefault(emptyList())
             val en = runCatching { store.loadEn() }.getOrDefault(emptyList())
             val enBigrams = runCatching { store.loadEnBigrams() }.getOrDefault(emptyList())
             pinyin.loadUserEntries(zh)
             pinyin.loadUserBigrams(zhBigrams)
+            pinyin.loadBlockedWords(zhBlocked)
             latin.loadUser(en)
             latin.loadUserBigrams(enBigrams)
             withContext(Dispatchers.Main) {

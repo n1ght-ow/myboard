@@ -170,7 +170,7 @@ class FrozenEvalTest {
         val decoder = PinyinDecoder(env.syllables).also {
             it.lexicon = counting
             it.latin = env.latin
-            it.ngram = env.ngram
+            it.lm = env.lm
         }
 
         // Warm up JIT and decoder internal caches before measuring latency/memory.
@@ -252,18 +252,18 @@ class FrozenEvalTest {
         val packAssetBytes = resolveAsset("dict/packs").listFiles()
             ?.filter { it.isFile && it.name.endsWith(".tsv") }
             ?.sumOf { it.length() } ?: 0L
-        val lexiconBytes = resolveAsset("dict/lexicon.db").length()
-        val ngramBytes = resolveAsset("dict/ngrams.tsv.gz").length()
+        val lexiconBytes = resolveAsset("dict/lexicon.bin").length()
+        val lmBytes = resolveAsset("dict/lm.bin").length()
         val englishBytes = resolveAsset("dict/english.tsv.gz").length()
         val syllableBytes = resolveAsset("dict/syllables.txt").length()
-        val dictAssetBytes = lexiconBytes + ngramBytes + englishBytes + syllableBytes + packAssetBytes
+        val dictAssetBytes = lexiconBytes + lmBytes + englishBytes + syllableBytes + packAssetBytes
 
         val reportLines = ArrayList<String>()
         val tsvLines = ArrayList<String>()
         reportLines += "# Frozen Multi-Domain Evaluation Report"
         reportLines += ""
         reportLines += "- Evaluation set: `app/src/test/resources/eval/frozen_eval.tsv` (v1)"
-        reportLines += "- Decoder: `PinyinDecoder` (fuzzy=false) + `ChineseNgram` + `LatinDecoder` + `CompositeLexicon`"
+        reportLines += "- Decoder: `PinyinDecoder` (fuzzy=false) + `BinaryLM` + `LatinDecoder` + `CompositeLexicon`"
         reportLines += "- Enabled packs: $packFiles built-in packs, ${composite.extraRows.size} rows"
         reportLines += "- Lexicon rows: base $baseRows + pack ${composite.extraRows.size} = ${baseRows + composite.extraRows.size}"
         reportLines += "- Cases: $total across ${domains.size} domains"
@@ -333,11 +333,11 @@ class FrozenEvalTest {
         reportLines += "| Lexicon queries / decode (avg) | ${String.format(Locale.ROOT, "%.2f", avgQueries)} | <= 40.00 |"
         reportLines += "| Lexicon queries / decode (max) | $maxQueries | <= 150 |"
         reportLines += "| JVM heap delta | ${String.format(Locale.ROOT, "%.2f", heapDeltaBytes / 1024.0 / 1024.0)} MB | <= 64 MB |"
-        reportLines += "| Base lexicon rows | $baseRows | 693,192 |"
+        reportLines += "| Base lexicon rows | $baseRows | >= 700,000 |"
         reportLines += "| Offline pack rows | ${composite.extraRows.size} | >= 9,000 |"
         reportLines += "| Pack assets | ${String.format(Locale.ROOT, "%.1f", packAssetBytes / 1024.0)} KB | <= 512 KB |"
-        reportLines += "| Bundled dictionary assets | ${String.format(Locale.ROOT, "%.2f", dictAssetBytes / 1024.0 / 1024.0)} MB | <= 100 MB |"
-        reportLines += "| User words cap | ${UserLearningPolicy.MAX_WORDS} | 600 |"
+        reportLines += "| Bundled dictionary assets | ${String.format(Locale.ROOT, "%.2f", dictAssetBytes / 1024.0 / 1024.0)} MB | <= 35 MB |"
+        reportLines += "| User words cap | ${UserLearningPolicy.MAX_WORDS} | 2000 |"
         reportLines += "| User evidence cap | ${UserLearningPolicy.MAX_EVIDENCE} | 40 |"
         reportLines += "| Bigram next-per-key cap | ${UserLearningPolicy.MAX_BIGRAM_NEXT_PER_KEY} | 12 |"
         reportLines += "| Bigram key cap | ${UserLearningPolicy.MAX_BIGRAM_KEYS} | 4,096 |"
@@ -381,7 +381,7 @@ class FrozenEvalTest {
         println("Frozen eval per-case TSV: ${tsv.absolutePath}")
 
         // Calibrated guardrails (updated after baseline measurement).
-        assertEquals(693_192, baseRows)
+        assertTrue("Expected at least 700,000 base lexicon rows, got $baseRows", baseRows >= 700_000)
         assertTrue("Frozen set should have at least 120 cases, got $total", total >= 120)
         assertTrue("Frozen set should cover at least 8 domains, got ${domains.size}", domains.size >= 8)
         assertEquals("Frozen raw inputs must be unique", total, cases.map { it.raw }.toSet().size)
@@ -408,10 +408,10 @@ class FrozenEvalTest {
         assertTrue("Decode P95 latency regressed: ${p95}ms", p95 <= 10.0)
         assertTrue("Heap delta regressed: ${heapDeltaBytes / 1024.0 / 1024.0}MB", heapDeltaBytes <= 64L * 1024 * 1024)
         assertTrue("Pack asset budget exceeded: $packAssetBytes", packAssetBytes <= 512L * 1024)
-        assertTrue("Bundled dictionary asset budget exceeded: $dictAssetBytes", dictAssetBytes <= 100L * 1024 * 1024)
+        assertTrue("Bundled dictionary asset budget exceeded: $dictAssetBytes", dictAssetBytes <= 35L * 1024 * 1024)
         assertTrue("Built-in pack rows too small: ${composite.extraRows.size}", composite.extraRows.size >= 9_000)
         assertTrue("Expected 7 built-in packs, got $packFiles", packFiles == 7)
-        assertEquals("User word cap drifted", 600, UserLearningPolicy.MAX_WORDS)
+        assertEquals("User word cap drifted", 2_000, UserLearningPolicy.MAX_WORDS)
         assertEquals("User evidence cap drifted", 40, UserLearningPolicy.MAX_EVIDENCE)
         assertEquals("Bigram next-per-key cap drifted", 12, UserLearningPolicy.MAX_BIGRAM_NEXT_PER_KEY)
         assertEquals("Bigram key cap drifted", 4096, UserLearningPolicy.MAX_BIGRAM_KEYS)

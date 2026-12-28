@@ -9,6 +9,14 @@ import dev.cheng.keyboard.model.Pending
 import dev.cheng.keyboard.model.ShiftState
 import dev.cheng.keyboard.model.TouchSample
 
+data class PartialSegment(
+    val text: String,
+    val syllables: String,
+    val rawChunk: String,
+    val touchHints: List<String> = emptyList(),
+    val touchSamples: List<TouchSample?> = emptyList(),
+)
+
 data class EngineState(
     val language: Language = Language.Chinese,
     val shift: ShiftState = ShiftState.Off,
@@ -21,6 +29,8 @@ data class EngineState(
     val page: KeyboardPage = KeyboardPage.Letters,
     val partialText: String = "",
     val partialSyllables: String = "",
+    val partialSegments: List<PartialSegment> = emptyList(),
+    val rawCursor: Int = -1,
     val autoSpace: Boolean = false,
     val lastEnglishWord: String? = null,
     val undoAutocorrect: Pair<String, Int>? = null,
@@ -70,6 +80,8 @@ sealed interface EngineAct {
     data object CloseSymbols : EngineAct
     data class Pick(val index: Int) : EngineAct
     data class Candidates(val preedit: String, val items: List<Candidate>) : EngineAct
+    data object UndoPartialSegment : EngineAct
+    data class SetRawCursor(val index: Int) : EngineAct
     data object ClearInput : EngineAct
 }
 
@@ -126,6 +138,15 @@ class InputEngine(private val latin: LatinDecoder) {
                     candidates = act.items,
                 ),
             )
+            EngineAct.UndoPartialSegment -> undoPartialSegment(state)
+            is EngineAct.SetRawCursor -> {
+                if (state.language != Language.Chinese || state.raw.isEmpty()) {
+                    EngineStep(state)
+                } else {
+                    val nextCursor = if (act.index in 0 until state.raw.length) act.index else -1
+                    EngineStep(state.copy(rawCursor = nextCursor))
+                }
+            }
             EngineAct.ClearInput -> EngineStep(
                 state.copy(
                     raw = "",
@@ -134,6 +155,8 @@ class InputEngine(private val latin: LatinDecoder) {
                     associating = false,
                     partialText = "",
                     partialSyllables = "",
+                    partialSegments = emptyList(),
+                    rawCursor = -1,
                     autoSpace = false,
                     lastEnglishWord = null,
                     undoAutocorrect = null,
@@ -186,19 +209,29 @@ class InputEngine(private val latin: LatinDecoder) {
                     val shift = if (state.shift == ShiftState.Once) ShiftState.Off else state.shift
                     return committed.copy(state = committed.state.copy(shift = shift))
                 }
-                val raw = state.raw + base
+                val cursor = if (state.rawCursor in 0..state.raw.length) state.rawCursor else state.raw.length
+                val raw = state.raw.substring(0, cursor) + base + state.raw.substring(cursor)
+                val letterIdx = state.raw.substring(0, cursor).count { it in 'a'..'z' || it in 'A'..'Z' }
                 val hint = if (state.uriOrEmail) "" else act.neighbors
                 val sample = if (state.uriOrEmail) null else act.sample
+                val nextHints = state.touchHints.toMutableList().also { list ->
+                    list.add(letterIdx.coerceIn(0, list.size), hint)
+                }
+                val nextSamples = state.touchSamples.toMutableList().also { list ->
+                    list.add(letterIdx.coerceIn(0, list.size), sample)
+                }
+                val nextCursor = if (state.rawCursor in 0 until state.raw.length) cursor + 1 else -1
                 return EngineStep(
                     state.copy(
                         raw = raw,
                         preedit = raw,
+                        rawCursor = nextCursor,
                         associating = false,
                         candidates = emptyList(),
                         autoSpace = false,
                         undoAutocorrect = null,
-                        touchHints = state.touchHints + hint,
-                        touchSamples = state.touchSamples + sample,
+                        touchHints = nextHints,
+                        touchSamples = nextSamples,
                     ),
                     listOf(Cmd.Compose(raw)),
                     pending = Pending.Pinyin,
@@ -271,6 +304,8 @@ class InputEngine(private val latin: LatinDecoder) {
                 candidates = emptyList(),
                 partialText = "",
                 partialSyllables = "",
+                partialSegments = emptyList(),
+                rawCursor = -1,
                 autoSpace = false,
                 undoAutocorrect = null,
                 lastChineseContext = updatedContext,
@@ -314,6 +349,8 @@ class InputEngine(private val latin: LatinDecoder) {
             shift = shift,
             partialText = "",
             partialSyllables = "",
+            partialSegments = emptyList(),
+            rawCursor = -1,
             autoSpace = false,
             lastEnglishWord = null,
             undoAutocorrect = null,
@@ -416,6 +453,8 @@ class InputEngine(private val latin: LatinDecoder) {
                             associating = true,
                             partialText = "",
                             partialSyllables = "",
+                            partialSegments = emptyList(),
+                            rawCursor = -1,
                             lastChineseContext = "",
                             touchHints = emptyList(),
                             touchSamples = emptyList(),
@@ -445,6 +484,8 @@ class InputEngine(private val latin: LatinDecoder) {
                 state.copy(
                     partialText = "",
                     partialSyllables = "",
+                    partialSegments = emptyList(),
+                    rawCursor = -1,
                     lastChineseContext = "",
                     touchHints = emptyList(),
                     touchSamples = emptyList(),
@@ -535,6 +576,10 @@ class InputEngine(private val latin: LatinDecoder) {
                 )
             }
             if (state.language == Language.Chinese && state.partialText.isNotEmpty()) {
+                val lastSeg = state.partialSegments.lastOrNull()
+                if (lastSeg != null && state.partialText.endsWith(lastSeg.text)) {
+                    return undoPartialSegment(state)
+                }
                 val (partialText, partialSyllables) = dropLastCommittedChar(state.partialText, state.partialSyllables)
                 return EngineStep(
                     state.copy(
@@ -543,6 +588,8 @@ class InputEngine(private val latin: LatinDecoder) {
                         preedit = "",
                         partialText = partialText,
                         partialSyllables = partialSyllables,
+                        partialSegments = emptyList(),
+                        rawCursor = -1,
                         autoSpace = false,
                         undoAutocorrect = null,
                         verbatimFirst = false,
@@ -569,17 +616,28 @@ class InputEngine(private val latin: LatinDecoder) {
                 listOf(Cmd.DeleteOne),
             )
         }
-        val droppedChar = state.raw.last()
-        val raw = state.raw.dropLast(1)
+        val inMiddle = state.language == Language.Chinese && state.rawCursor in 0 until state.raw.length
+        if (inMiddle && state.rawCursor == 0) {
+            return if (state.partialSegments.isNotEmpty() && state.partialText.endsWith(state.partialSegments.last().text)) {
+                undoPartialSegment(state)
+            } else {
+                EngineStep(state)
+            }
+        }
+        val droppedChar = if (inMiddle) state.raw[state.rawCursor - 1] else state.raw.last()
+        val raw = if (inMiddle) state.raw.removeRange(state.rawCursor - 1, state.rawCursor) else state.raw.dropLast(1)
+        val nextCursor = if (inMiddle) state.rawCursor - 1 else -1
         if (raw.isEmpty()) {
             return EngineStep(
                 state.copy(
                     raw = "",
                     preedit = "",
+                    rawCursor = -1,
                     candidates = emptyList(),
                     associating = false,
                     partialText = if (state.language == Language.Chinese) state.partialText else "",
                     partialSyllables = if (state.language == Language.Chinese) state.partialSyllables else "",
+                    partialSegments = if (state.language == Language.Chinese) state.partialSegments else emptyList(),
                     autoSpace = false,
                     undoAutocorrect = null,
                     verbatimFirst = false,
@@ -589,8 +647,19 @@ class InputEngine(private val latin: LatinDecoder) {
                 listOf(Cmd.ClearCompose),
             )
         }
-        val nextHints = if (droppedChar == '\'') state.touchHints else state.touchHints.dropLast(1)
-        val nextSamples = if (droppedChar == '\'') state.touchSamples else state.touchSamples.dropLast(1)
+        val nextHints: List<String>
+        val nextSamples: List<TouchSample?>
+        if (droppedChar == '\'') {
+            nextHints = state.touchHints
+            nextSamples = state.touchSamples
+        } else if (inMiddle) {
+            val dropLetterIdx = state.raw.substring(0, state.rawCursor - 1).count { it in 'a'..'z' || it in 'A'..'Z' }
+            nextHints = state.touchHints.toMutableList().also { if (dropLetterIdx in it.indices) it.removeAt(dropLetterIdx) }
+            nextSamples = state.touchSamples.toMutableList().also { if (dropLetterIdx in it.indices) it.removeAt(dropLetterIdx) }
+        } else {
+            nextHints = state.touchHints.dropLast(1)
+            nextSamples = state.touchSamples.dropLast(1)
+        }
         if (state.language == Language.English) {
             return EngineStep(
                 state.copy(
@@ -616,6 +685,7 @@ class InputEngine(private val latin: LatinDecoder) {
             state.copy(
                 raw = raw,
                 preedit = raw,
+                rawCursor = nextCursor,
                 candidates = emptyList(),
                 associating = false,
                 touchHints = nextHints,
@@ -720,6 +790,8 @@ class InputEngine(private val latin: LatinDecoder) {
                     associating = false,
                     partialText = "",
                     partialSyllables = "",
+                    partialSegments = emptyList(),
+                    rawCursor = -1,
                     lastChineseContext = "",
                     touchHints = emptyList(),
                     touchSamples = emptyList(),
@@ -902,16 +974,32 @@ class InputEngine(private val latin: LatinDecoder) {
             } else {
                 ""
             }
+            val consumedLen = (state.raw.length - rest.length).coerceIn(0, state.raw.length)
+            val consumedChunk = state.raw.substring(0, consumedLen)
             val remainLetters = rest.count { it in 'a'..'z' || it in 'A'..'Z' }
+            val consumedLetters = (state.touchHints.size - remainLetters).coerceIn(0, state.touchHints.size)
+            val nextPartialSegments = if (item.syllables.isNotBlank() && consumedChunk.isNotEmpty()) {
+                state.partialSegments + PartialSegment(
+                    text = item.text,
+                    syllables = item.syllables,
+                    rawChunk = consumedChunk,
+                    touchHints = state.touchHints.take(consumedLetters),
+                    touchSamples = state.touchSamples.take(consumedLetters),
+                )
+            } else {
+                emptyList()
+            }
             cmds += Cmd.Compose(rest)
             return EngineStep(
                 state.copy(
                     raw = rest,
                     preedit = rest,
+                    rawCursor = -1,
                     candidates = emptyList(),
                     associating = false,
                     partialText = nextPartialText,
                     partialSyllables = nextPartialSyl,
+                    partialSegments = nextPartialSegments,
                     touchHints = state.touchHints.takeLast(remainLetters),
                     touchSamples = state.touchSamples.takeLast(remainLetters),
                 ),
@@ -1059,11 +1147,40 @@ class InputEngine(private val latin: LatinDecoder) {
         ) to listOf(Cmd.Commit(resolved))
     }
 
-    private fun separate(state: EngineState): EngineStep {
-        if (state.raw.endsWith("'")) return EngineStep(state)
-        val raw = state.raw + "'"
+    private fun undoPartialSegment(state: EngineState): EngineStep {
+        val seg = state.partialSegments.lastOrNull() ?: return EngineStep(state)
+        if (!state.partialText.endsWith(seg.text)) return EngineStep(state)
+        val remainingSegs = state.partialSegments.dropLast(1)
+        val nextPartialText = state.partialText.removeSuffix(seg.text)
+        val nextPartialSyl = if (nextPartialText.isEmpty()) "" else remainingSegs.joinToString(" ") { it.syllables }
+        val restoredRaw = seg.rawChunk + state.raw
+        val restoredHints = seg.touchHints + state.touchHints
+        val restoredSamples = seg.touchSamples + state.touchSamples
         return EngineStep(
-            state.copy(raw = raw, preedit = raw, associating = false, candidates = emptyList()),
+            state.copy(
+                raw = restoredRaw,
+                preedit = restoredRaw,
+                rawCursor = -1,
+                candidates = emptyList(),
+                associating = false,
+                partialText = nextPartialText,
+                partialSyllables = nextPartialSyl,
+                partialSegments = remainingSegs,
+                touchHints = restoredHints,
+                touchSamples = restoredSamples,
+            ),
+            listOf(Cmd.DeleteCount(seg.text.length), Cmd.Compose(restoredRaw)),
+            pending = Pending.Pinyin,
+        )
+    }
+
+    private fun separate(state: EngineState): EngineStep {
+        val cursor = if (state.rawCursor in 0..state.raw.length) state.rawCursor else state.raw.length
+        if (cursor > 0 && state.raw[cursor - 1] == '\'') return EngineStep(state)
+        val raw = state.raw.substring(0, cursor) + "'" + state.raw.substring(cursor)
+        val nextCursor = if (state.rawCursor in 0 until state.raw.length) cursor + 1 else -1
+        return EngineStep(
+            state.copy(raw = raw, preedit = raw, rawCursor = nextCursor, associating = false, candidates = emptyList()),
             listOf(Cmd.Compose(raw)),
             pending = Pending.Pinyin,
         )

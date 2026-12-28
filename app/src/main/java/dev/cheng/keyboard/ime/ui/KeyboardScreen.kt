@@ -267,7 +267,7 @@ private fun displayBottomPad(context: android.content.Context, density: androidx
     return if (px > 0) with(density) { px.toDp() } else 24.dp
 }
 
-private val ToolbarHeight = 46.dp
+internal val ToolbarHeight = 46.dp
 
 private fun keyHeight(widthDp: Int, smallestDp: Int, orientation: Int, scale: Float): Dp {
     val tablet = smallestDp >= 600
@@ -299,103 +299,12 @@ private fun Toolbar(
         }
         return
     }
-    val preedit = state.engine.preedit.ifBlank { state.engine.raw }
-    val toolbarHeight = with(LocalDensity.current) {
-        maxOf(ToolbarHeight, 13.sp.toDp() + 20.sp.toDp() + 10.dp)
-    }
-    Column(Modifier.fillMaxWidth().height(toolbarHeight).padding(horizontal = 8.dp)) {
-        if (preedit.isNotEmpty()) {
-            Text(
-                preedit,
-                color = palette.accent,
-                fontSize = 11.sp,
-                lineHeight = 13.sp,
-                fontWeight = FontWeight.Medium,
-                maxLines = 1,
-                modifier = Modifier.padding(start = 6.dp, top = 2.dp),
-            )
-        }
-        val candidateScroll = rememberLazyListState()
-        val suggestionScrollKey = if (state.typingSuggestions.isEmpty()) {
-            null
-        } else {
-            typingSuggestionScrollKey(state.engine.raw, state.engine.preedit, state.typingSuggestions)
-        }
-        LaunchedEffect(
-            state.engine.raw,
-            state.engine.candidates.firstOrNull()?.text,
-            suggestionScrollKey,
-        ) {
-            candidateScroll.scrollToItem(0)
-        }
-        Row(
-            Modifier.weight(1f),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            LazyRow(
-                Modifier.weight(1f),
-                state = candidateScroll,
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
-                val primaryCandidateFirst =
-                    state.engine.candidates.isNotEmpty() &&
-                        state.typingSuggestions.any { it.kind == TypingAssistKind.DateTime }
-                if (primaryCandidateFirst) {
-                    item { CandidateChip(state, palette, controller, 0) }
-                }
-                items(state.typingSuggestions) { suggestion ->
-                    TypingSuggestionChip(suggestion, palette, controller)
-                }
-                val candidateOffset = if (primaryCandidateFirst) 1 else 0
-                items(state.engine.candidates.size - candidateOffset) { offset ->
-                    CandidateChip(state, palette, controller, offset + candidateOffset)
-                }
-            }
-            if (state.engine.candidates.isNotEmpty()) {
-                Box(
-                    Modifier
-                        .padding(start = 4.dp)
-                        .size(width = 34.dp, height = 30.dp)
-                        .clip(RoundedCornerShape(10.dp))
-                        .background(if (state.expanded) palette.accentSoft else palette.funcKey.copy(alpha = 0.7f))
-                        .semantics {
-                            contentDescription = if (state.expanded) "收起候选词" else "展开候选词"
-                            role = Role.Button
-                        }
-                        .clickable(onClick = controller::toggleExpanded)
-                        .padding(horizontal = 6.dp),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    DismissIcon(
-                        if (state.expanded) palette.accent else palette.icon,
-                        Modifier.size(16.dp).rotate(if (state.expanded) 180f else 0f),
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun CandidateChip(state: UiState, palette: Palette, controller: KeyboardController, index: Int) {
-    val shown = displayCandidateText(state, state.engine.candidates[index])
-    val primary = index == 0 && !state.engine.associating
-    Text(
-        shown,
-        color = if (primary) palette.accent else palette.label,
-        fontSize = 16.sp,
-        lineHeight = 20.sp,
-        fontWeight = if (primary) FontWeight.SemiBold else FontWeight.Normal,
-        maxLines = 1,
-        modifier = Modifier
-            .clip(RoundedCornerShape(10.dp))
-            .background(if (primary) palette.accentSoft else Color.Transparent)
-            .candidateTap(
-                onClick = { controller.pick(state.engine, index) },
-                onLongClick = { controller.forgetCandidate(state.engine, index) },
-            )
-            .padding(horizontal = 10.dp, vertical = 3.dp),
+    CandidateStrip(
+        state = state,
+        palette = palette,
+        controller = controller,
+        typingSuggestionScrollKeyOf = ::typingSuggestionScrollKey,
+        typingSuggestionChip = { suggestion -> TypingSuggestionChip(suggestion, palette, controller) },
     )
 }
 
@@ -522,25 +431,6 @@ private fun typingSuggestionDescription(suggestion: TypingSuggestion, shown: Str
         TypingAssistKind.Calculator -> "插入计算结果"
     }
     return "$action $shown"
-}
-
-@OptIn(ExperimentalFoundationApi::class)
-private fun Modifier.candidateTap(onClick: () -> Unit, onLongClick: () -> Unit): Modifier =
-    this.combinedClickable(onClick = onClick, onLongClick = onLongClick)
-
-private fun displayCandidateText(state: UiState, candidate: Candidate): String {
-    return if (state.engine.language == Language.English && !state.engine.associating) {
-        applyCase(candidate.text, state.engine.raw)
-    } else if (state.engine.language == Language.English && state.engine.associating) {
-        val ref = if (state.engine.shift != ShiftState.Off) {
-            candidate.text.replaceFirstChar { it.uppercaseChar() }
-        } else {
-            candidate.text
-        }
-        applyCase(candidate.text, ref)
-    } else {
-        candidate.text
-    }
 }
 
 @Composable
@@ -1412,86 +1302,6 @@ private fun PopupKeys(
             }
         }
     }
-}
-
-@Composable
-private fun CandidateGrid(state: UiState, palette: Palette, controller: KeyboardController, keyHeight: Dp) {
-    val rows = packCandidateRows(state)
-    Column(
-        Modifier
-            .fillMaxWidth()
-            .height(keyHeight * 4 + 30.dp)
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 6.dp, vertical = 4.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp),
-    ) {
-        rows.forEach { row ->
-            val usedSpan = row.sumOf { it.span }
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                row.forEach { cell ->
-                    val primary = cell.index == 0 && !state.engine.associating
-                    val cellShape = RoundedCornerShape(10.dp)
-                    Text(
-                        cell.shown,
-                        color = if (primary) palette.accent else palette.label,
-                        fontSize = 16.sp,
-                        fontWeight = if (primary) FontWeight.SemiBold else FontWeight.Normal,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier
-                            .weight(cell.span.toFloat())
-                            .clip(cellShape)
-                            .background(if (primary) palette.accentSoft else palette.key)
-                            .border(
-                                width = 0.6.dp,
-                                color = if (primary) palette.accent.copy(alpha = 0.35f) else palette.keyBorder,
-                                shape = cellShape,
-                            )
-                            .candidateTap(
-                                onClick = { controller.pick(state.engine, cell.index) },
-                                onLongClick = { controller.forgetCandidate(state.engine, cell.index) },
-                            )
-                            .padding(horizontal = 6.dp, vertical = 11.dp),
-                    )
-                }
-                if (usedSpan < 4) {
-                    Box(Modifier.weight((4 - usedSpan).toFloat()))
-                }
-            }
-        }
-    }
-}
-
-private data class PackedCandidate(val index: Int, val shown: String, val span: Int)
-
-private fun packCandidateRows(state: UiState): List<List<PackedCandidate>> {
-    val rows = ArrayList<List<PackedCandidate>>()
-    var current = ArrayList<PackedCandidate>(4)
-    var currentSpan = 0
-    state.engine.candidates.forEachIndexed { index, candidate ->
-        val shown = displayCandidateText(state, candidate)
-        val visualWeight = shown.sumOf { ch -> if (ch.code > 127) 2 else 1 }
-        val span = when {
-            visualWeight >= 15 -> 4
-            visualWeight >= 9 -> 2
-            else -> 1
-        }
-        if (currentSpan + span > 4 && current.isNotEmpty()) {
-            rows += current
-            current = ArrayList(4)
-            currentSpan = 0
-        }
-        current += PackedCandidate(index, shown, span)
-        currentSpan += span
-        if (currentSpan == 4) {
-            rows += current
-            current = ArrayList(4)
-            currentSpan = 0
-        }
-    }
-    if (current.isNotEmpty()) rows += current
-    return rows
 }
 
 @Composable

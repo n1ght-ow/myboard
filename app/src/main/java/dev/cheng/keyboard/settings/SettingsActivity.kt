@@ -23,6 +23,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -88,6 +90,8 @@ import dev.cheng.keyboard.ai.MODEL_FLASH
 import dev.cheng.keyboard.ai.MODEL_PRO
 import dev.cheng.keyboard.data.DictPackStore
 import dev.cheng.keyboard.data.PrefKeys
+import dev.cheng.keyboard.engine.FuzzyConfig
+import dev.cheng.keyboard.engine.FuzzyPair
 import dev.cheng.keyboard.data.Secrets
 import dev.cheng.keyboard.data.UserStore
 import dev.cheng.keyboard.engine.DictPack
@@ -648,11 +652,51 @@ private fun AppearanceAndInputSection(
         CardDivider(colors)
         ToggleRow(
             label = "拼音模糊音",
-            description = "兼容 z/zh、c/ch、s/sh、n/ng 等常见近似音输入",
+            description = "开启后可按需勾选具体声母、韵母近似音组合",
             checked = current[PrefKeys.fuzzy] == true,
             colors = colors,
         ) { value ->
             scope.launch { context.settingsStore.edit { it[PrefKeys.fuzzy] = value } }
+        }
+        if (current[PrefKeys.fuzzy] == true) {
+            val fuzzyConfig = FuzzyConfig.decode(current[PrefKeys.fuzzyPairs])
+            Spacer(Modifier.height(10.dp))
+            @OptIn(ExperimentalLayoutApi::class)
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                FuzzyPair.entries.forEach { pair ->
+                    val enabled = pair in fuzzyConfig
+                    val chipShape = RoundedCornerShape(9.dp)
+                    Box(
+                        Modifier
+                            .clip(chipShape)
+                            .background(if (enabled) colors.accentSoft else colors.field)
+                            .border(
+                                width = 0.8.dp,
+                                color = if (enabled) colors.accent.copy(alpha = 0.5f) else colors.divider,
+                                shape = chipShape,
+                            )
+                            .clickable {
+                                val next = fuzzyConfig.toggle(pair)
+                                scope.launch {
+                                    context.settingsStore.edit { it[PrefKeys.fuzzyPairs] = next.encode() }
+                                }
+                            }
+                            .padding(horizontal = 10.dp, vertical = 6.dp),
+                    ) {
+                        Text(
+                            pair.label,
+                            color = if (enabled) colors.accent else colors.subtle,
+                            fontSize = 12.5.sp,
+                            fontWeight = if (enabled) FontWeight.SemiBold else FontWeight.Normal,
+                        )
+                    }
+                }
+            }
+            Spacer(Modifier.height(4.dp))
         }
         CardDivider(colors)
         Row(

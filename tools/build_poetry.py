@@ -12,6 +12,7 @@ import itertools
 import json
 import re
 import sqlite3
+import struct
 import sys
 import unicodedata
 import urllib.parse
@@ -22,7 +23,7 @@ from typing import Iterable
 
 ROOT = Path(__file__).resolve().parents[1]
 CACHE = ROOT / "tools" / "cache"
-LEXICON = ROOT / "app" / "src" / "main" / "assets" / "dict" / "lexicon.db"
+LEXICON = ROOT / "app" / "src" / "main" / "assets" / "dict" / "lexicon.bin"
 OUT = ROOT / "app" / "src" / "main" / "assets" / "poetry"
 LINES = OUT / "lines.txt"
 SOURCES = OUT / "SOURCES.txt"
@@ -153,28 +154,58 @@ def split_clauses(paragraph: object, t2s: dict[int, str]) -> Iterable[str]:
 
 
 def load_readings(path: Path) -> dict[str, tuple[tuple[str, int], ...]]:
-    connection = sqlite3.connect(path)
-    try:
-        rows = connection.execute(
-            """
-            SELECT text, syllables, freq
-            FROM entry
-            WHERE nsy = 1 AND length(text) = 1
-            """
-        )
-        scores: dict[str, dict[str, int]] = defaultdict(dict)
-        for text, syllables, freq in rows:
+    scores: dict[str, dict[str, int]] = defaultdict(dict)
+    data = path.read_bytes()
+    if data[:4] == b"MBLX":
+        ver, count, syl_count = struct.unpack_from("<III", data, 4)
+        if ver != 1:
+            raise ValueError(f"Unsupported lexicon.bin version: {ver}")
+        nsy_offsets = struct.unpack_from("<18I", data, 16)
+        pos = 88
+        syls: list[str] = []
+        for _ in range(syl_count):
+            ln = data[pos]
+            pos += 1
+            syls.append(data[pos:pos + ln].decode("ascii"))
+            pos += ln
+        aligned = (pos + 3) & ~3
+        freqs_off = aligned
+        rec_off = freqs_off + count * 4
+        blob_off = rec_off + count * 4 + count * 12
+        for eid in range(nsy_offsets[1], nsy_offsets[2]):
+            freq = struct.unpack_from("<i", data, freqs_off + eid * 4)[0]
+            ro = blob_off + struct.unpack_from("<I", data, rec_off + eid * 4)[0]
+            tlen = data[ro]
+            text = data[ro + 1:ro + 1 + tlen].decode("utf-8")
             if len(text) != 1 or not CJK_RUN.fullmatch(text):
                 continue
-            parts = str(syllables).lower().split()
-            if len(parts) != 1:
-                continue
-            initial = parts[0][:1]
+            sid = struct.unpack_from("<H", data, ro + 2 + tlen)[0]
+            initial = syls[sid][:1]
             if initial not in "abcdefghijklmnopqrstuvwxyz":
                 continue
             scores[text][initial] = max(scores[text].get(initial, 0), int(freq))
-    finally:
-        connection.close()
+    else:
+        connection = sqlite3.connect(path)
+        try:
+            rows = connection.execute(
+                """
+                SELECT text, syllables, freq
+                FROM entry
+                WHERE nsy = 1 AND length(text) = 1
+                """
+            )
+            for text, syllables, freq in rows:
+                if len(text) != 1 or not CJK_RUN.fullmatch(text):
+                    continue
+                parts = str(syllables).lower().split()
+                if len(parts) != 1:
+                    continue
+                initial = parts[0][:1]
+                if initial not in "abcdefghijklmnopqrstuvwxyz":
+                    continue
+                scores[text][initial] = max(scores[text].get(initial, 0), int(freq))
+        finally:
+            connection.close()
 
     for text, extras in EXTRA_INITIALS.items():
         if text in scores:
@@ -319,7 +350,7 @@ License: Apache-2.0.
 Build notes
 -----------
 The pinyin initials in lines.txt are generated from the bundled
-app/src/main/assets/dict/lexicon.db. A character's highest-frequency
+app/src/main/assets/dict/lexicon.bin. A character's highest-frequency
 single-character reading is primary. Alternate polyphonic readings are expanded
 as distinct initials, in frequency order, with at most {MAX_VARIANTS} variants
 per clause. The conventional literary reading z is preferred for 朝 in

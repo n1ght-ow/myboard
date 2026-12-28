@@ -1,0 +1,128 @@
+# real typing evaluation set v1 (2026-12-29)
+# columns: category	raw	expected	context	max_rank
+长句整句	jintiantianqizhenbucuo	今天天气真不错		3
+长句整句	jintiantianqi	今天天气		1
+长句整句	mingtianshangwukaihui	明天上午开会		3
+长句整句	wojuedezhegefangankeyi	我觉得这个方案可以		3
+长句整句	womendouzaixuexi	我们都在学习		3
+长句整句	xianzaijidianle	现在几点了		3
+长句整句	nihaowoshixuesheng	你好我是学生		3
+长句整句	zhegewentizenmejiejue	这个问题怎么解决		3
+长句整句	woxiangkanyixiabaogao	我想看一下报告		3
+长句整句	xiabanhouyiqichifan	下班后一起吃饭		3
+长句整句	qingwenyixiazhege	请问一下这个		3
+长句整句	ruguoyouwentishuo	如果有问题说		5
+长句整句	womenmingtianjixu	我们明天继续		3
+长句整句	tahenkuaizhaodaole	他很快找到了		5
+长句整句	jintianwanshanghuijia	今天晚上回家		3
+长句整句	woyijingfageinile	我已经发给你了		3
+长句整句	zhegegongnenghenhaoyong	这个功能很好用		3
+长句整句	xiexienidebangzhu	谢谢你的帮助		3
+长句整句	buhaoyisirangnijiudeng	不好意思让你久等		3
+长句整句	shuodehenyoudaoli	说得很有道理		5
+上下文消歧	de	地	认真	1
+上下文消歧	de	地	慢慢	1
+上下文消歧	de	地	仔细	1
+上下文消歧	de	得	跑	3
+上下文消歧	ta	她	妈妈	1
+上下文消歧	ta	她	姐姐	1
+上下文消歧	ta	他	爸爸	1
+上下文消歧	zai	再	一	1
+上下文消歧	tianqi	天气	今天	1
+上下文消歧	shijian	时间	没有	1
+上下文消歧	wenti	问题	没有	1
+上下文消歧	guanxi	关系	没有	1
+上下文消歧	banfa	办法	没有	1
+上下文消歧	yixia	一下	请问	1
+上下文消歧	yixia	一下	休息	1
+上下文消歧	kuaile	快乐	生日	1
+上下文消歧	kuaile	快乐	新年	1
+上下文消歧	ni	你	谢谢	1
+上下文消歧	de	的	我们	1
+上下文消歧	lai	来	一起	3
+零声母歧义	xian	西安		5
+零声母歧义	qie	企鹅		5
+零声母歧义	jie	饥饿		5
+零声母歧义	kuai	酷爱		5
+零声母歧义	tian	提案		5
+零声母歧义	fangan	方案		1
+零声母歧义	pingan	平安		1
+零声母歧义	changan	长安		1
+零声母歧义	jine	金额		1
+零声母歧义	renao	热闹		1
+零声母歧义	jiaoao	骄傲		1
+零声母歧义	tiananmen	天安门		1
+零声母歧义	haian	海岸		1
+零声母歧义	faan	法案		1
+零声母歧义	shouan	收案		5
+零声母歧义	pi'ao	皮袄		1
+零声母歧义	xi'an	西安		1
+零声母歧义	qi'e	企鹅		1
+零声母歧义	ji'e	饥饿		1
+零声母歧义	ku'ai	酷爱		1
+简拼与混拼	wm	我们		1
+简拼与混拼	sm	什么		1
+简拼与混拼	zm	怎么		1
+简拼与混拼	bzd	不知道		1
+简拼与混拼	mgx	没关系		1
+简拼与混拼	dbq	对不起		1
+简拼与混拼	wszgr	我是中国人		3
+简拼与混拼	jintiantq	今天天气		3
+简拼与混拼	nh	你好		1
+简拼与混拼	ky	可以		1
+简拼与混拼	xx	谢谢		1
+简拼与混拼	jt	今天		1
+简拼与混拼	mt	明天		1
+简拼与混拼	sj	时间		1
+简拼与混拼	gz	工作		1
+简拼与混拼	bhys	不好意思		1
+简拼与混拼	mwt	没问题		1
+简拼与混拼	sbd	说不定		3
+简拼与混拼	cbd	差不多		3
+简拼与混拼	dyx	等一下		3
+漏声母与错拼	woen	我们		3
+漏声母与错拼	taen	他们		3
+漏声母与错拼	gongi	公司		3
+漏声母与错拼	jingi	经济		3
+漏声母与错拼	fauan	法院		3
+漏声母与错拼	mohi	模式		3
+漏声母与错拼	yiuan	医院		3
+漏声母与错拼	xuiu	需求		3
+漏声母与错拼	guani	管理		3
+漏声母与错拼	nihso	你好		1
+漏声母与错拼	nhiao	你好		1
+漏声母与错拼	wmoen	我们		1
+漏声母与错拼	zohngguo	中国		1
+漏声母与错拼	xieixe	谢谢		1
+漏声母与错拼	shjei	世界		1
+漏声母与错拼	nnihao	你好		1
+漏声母与错拼	dagnao	蛋糕		3
+漏声母与错拼	shiong	使用		3
+漏声母与错拼	yaoiu	要求		3
+漏声母与错拼	nengi	能力		3
+现代口语与校准	shijian	时间		1
+现代口语与校准	women	我们		1
+现代口语与校准	zenmehuishi	怎么回事		1
+现代口语与校准	dengyixia	等一下		1
+现代口语与校准	yihuier	一会儿		1
+现代口语与校准	haobuhao	好不好		1
+现代口语与校准	shibushi	是不是		1
+现代口语与校准	youmeiyou	有没有		1
+现代口语与校准	chabuduo	差不多		1
+现代口语与校准	gaodingle	搞定了		1
+现代口语与校准	shuobuding	说不定		1
+现代口语与校准	kanyixia	看一下		1
+现代口语与校准	buhaoyisi	不好意思		1
+现代口语与校准	zailushang	在路上		1
+现代口语与校准	mashangdao	马上到		1
+现代口语与校准	fageini	发给你		1
+现代口语与校准	xinkula	辛苦啦		1
+现代口语与校准	taihaole	太好了		1
+现代口语与校准	zhenbucuo	真不错		1
+现代口语与校准	laibuji	来不及		1
+现代口语与校准	laideji	来得及		1
+现代口语与校准	shoufa	守法		1
+现代口语与校准	xingbuxing	行不行		1
+现代口语与校准	duibudui	对不对		1
+现代口语与校准	nengbuneng	能不能		1
+现代口语与校准	yaobuyao	要不要		1

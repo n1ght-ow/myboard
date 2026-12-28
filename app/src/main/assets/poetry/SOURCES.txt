@@ -26,7 +26,7 @@ License: Apache-2.0.
 Build notes
 -----------
 The pinyin initials in lines.txt are generated from the bundled
-app/src/main/assets/dict/lexicon.db. A character's highest-frequency
+app/src/main/assets/dict/lexicon.bin. A character's highest-frequency
 single-character reading is primary. Alternate polyphonic readings are expanded
 as distinct initials, in frequency order, with at most 8 variants
 per clause. The conventional literary reading z is preferred for 朝 in

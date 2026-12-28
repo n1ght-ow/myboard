@@ -15,7 +15,7 @@ class PinyinBadCaseMiningTest {
         return PinyinDecoder(env.syllables).also {
             it.lexicon = env.lexicon
             it.latin = env.latin
-            it.ngram = env.ngram
+            it.lm = env.lm
         }
     }
 
@@ -155,11 +155,12 @@ class PinyinBadCaseMiningTest {
 
     @Test
     fun bundledPhraseStatisticsAreLoaded() {
-        val ngram = LexiconTestEnv.shared.ngram
-        assertTrue("expected a broad local phrase table, got ${ngram.size}", ngram.size >= 9_000)
-        assertTrue("电子 -> 邮件 should be mined from dictionary phrases", ngram.weight("电子", "邮件") > 0.0)
-        assertTrue("重新 -> 启动 should be mined from dictionary phrases", ngram.weight("重新", "启动") > 0.0)
-        assertTrue("学习 -> 的 should be mined from dictionary phrases", ngram.weight("学习", "的") > 0.0)
+        val lm = LexiconTestEnv.shared.lm
+        assertTrue("expected a broad real-corpus bigram table, got ${lm.bigramCount}", lm.bigramCount >= 250_000)
+        assertTrue("expected a broad real-corpus trigram table, got ${lm.trigramCount}", lm.trigramCount >= 40_000)
+        assertTrue("电子 -> 邮件 should have positive LM gain", lm.bigramGain("电子", "邮件") > 0.0)
+        assertTrue("重新 -> 启动 should have positive LM gain", lm.bigramGain("重新", "启动") > 0.0)
+        assertTrue("解决 -> 问题 should have positive LM gain", lm.bigramGain("解决", "问题") > 0.0)
     }
 
     @Test

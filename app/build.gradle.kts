@@ -17,8 +17,8 @@ android {
         applicationId = "dev.cheng.keyboard"
         minSdk = 26
         targetSdk = 36
-        versionCode = 44
-        versionName = "0.1.41"
+        versionCode = 45
+        versionName = "0.1.42"
     }
 
     buildTypes {

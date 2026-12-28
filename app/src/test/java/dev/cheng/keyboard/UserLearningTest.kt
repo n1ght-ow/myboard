@@ -122,7 +122,7 @@ class UserLearningTest {
         assertTrue(pruned.isEmpty())
 
         val nowMs = base.atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli()
-        val fresh = (0 until 900).map { index -> UserWordRecord("词$index", "ci", "ci", 2, nowMs) }
+        val fresh = (0 until 2_500).map { index -> UserWordRecord("词$index", "ci", "ci", 2, nowMs) }
         assertEquals(UserLearningPolicy.MAX_WORDS, UserLearningPolicy.prune(fresh, nowMs).size)
 
         val bigrams = HashMap<String, MutableMap<String, Int>>()

@@ -8,6 +8,10 @@ Software Foundation, version 3 of the License.
 The Chinese lexicon is derived from 雾凇拼音 (https://github.com/iDvel/rime-ice),
 which is licensed under GPL-3.0-only. See app/src/main/assets/dict/SOURCES.txt.
 
+The Chinese statistical language model (lm.bin) is pruned and quantized from
+fcitx/libime's lm_sc.arpa (https://download.fcitx-im.org/data/), licensed under
+LGPL-2.1-or-later. See app/src/main/assets/dict/SOURCES.txt.
+
 The English word list is derived from FrequencyWords by Hermit Dave
 (https://github.com/hermitdave/FrequencyWords), licensed under the MIT License.
 

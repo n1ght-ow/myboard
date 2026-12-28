@@ -21,7 +21,7 @@ data class UserWordRecord(
  */
 object UserLearningPolicy {
     const val MAX_EVIDENCE = 40
-    const val MAX_WORDS = 600
+    const val MAX_WORDS = 2_000
     const val MAX_BIGRAM_COUNT = 40
     const val MAX_BIGRAM_NEXT_PER_KEY = 12
     const val MAX_BIGRAM_KEYS = 4096
@@ -30,7 +30,7 @@ object UserLearningPolicy {
     const val BOOST_BASE = 3.3
     const val BOOST_LOG_WEIGHT = 0.85
     const val BOOST_MAX = 6.0
-    const val USER_BASE_FREQ = 2_000
+    const val USER_BASE_FREQ = 60_000
     const val LEGACY_AUTO_FREQ = 1_000_000_000
 
     fun normalizeSyllables(syllables: String): String =
