@@ -17,14 +17,38 @@ android {
         applicationId = "dev.cheng.keyboard"
         minSdk = 26
         targetSdk = 36
-        versionCode = 42
-        versionName = "0.1.39"
+        versionCode = 43
+        versionName = "0.1.40"
     }
 
     buildTypes {
         release {
-            signingConfig = signingConfigs.getByName("debug")
-            isMinifyEnabled = false
+            val storeFilePath = (project.findProperty("MYBOARD_STORE_FILE") as String?)
+                ?: System.getenv("MYBOARD_STORE_FILE")
+            val storePasswordValue = (project.findProperty("MYBOARD_STORE_PASSWORD") as String?)
+                ?: System.getenv("MYBOARD_STORE_PASSWORD")
+            val keyAliasValue = (project.findProperty("MYBOARD_KEY_ALIAS") as String?)
+                ?: System.getenv("MYBOARD_KEY_ALIAS")
+            val keyPasswordValue = (project.findProperty("MYBOARD_KEY_PASSWORD") as String?)
+                ?: System.getenv("MYBOARD_KEY_PASSWORD")
+            signingConfig = if (
+                !storeFilePath.isNullOrBlank() &&
+                !storePasswordValue.isNullOrBlank() &&
+                !keyAliasValue.isNullOrBlank() &&
+                !keyPasswordValue.isNullOrBlank() &&
+                file(storeFilePath).isFile
+            ) {
+                signingConfigs.create("release") {
+                    storeFile = file(storeFilePath)
+                    storePassword = storePasswordValue
+                    keyAlias = keyAliasValue
+                    keyPassword = keyPasswordValue
+                }
+            } else {
+                signingConfigs.getByName("debug")
+            }
+            isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
@@ -74,6 +98,7 @@ dependencies {
     implementation("androidx.savedstate:savedstate:1.5.0")
     implementation("androidx.datastore:datastore-preferences:1.3.0")
     implementation("androidx.security:security-crypto:1.1.0")
+    implementation("androidx.autofill:autofill:1.1.0")
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0")
     debugImplementation("androidx.compose.ui:ui-tooling")

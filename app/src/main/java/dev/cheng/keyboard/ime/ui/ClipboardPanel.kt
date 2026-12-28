@@ -131,6 +131,7 @@ internal fun ClipboardPanel(
                         height = headerHeight,
                         fontScale = fontScale,
                         onClearRecent = controller::clearRecentClips,
+                        onOpenSettings = controller::openSettings,
                     )
                     Spacer(Modifier.height(8.dp))
                     when {
@@ -183,6 +184,7 @@ private fun ClipboardHeader(
     height: androidx.compose.ui.unit.Dp,
     fontScale: Float,
     onClearRecent: () -> Unit,
+    onOpenSettings: () -> Unit,
 ) {
     val countLabel = when {
         privateInput -> "隐藏"
@@ -237,6 +239,20 @@ private fun ClipboardHeader(
                     maxLines = 1,
                 )
             }
+        }
+        Spacer(Modifier.width(4.dp))
+        Box(
+            Modifier
+                .size(26.dp)
+                .clip(RoundedCornerShape(6.dp))
+                .semantics {
+                    contentDescription = "键盘设置"
+                    role = Role.Button
+                }
+                .clickable(onClick = onOpenSettings),
+            contentAlignment = Alignment.Center,
+        ) {
+            SettingsIcon(palette.subtle, Modifier.size(16.dp))
         }
     }
 }

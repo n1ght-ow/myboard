@@ -298,7 +298,7 @@ private fun SymbolSpaceKey(
 }
 
 @Composable
-private fun SymbolDeleteButton(
+internal fun SymbolDeleteButton(
     palette: Palette,
     modifier: Modifier,
     pressed: Boolean,

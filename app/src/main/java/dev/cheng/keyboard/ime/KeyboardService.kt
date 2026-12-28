@@ -1,15 +1,29 @@
 package dev.cheng.keyboard.ime
 
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.content.res.Configuration
 import android.inputmethodservice.InputMethodService
 import android.os.Build
+import android.os.Bundle
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
+import android.util.Size
 import android.view.HapticFeedbackConstants
+import android.view.KeyEvent
 import android.view.View
+import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
+import android.view.inputmethod.InlineSuggestionsRequest
+import android.view.inputmethod.InlineSuggestionsResponse
+import android.view.inputmethod.InputMethodManager
 import android.view.inputmethod.InputMethodSubtype
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.platform.ComposeView
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.LifecycleRegistry
@@ -24,10 +38,12 @@ import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import dev.cheng.keyboard.ime.gesture.HapticKind
 import dev.cheng.keyboard.ime.ui.KeyboardRoot
 import dev.cheng.keyboard.model.Language
+import dev.cheng.keyboard.model.ThemeMode
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlin.math.roundToInt
 
 internal class InputViewRestoreGate {
     private var restorePending = false
@@ -57,6 +73,10 @@ class KeyboardService : InputMethodService(), LifecycleOwner, ViewModelStoreOwne
     private val savedStateRegistryController = SavedStateRegistryController.create(this)
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val inputViewRestoreGate = InputViewRestoreGate()
+    private val inlineSuggestionViews = mutableStateOf<List<View>>(emptyList())
+    private val consumedHardwareKeys = HashSet<Int>()
+    private var inlineSuggestionToken = 0
+    private var unlockReceiver: BroadcastReceiver? = null
     private var controller: KeyboardController? = null
     private var inputView: View? = null
     private val vibrator: Vibrator? by lazy {
@@ -83,7 +103,27 @@ class KeyboardService : InputMethodService(), LifecycleOwner, ViewModelStoreOwne
             { currentInputConnection },
             ::performKeyboardHaptic,
             { requestHideSelf(0) },
+            ::showInputMethodPickerOrSwitch,
         )
+        if (!isUserUnlocked(this)) {
+            val receiver = object : BroadcastReceiver() {
+                override fun onReceive(context: Context?, intent: Intent?) {
+                    if (intent?.action == Intent.ACTION_USER_UNLOCKED) {
+                        controller?.onUserUnlocked()
+                        unregisterUnlockReceiver()
+                    }
+                }
+            }
+            unlockReceiver = receiver
+            runCatching {
+                ContextCompat.registerReceiver(
+                    this,
+                    receiver,
+                    IntentFilter(Intent.ACTION_USER_UNLOCKED),
+                    ContextCompat.RECEIVER_NOT_EXPORTED,
+                )
+            }
+        }
         moveTo(Lifecycle.State.STARTED)
     }
 
@@ -93,12 +133,21 @@ class KeyboardService : InputMethodService(), LifecycleOwner, ViewModelStoreOwne
         window?.window?.decorView?.let(::installOwners)
         installOwners(view)
         val active = controller
-        if (active != null) view.setContent { KeyboardRoot(active) }
+        if (active != null) {
+            view.setContent {
+                KeyboardRoot(
+                    controller = active,
+                    inlineSuggestions = inlineSuggestionViews.value,
+                    onDismissInlineSuggestions = ::clearInlineSuggestions,
+                )
+            }
+        }
         return view
     }
 
     override fun onStartInput(info: EditorInfo, restarting: Boolean) {
         super.onStartInput(info, restarting)
+        if (!restarting) clearInlineSuggestions()
         inputViewRestoreGate.onInputStarted()
         controller?.startInput(info, restarting)
     }
@@ -135,6 +184,8 @@ class KeyboardService : InputMethodService(), LifecycleOwner, ViewModelStoreOwne
 
     override fun onFinishInputView(finishingInput: Boolean) {
         super.onFinishInputView(finishingInput)
+        clearInlineSuggestions()
+        consumedHardwareKeys.clear()
         if (lifecycleRegistry.currentState != Lifecycle.State.DESTROYED) {
             controller?.onHidden()
             inputViewRestoreGate.onInputViewFinished()
@@ -148,14 +199,92 @@ class KeyboardService : InputMethodService(), LifecycleOwner, ViewModelStoreOwne
         controller?.setLanguage(language)
     }
 
+    override fun onCreateInlineSuggestionsRequest(uiExtras: Bundle): InlineSuggestionsRequest? {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return null
+        return runCatching { buildInlineSuggestionsRequest(this, isDarkTheme()) }.getOrNull()
+    }
+
+    override fun onInlineSuggestionsResponse(response: InlineSuggestionsResponse): Boolean {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return false
+        val ticket = ++inlineSuggestionToken
+        val suggestions = response.inlineSuggestions.take(6)
+        if (suggestions.isEmpty()) {
+            inlineSuggestionViews.value = emptyList()
+            return false
+        }
+        inlineSuggestionViews.value = emptyList()
+        val heightPx = (36f * resources.displayMetrics.density).roundToInt().coerceAtLeast(1)
+        val size = Size(ViewGroup.LayoutParams.WRAP_CONTENT, heightPx)
+        val slots = arrayOfNulls<View>(suggestions.size)
+        suggestions.forEachIndexed { index, suggestion ->
+            runCatching {
+                suggestion.inflate(this, size, mainExecutor) { contentView ->
+                    if (ticket != inlineSuggestionToken || contentView == null) return@inflate
+                    runCatching { contentView.setZOrderedOnTop(false) }
+                    slots[index] = contentView
+                    inlineSuggestionViews.value = slots.filterNotNull()
+                }
+            }
+        }
+        return true
+    }
+
+    override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
+        if (currentInputStarted && controller?.onHardwareKeyDown(event) == true) {
+            consumedHardwareKeys.add(keyCode)
+            return true
+        }
+        return super.onKeyDown(keyCode, event)
+    }
+
+    override fun onKeyUp(keyCode: Int, event: KeyEvent): Boolean {
+        if (consumedHardwareKeys.remove(keyCode)) return true
+        return super.onKeyUp(keyCode, event)
+    }
+
     override fun onEvaluateFullscreenMode(): Boolean = false
 
     override fun onDestroy() {
+        unregisterUnlockReceiver()
+        clearInlineSuggestions()
+        consumedHardwareKeys.clear()
         controller?.close()
         scope.cancel()
         moveTo(Lifecycle.State.DESTROYED)
         store.clear()
         super.onDestroy()
+    }
+
+    private fun clearInlineSuggestions() {
+        inlineSuggestionToken++
+        inlineSuggestionViews.value = emptyList()
+    }
+
+    private fun unregisterUnlockReceiver() {
+        val receiver = unlockReceiver ?: return
+        unlockReceiver = null
+        runCatching { unregisterReceiver(receiver) }
+    }
+
+    private fun isDarkTheme(): Boolean {
+        return when (controller?.state?.theme ?: ThemeMode.System) {
+            ThemeMode.Dark -> true
+            ThemeMode.Light -> false
+            ThemeMode.System -> {
+                (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+            }
+        }
+    }
+
+    private fun showInputMethodPickerOrSwitch() {
+        val imm = getSystemService(InputMethodManager::class.java)
+        if (imm != null) {
+            runCatching { imm.showInputMethodPicker() }
+            return
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            runCatching { switchToNextInputMethod(false) }
+        }
     }
 
     private fun installOwners(view: View) {

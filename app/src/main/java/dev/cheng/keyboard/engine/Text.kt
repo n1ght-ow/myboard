@@ -120,25 +120,85 @@ fun previousWordUnits(before: String): Int {
     return before.length - index
 }
 
-fun applyAskDraft(draft: String, cmds: List<Cmd>): String {
-    var text = draft
+data class AskDraftState(val text: String, val cursor: Int = text.length)
+
+fun snapDraftCursor(text: String, offset: Int): Int {
+    val clamped = offset.coerceIn(0, text.length)
+    if (text.isEmpty() || clamped == 0 || clamped == text.length) return clamped
+    val matcher = DRAFT_GRAPHEME_CLUSTER.toPattern().matcher(text)
+    while (matcher.find()) {
+        val start = matcher.start()
+        val end = matcher.end()
+        if (clamped == start || clamped == end) return clamped
+        if (clamped in (start + 1) until end) {
+            return if (clamped - start <= end - clamped) start else end
+        }
+    }
+    return clamped
+}
+
+fun moveDraftCursor(text: String, cursor: Int, delta: Int): Int {
+    val safe = snapDraftCursor(text, cursor)
+    if (text.isEmpty() || delta == 0) return safe
+    val boundaries = ArrayList<Int>()
+    boundaries += 0
+    val matcher = DRAFT_GRAPHEME_CLUSTER.toPattern().matcher(text)
+    while (matcher.find()) {
+        boundaries += matcher.end()
+    }
+    if (boundaries.last() != text.length) boundaries += text.length
+    val currentIndex = boundaries.indexOf(safe).takeIf { it >= 0 } ?: boundaries.lastIndex
+    val nextIndex = (currentIndex + delta).coerceIn(0, boundaries.lastIndex)
+    return boundaries[nextIndex]
+}
+
+fun editAskDraft(state: AskDraftState, cmds: List<Cmd>): AskDraftState {
+    var text = state.text
+    var cursor = snapDraftCursor(text, state.cursor)
     for (cmd in cmds) {
         when (cmd) {
-            is Cmd.Commit -> text += cmd.text.replace("\n", "")
-            Cmd.DeleteOne -> text = dropLastGrapheme(text)
+            is Cmd.Commit -> {
+                val insert = cmd.text.replace("\n", "")
+                if (insert.isNotEmpty()) {
+                    text = text.substring(0, cursor) + insert + text.substring(cursor)
+                    cursor += insert.length
+                }
+            }
+            Cmd.DeleteOne -> {
+                val head = dropLastGrapheme(text.substring(0, cursor))
+                text = head + text.substring(cursor)
+                cursor = head.length
+            }
             is Cmd.DeleteCount -> {
-                if (cmd.count > 0) text = text.dropLast(cmd.count.coerceAtMost(text.length))
+                if (cmd.count > 0) {
+                    val remove = cmd.count.coerceAtMost(cursor)
+                    val newCursor = cursor - remove
+                    text = text.substring(0, newCursor) + text.substring(cursor)
+                    cursor = snapDraftCursor(text, newCursor)
+                }
             }
             Cmd.DeleteWord -> {
-                val count = previousWordUnits(text)
-                if (count > 0) text = text.dropLast(count)
+                val head = text.substring(0, cursor)
+                val count = previousWordUnits(head)
+                if (count > 0) {
+                    val nextHead = head.dropLast(count)
+                    text = nextHead + text.substring(cursor)
+                    cursor = nextHead.length
+                }
             }
-            Cmd.ClearInput -> text = ""
+            is Cmd.MoveCursor -> cursor = moveDraftCursor(text, cursor, cmd.delta)
+            Cmd.ClearInput -> {
+                text = ""
+                cursor = 0
+            }
             else -> Unit
         }
     }
-    return text
+    return AskDraftState(text, cursor)
 }
+
+fun applyAskDraft(draft: String, cmds: List<Cmd>): String =
+    editAskDraft(AskDraftState(draft, draft.length), cmds).text
 
 private val DRAFT_GRAPHEME_CLUSTER = Regex("\\X")
 

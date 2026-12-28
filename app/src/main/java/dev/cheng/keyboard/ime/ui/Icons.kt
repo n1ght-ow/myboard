@@ -405,6 +405,25 @@ fun StackIcon(color: Color, modifier: Modifier = Modifier) {
     }
 }
 
+@Composable
+fun EmojiIcon(color: Color, modifier: Modifier = Modifier) {
+    Canvas(modifier) {
+        val stroke = iconStroke(0.95f)
+        drawCircle(color, radius = r(8.6f), center = pt(12.0f, 12.0f), style = stroke)
+        drawCircle(color, radius = r(1.15f), center = pt(9.0f, 10.0f))
+        drawCircle(color, radius = r(1.15f), center = pt(15.0f, 10.0f))
+        drawArc(
+            color = color,
+            startAngle = 22f,
+            sweepAngle = 136f,
+            useCenter = false,
+            topLeft = pt(7.6f, 9.2f),
+            size = Size(w(8.8f), h(7.6f)),
+            style = stroke,
+        )
+    }
+}
+
 private fun DrawScope.arrowHead(
     color: Color,
     width: Float,

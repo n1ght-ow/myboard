@@ -65,6 +65,7 @@ sealed interface EngineAct {
     data object Enter : EngineAct
     data object Shift : EngineAct
     data object Language : EngineAct
+    data object SwitchInputMethod : EngineAct
     data class Page(val page: KeyboardPage) : EngineAct
     data object CloseSymbols : EngineAct
     data class Pick(val index: Int) : EngineAct
@@ -96,10 +97,15 @@ class InputEngine(private val latin: LatinDecoder) {
                 EngineStep(state.copy(shift = cycle(state.shift)))
             }
             EngineAct.Language -> switchLanguage(state)
+            EngineAct.SwitchInputMethod -> EngineStep(state)
             is EngineAct.Page -> EngineStep(
                 state.copy(
                     page = act.page,
-                    symbolReturnPage = if (act.page == KeyboardPage.Symbols && state.page != KeyboardPage.Symbols) {
+                    symbolReturnPage = if (
+                        (act.page == KeyboardPage.Symbols || act.page == KeyboardPage.Emoji) &&
+                        state.page != KeyboardPage.Symbols &&
+                        state.page != KeyboardPage.Emoji
+                    ) {
                         state.page
                     } else {
                         state.symbolReturnPage
@@ -107,7 +113,11 @@ class InputEngine(private val latin: LatinDecoder) {
                 ),
             )
             EngineAct.CloseSymbols -> EngineStep(
-                if (state.page == KeyboardPage.Symbols) state.copy(page = state.symbolReturnPage) else state,
+                if (state.page == KeyboardPage.Symbols || state.page == KeyboardPage.Emoji) {
+                    state.copy(page = state.symbolReturnPage)
+                } else {
+                    state
+                },
             )
             is EngineAct.Pick -> pick(state, act.index)
             is EngineAct.Candidates -> EngineStep(
@@ -924,6 +934,26 @@ class InputEngine(private val latin: LatinDecoder) {
             }
         } else if (state.associating && learnable(state) && state.lastChineseContext.isNotEmpty()) {
             cmds += Cmd.LearnZhBigram(state.lastChineseContext, item.text)
+        }
+
+        val isNonWordSymbolOrEmoji = item.syllables.isBlank() &&
+            extractTrailingCjk(item.text).isEmpty() &&
+            !item.text.all { it in 'a'..'z' || it in 'A'..'Z' || it == '\'' }
+        if (isNonWordSymbolOrEmoji) {
+            return EngineStep(
+                state.copy(
+                    raw = "",
+                    preedit = "",
+                    candidates = emptyList(),
+                    associating = false,
+                    partialText = "",
+                    partialSyllables = "",
+                    touchHints = emptyList(),
+                    touchSamples = emptyList(),
+                ),
+                cmds,
+                pending = Pending.None,
+            )
         }
 
         val nextContext = extractTrailingCjk(state.lastChineseContext + state.partialText + item.text)

@@ -334,6 +334,16 @@ class KeyGesture(
     fun alarm(time: Long): GestureFrame {
         val current = key ?: return idle()
         if (!tracking) return idle()
+        if (current.kind == KeyKind.Language && !armed && !cancelled && time >= downAt + longMs) {
+            armed = true
+            cancelled = true
+            return GestureFrame(
+                pressedId = null,
+                popup = null,
+                actions = listOf(EngineAct.SwitchInputMethod),
+                haptic = HapticKind.Arm,
+            )
+        }
         if (current.supportsLongPress() && !armed && flickChoice == null && !cancelled && time >= downAt + longMs) {
             armed = true
             choice = Choice.Symbol
@@ -357,6 +367,7 @@ class KeyGesture(
     fun nextAlarm(now: Long): Long? {
         val current = key ?: return null
         if (!tracking) return null
+        if (current.kind == KeyKind.Language && !armed && !cancelled) return downAt + longMs
         if (current.supportsLongPress() && !armed && flickChoice == null && !cancelled) return downAt + longMs
         if (current.kind == KeyKind.Backspace && !cancelled && !clearArmed) {
             return nextRepeatAt().coerceAtLeast(now)

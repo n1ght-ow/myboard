@@ -901,7 +901,7 @@ private fun LexiconAndUpdateSection(
                         clearError = null
                         scope.launch {
                             val cleared = withContext(Dispatchers.IO) {
-                                runCatching { UserStore(context).clear() }.isSuccess
+                                runCatching { UserStore(context).use { it.clear() } }.isSuccess
                             }
                             if (cleared) {
                                 clearedNotice = true
@@ -948,7 +948,7 @@ private fun UserWordsCard(
 
     LaunchedEffect(epoch) {
         words = withContext(Dispatchers.IO) {
-            runCatching { UserStore(context).listZh(300) }.getOrDefault(emptyList())
+            runCatching { UserStore(context).use { it.listZh(300) } }.getOrDefault(emptyList())
         }
         loaded = true
     }
@@ -998,7 +998,7 @@ private fun UserWordsCard(
                                         scope.launch {
                                             val deleted = withContext(Dispatchers.IO) {
                                                 runCatching {
-                                                    UserStore(context).deleteZh(word.text)
+                                                    UserStore(context).use { it.deleteZh(word.text) }
                                                     true
                                                 }.getOrDefault(false)
                                             }

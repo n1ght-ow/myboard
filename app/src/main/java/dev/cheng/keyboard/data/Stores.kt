@@ -17,6 +17,7 @@ import dev.cheng.keyboard.model.LexRow
 import dev.cheng.keyboard.model.Lexicon
 import dev.cheng.keyboard.model.ThemeMode
 import org.json.JSONArray
+import java.io.Closeable
 import java.io.File
 
 const val MAX_RECENT_CLIPS = 12
@@ -46,6 +47,40 @@ object PrefKeys {
     val calibEpoch = longPreferencesKey("calib_epoch")
     val recentClips = stringPreferencesKey("recent_clips")
     val pinnedClips = stringPreferencesKey("pinned_clips")
+    val recentSymbols = stringPreferencesKey("recent_symbols")
+    val recentEmojis = stringPreferencesKey("recent_emojis")
+}
+
+fun encodeRecentTokens(items: List<String>, limit: Int = 40): String {
+    val array = JSONArray()
+    val safeLimit = limit.coerceAtLeast(0)
+    if (safeLimit == 0) return array.toString()
+    val seen = HashSet<String>()
+    for (raw in items) {
+        if (raw.isBlank()) continue
+        if (!seen.add(raw)) continue
+        array.put(raw)
+        if (seen.size >= safeLimit) break
+    }
+    return array.toString()
+}
+
+fun decodeRecentTokens(raw: String?, limit: Int = 40): List<String> {
+    if (raw.isNullOrBlank()) return emptyList()
+    val safeLimit = limit.coerceAtLeast(0)
+    if (safeLimit == 0) return emptyList()
+    return runCatching {
+        val array = JSONArray(raw)
+        val out = ArrayList<String>(minOf(array.length(), safeLimit))
+        val seen = HashSet<String>()
+        for (index in 0 until array.length()) {
+            val value = array.optString(index, "")
+            if (value.isBlank() || !seen.add(value)) continue
+            out += value
+            if (out.size >= safeLimit) break
+        }
+        out
+    }.getOrDefault(emptyList())
 }
 
 fun mergeRecentClips(
@@ -297,7 +332,10 @@ class Secrets(context: Context) {
     }
 }
 
-class SqliteLexicon(private val db: SQLiteDatabase) : Lexicon {
+class SqliteLexicon(private val db: SQLiteDatabase) : Lexicon, Closeable {
+    override fun close() {
+        runCatching { db.close() }
+    }
     override fun exact(letters: String, limit: Int): List<LexRow> = query(
         "SELECT text, syllables, letters, freq FROM entry WHERE letters = ? ORDER BY freq DESC LIMIT ?",
         arrayOf(letters, limit.toString()),
@@ -389,8 +427,12 @@ class SqliteLexicon(private val db: SQLiteDatabase) : Lexicon {
     }
 }
 
-class UserStore(context: Context) {
+class UserStore(context: Context) : Closeable {
     private val db = SQLiteDatabase.openOrCreateDatabase(File(context.filesDir, "user.db"), null)
+
+    override fun close() {
+        runCatching { db.close() }
+    }
 
     init {
         db.execSQL(
@@ -547,18 +589,31 @@ class UserStore(context: Context) {
 }
 
 fun installLexicon(context: Context): File? {
+    val tmp = File(context.filesDir, "lexicon.db.tmp")
     return try {
         val stamp = context.assets.open("dict/SOURCES.txt").bufferedReader().use { it.readText() }
         val marker = File(context.filesDir, "lexicon.stamp")
         val out = File(context.filesDir, "lexicon.db")
         if (!out.exists() || !marker.exists() || marker.readText() != stamp) {
             context.assets.open("dict/lexicon.db").use { input ->
-                out.outputStream().use { output -> input.copyTo(output) }
+                tmp.outputStream().use { output ->
+                    input.copyTo(output)
+                    output.flush()
+                    runCatching { output.fd.sync() }
+                }
+            }
+            if (!tmp.renameTo(out)) {
+                if (out.exists()) out.delete()
+                if (!tmp.renameTo(out)) {
+                    tmp.copyTo(out, overwrite = true)
+                    tmp.delete()
+                }
             }
             marker.writeText(stamp)
         }
         out
     } catch (_: Exception) {
+        runCatching { if (tmp.exists()) tmp.delete() }
         null
     }
 }

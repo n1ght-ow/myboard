@@ -6,7 +6,7 @@ enum class ShiftState { Off, Once, Caps }
 
 enum class Choice { Upper, Symbol, Lower }
 
-enum class KeyboardPage { Letters, Number, Symbols, More }
+enum class KeyboardPage { Letters, Number, Symbols, More, Emoji }
 
 enum class EnterKind { Newline, Go, Search, Send, Done, Next }
 

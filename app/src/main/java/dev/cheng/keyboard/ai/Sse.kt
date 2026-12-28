@@ -108,4 +108,24 @@ const val MODEL_PRO = "deepseek-v4-pro"
 const val TRANSLATE_PROMPT =
     "你是翻译。判断用户文字主要是中文还是英文。中文就译成自然的英文，英文就译成自然的简体中文。只输出译文，不要引号，不要解释。保留换行、人名、数字和代码。"
 
+enum class TranslateTarget(val label: String, val systemPrompt: String) {
+    Auto("中英互译", TRANSLATE_PROMPT),
+    English("英语", "你是翻译。将用户文字译成自然地道的英文。只输出译文，不要引号，不要解释。保留换行、人名、数字和代码。"),
+    Chinese("中文", "你是翻译。将用户文字译成自然流畅的简体中文。只输出译文，不要引号，不要解释。保留换行、人名、数字和代码。"),
+    Japanese("日语", "你是翻译。将用户文字译成自然地道的日语。只输出译文，不要引号，不要解释。保留换行、人名、数字和代码。"),
+    Korean("韩语", "你是翻译。将用户文字译成自然地道的韩语。只输出译文，不要引号，不要解释。保留换行、人名、数字和代码。"),
+    French("法语", "你是翻译。将用户文字译成自然地道的法语。只输出译文，不要引号，不要解释。保留换行、人名、数字和代码。"),
+    German("德语", "你是翻译。将用户文字译成自然地道的德语。只输出译文，不要引号，不要解释。保留换行、人名、数字和代码。"),
+}
+
+data class AskPreset(val label: String, val prompt: String)
+
+val defaultAskPresets: List<AskPreset> = listOf(
+    AskPreset("总结要点", "请用简明要点总结核心内容"),
+    AskPreset("改写邮件", "请改写成专业得体的邮件"),
+    AskPreset("检查语病", "请检查错别字与语病，并给出修改后的完整版本"),
+    AskPreset("更简洁", "请保留原意，把表达压缩得更简短清晰"),
+    AskPreset("扩写细化", "请把内容补充得更完整、有条理"),
+)
+
 const val ASK_PROMPT = "你是写作和表达助手。回答简洁、可以直接使用。不要用多余的客套。"

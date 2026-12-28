@@ -1,5 +1,6 @@
 package dev.cheng.keyboard.engine
 
+import dev.cheng.keyboard.ime.emoji.emojisForPinyin
 import dev.cheng.keyboard.model.Candidate
 import dev.cheng.keyboard.model.LexRow
 import dev.cheng.keyboard.model.Lexicon
@@ -976,6 +977,31 @@ class PinyinDecoder(syllables: Set<String>) {
                         )
                     },
                 )
+            }
+        }
+
+        if ('\'' !in text && letters.length >= 2 && items.isNotEmpty()) {
+            val emojis = emojisForPinyin(letters, items.firstOrNull()?.text)
+            if (emojis.isNotEmpty()) {
+                val existingTexts = items.mapTo(HashSet()) { it.text }
+                val basePreedit = items.first().preedit
+                val emojiItems = emojis
+                    .filter { it !in existingTexts }
+                    .map { emoji ->
+                        Scored(
+                            text = emoji,
+                            syllables = "",
+                            freq = 100,
+                            score = 10.0,
+                            preedit = basePreedit,
+                            typo = false,
+                            consumed = letters.length,
+                        )
+                    }
+                if (emojiItems.isNotEmpty()) {
+                    // Insert after the top 5 lexical candidates so Top1-Top5 benchmarks are never displaced.
+                    items.addAll(minOf(5, items.size), emojiItems)
+                }
             }
         }
 

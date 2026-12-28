@@ -4,11 +4,17 @@ import android.graphics.Paint
 import android.graphics.Rect
 import android.graphics.Typeface
 import android.os.SystemClock
+import android.view.View
+import androidx.compose.ui.viewinterop.AndroidView
+import androidx.compose.runtime.key
+import dev.cheng.keyboard.ai.TranslateTarget
+import dev.cheng.keyboard.ai.defaultAskPresets
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
@@ -42,6 +48,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
@@ -50,9 +57,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
@@ -74,11 +84,18 @@ import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
+import dev.cheng.keyboard.engine.snapDraftCursor
+import kotlinx.coroutines.delay
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
@@ -194,7 +211,11 @@ private val LightPalette = Palette(
 )
 
 @Composable
-fun KeyboardRoot(controller: KeyboardController) {
+fun KeyboardRoot(
+    controller: KeyboardController,
+    inlineSuggestions: List<View> = emptyList(),
+    onDismissInlineSuggestions: () -> Unit = {},
+) {
     val state = controller.state
     val density = LocalDensity.current
     LaunchedEffect(density.density) { controller.configure(density.density) }
@@ -216,7 +237,7 @@ fun KeyboardRoot(controller: KeyboardController) {
             .padding(bottom = bottomPad + 4.dp),
     ) {
         Box(Modifier.fillMaxWidth().height(0.6.dp).background(palette.divider))
-        Toolbar(state, palette, controller)
+        Toolbar(state, palette, controller, inlineSuggestions, onDismissInlineSuggestions)
         if (state.menu || state.overlay != Overlay.None) {
             val panelScroll = rememberScrollState()
             LaunchedEffect(state.menu, state.overlay) { panelScroll.scrollTo(0) }
@@ -260,10 +281,18 @@ private fun keyHeight(widthDp: Int, smallestDp: Int, orientation: Int, scale: Fl
 }
 
 @Composable
-private fun Toolbar(state: UiState, palette: Palette, controller: KeyboardController) {
+private fun Toolbar(
+    state: UiState,
+    palette: Palette,
+    controller: KeyboardController,
+    inlineSuggestions: List<View> = emptyList(),
+    onDismissInlineSuggestions: () -> Unit = {},
+) {
     val composing = state.engine.raw.isNotEmpty() || state.engine.candidates.isNotEmpty()
     if (!composing) {
-        if (state.typingSuggestions.isEmpty()) {
+        if (inlineSuggestions.isNotEmpty() && !state.menu && state.overlay == Overlay.None) {
+            InlineAutofillRow(inlineSuggestions, palette, controller, onDismissInlineSuggestions)
+        } else if (state.typingSuggestions.isEmpty()) {
             FunctionRow(state, palette, controller)
         } else {
             TypingSuggestionFunctionRow(state.typingSuggestions, palette, controller)
@@ -515,10 +544,51 @@ private fun displayCandidateText(state: UiState, candidate: Candidate): String {
 }
 
 @Composable
+private fun InlineAutofillRow(
+    views: List<View>,
+    palette: Palette,
+    controller: KeyboardController,
+    onDismiss: () -> Unit,
+) {
+    Row(
+        Modifier.fillMaxWidth().height(ToolbarHeight).padding(horizontal = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        ToolButton(palette, label = "关闭自动填充建议", onClick = onDismiss) {
+            CloseIcon(palette.subtle, Modifier.size(16.dp))
+        }
+        Row(
+            Modifier
+                .weight(1f)
+                .horizontalScroll(rememberScrollState())
+                .padding(horizontal = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            views.forEach { view ->
+                key(view.hashCode()) {
+                    AndroidView(
+                        factory = {
+                            (view.parent as? android.view.ViewGroup)?.removeView(view)
+                            view
+                        },
+                        modifier = Modifier.height(36.dp),
+                    )
+                }
+            }
+        }
+        ToolButton(palette, label = "收起键盘", onClick = controller::dismiss) {
+            HideKeyboardIcon(palette.subtle, Modifier.size(20.dp))
+        }
+    }
+}
+
+@Composable
 private fun FunctionRow(state: UiState, palette: Palette, controller: KeyboardController) {
     val aiEnabled = !state.engine.password
     val clipboardEnabled = aiEnabled && !state.engine.noLearn
     val freshClip = state.freshClip?.takeIf { clipboardEnabled }
+    val emojiActive = state.engine.page == KeyboardPage.Emoji
     Row(
         Modifier.fillMaxWidth().height(ToolbarHeight).padding(horizontal = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -531,6 +601,15 @@ private fun FunctionRow(state: UiState, palette: Palette, controller: KeyboardCo
             onClick = controller::toggleMenu,
         ) {
             ClipboardIcon(if (state.menu) palette.accent else palette.icon, Modifier.size(20.dp))
+        }
+        ToolButton(
+            palette,
+            label = "表情",
+            active = emojiActive,
+            compact = true,
+            onClick = controller::toggleEmojiPage,
+        ) {
+            EmojiIcon(if (emojiActive) palette.accent else palette.icon, Modifier.size(19.dp))
         }
         Box(
             Modifier.weight(1f).padding(horizontal = 4.dp),
@@ -686,6 +765,10 @@ private fun MenuPanel(state: UiState, palette: Palette, controller: KeyboardCont
 private fun KeyArea(state: UiState, palette: Palette, controller: KeyboardController, keyHeight: Dp) {
     if (state.engine.page == KeyboardPage.Symbols) {
         SymbolPad(state, palette, controller, keyHeight)
+        return
+    }
+    if (state.engine.page == KeyboardPage.Emoji) {
+        EmojiPad(state, palette, controller, keyHeight)
         return
     }
     if (state.expanded && state.engine.candidates.isNotEmpty()) {
@@ -1412,6 +1495,23 @@ private fun packCandidateRows(state: UiState): List<List<PackedCandidate>> {
 }
 
 @Composable
+private fun rememberBlinkingCursorVisible(resetKey: Any?, active: Boolean): Boolean {
+    var visible by remember { mutableStateOf(active) }
+    LaunchedEffect(resetKey, active) {
+        if (!active) {
+            visible = false
+            return@LaunchedEffect
+        }
+        visible = true
+        while (true) {
+            delay(530L)
+            visible = !visible
+        }
+    }
+    return visible
+}
+
+@Composable
 private fun AskPanel(state: UiState, palette: Palette, controller: KeyboardController) {
     Column(Modifier.sheet(palette)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -1476,6 +1576,41 @@ private fun AskPanel(state: UiState, palette: Palette, controller: KeyboardContr
                 CloseIcon(palette.subtle, Modifier.size(11.dp))
             }
         }
+        if (state.askAnswer.isBlank() && !state.busy) {
+            Row(
+                Modifier
+                    .padding(top = 5.dp)
+                    .horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(5.dp),
+            ) {
+                defaultAskPresets.forEach { preset ->
+                    val chipShape = RoundedCornerShape(8.dp)
+                    Text(
+                        preset.label,
+                        color = palette.subtle,
+                        fontSize = 11.5.sp,
+                        maxLines = 1,
+                        modifier = Modifier
+                            .clip(chipShape)
+                            .background(palette.board.copy(alpha = 0.72f))
+                            .border(0.6.dp, palette.divider, chipShape)
+                            .clickable { controller.applyAskPreset(preset) }
+                            .padding(horizontal = 8.dp, vertical = 3.dp),
+                    )
+                }
+            }
+        }
+        val safeCursor = snapDraftCursor(state.askDraft, state.askCursor)
+        val showCursor = rememberBlinkingCursorVisible(
+            resetKey = Triple(state.askDraft, safeCursor, pending),
+            active = !state.busy,
+        )
+        val draftScroll = rememberScrollState()
+        LaunchedEffect(state.askDraft, safeCursor, pending) {
+            if (state.askAnswer.isBlank()) {
+                draftScroll.scrollTo(draftScroll.maxValue)
+            }
+        }
         Column(
             Modifier
                 .padding(top = 6.dp)
@@ -1484,16 +1619,82 @@ private fun AskPanel(state: UiState, palette: Palette, controller: KeyboardContr
                 .clip(RoundedCornerShape(10.dp))
                 .background(palette.board.copy(alpha = 0.72f))
                 .padding(horizontal = 10.dp, vertical = 7.dp)
-                .verticalScroll(rememberScrollState()),
+                .verticalScroll(draftScroll),
         ) {
             if (state.askDraft.isEmpty() && pending.isEmpty()) {
-                Text("输入问题，按回车发送…", color = palette.subtle, fontSize = 14.sp)
-            }
-            if (state.askDraft.isNotEmpty()) {
-                Text(state.askDraft, color = palette.label, fontSize = 14.5.sp, lineHeight = 20.sp)
-            }
-            if (pending.isNotEmpty()) {
-                Text(pending, color = palette.accent, fontSize = 14.sp)
+                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterStart) {
+                    if (showCursor) {
+                        Box(
+                            Modifier
+                                .size(width = 2.dp, height = 18.dp)
+                                .clip(RoundedCornerShape(1.dp))
+                                .background(palette.accent),
+                        )
+                    }
+                    Text(
+                        "输入问题，按回车发送…",
+                        color = palette.subtle,
+                        fontSize = 14.sp,
+                        modifier = Modifier.padding(start = 3.dp),
+                    )
+                }
+            } else {
+                val annotated = remember(state.askDraft, safeCursor, pending, palette.label, palette.accent) {
+                    buildAnnotatedString {
+                        withStyle(SpanStyle(color = palette.label)) {
+                            append(state.askDraft.substring(0, safeCursor))
+                        }
+                        if (pending.isNotEmpty()) {
+                            withStyle(
+                                SpanStyle(
+                                    color = palette.accent,
+                                    textDecoration = TextDecoration.Underline,
+                                ),
+                            ) {
+                                append(pending)
+                            }
+                        }
+                        withStyle(SpanStyle(color = palette.label)) {
+                            append(state.askDraft.substring(safeCursor))
+                        }
+                    }
+                }
+                val caretOffset = (safeCursor + pending.length).coerceIn(0, annotated.length)
+                var layoutResult by remember { mutableStateOf<TextLayoutResult?>(null) }
+                Text(
+                    text = annotated,
+                    fontSize = 14.5.sp,
+                    lineHeight = 20.sp,
+                    onTextLayout = { layoutResult = it },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .drawWithContent {
+                            drawContent()
+                            val layout = layoutResult
+                            if (showCursor && layout != null) {
+                                val rect = layout.getCursorRect(caretOffset)
+                                val strokeW = 2.dp.toPx()
+                                val inset = 1.dp.toPx()
+                                val x = rect.left.coerceIn(strokeW * 0.5f, (size.width - strokeW * 0.5f).coerceAtLeast(strokeW * 0.5f))
+                                val top = rect.top + inset
+                                val bottom = (rect.bottom - inset).coerceAtLeast(top + 1f)
+                                drawLine(
+                                    color = palette.accent,
+                                    start = Offset(x, top),
+                                    end = Offset(x, bottom),
+                                    strokeWidth = strokeW,
+                                    cap = StrokeCap.Round,
+                                )
+                            }
+                        }
+                        .pointerInput(state.askDraft, pending) {
+                            detectTapGestures { offset ->
+                                if (pending.isEmpty()) {
+                                    layoutResult?.getOffsetForPosition(offset)?.let(controller::setAskCursor)
+                                }
+                            }
+                        },
+                )
             }
             if (state.askReason.isNotBlank()) {
                 Text(
@@ -1523,7 +1724,12 @@ private fun AskPanel(state: UiState, palette: Palette, controller: KeyboardContr
                 .horizontalScroll(rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            ActionText(if (state.busy) "生成中" else "发送", palette, controller::sendAsk, primary = true)
+            val askPrimaryLabel = when {
+                state.busy -> "生成中"
+                state.askAnswer.isNotBlank() || state.note != null -> "重试"
+                else -> "发送"
+            }
+            ActionText(askPrimaryLabel, palette, controller::sendAsk, primary = true)
             ActionText("粘贴", palette, controller::pasteIntoDraft)
             ActionText("插入", palette, controller::insertResult)
             ActionText("复制", palette, controller::copyResult)
@@ -1555,6 +1761,7 @@ private fun NeedKeyPanel(state: UiState, palette: Palette, controller: KeyboardC
                 CloseIcon(palette.subtle, Modifier.size(13.dp))
             }
         }
+        val showKeyCursor = rememberBlinkingCursorVisible(resetKey = state.keyDraft, active = true)
         Box(
             Modifier
                 .padding(top = 7.dp)
@@ -1564,13 +1771,56 @@ private fun NeedKeyPanel(state: UiState, palette: Palette, controller: KeyboardC
                 .border(0.8.dp, palette.divider, RoundedCornerShape(10.dp))
                 .padding(horizontal = 11.dp, vertical = 9.dp),
         ) {
-            Text(
-                if (state.keyDraft.isBlank()) "用下方键盘输入或粘贴 sk-…" else "•".repeat(state.keyDraft.length),
-                color = if (state.keyDraft.isBlank()) palette.subtle else palette.label,
-                fontSize = 14.sp,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
+            if (state.keyDraft.isBlank()) {
+                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterStart) {
+                    if (showKeyCursor) {
+                        Box(
+                            Modifier
+                                .size(width = 2.dp, height = 18.dp)
+                                .clip(RoundedCornerShape(1.dp))
+                                .background(palette.accent),
+                        )
+                    }
+                    Text(
+                        "用下方键盘输入或粘贴 sk-…",
+                        color = palette.subtle,
+                        fontSize = 14.sp,
+                        modifier = Modifier.padding(start = 3.dp),
+                    )
+                }
+            } else {
+                val masked = "•".repeat(state.keyDraft.length)
+                var keyLayout by remember { mutableStateOf<TextLayoutResult?>(null) }
+                Text(
+                    masked,
+                    color = palette.label,
+                    fontSize = 14.sp,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                    onTextLayout = { keyLayout = it },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .drawWithContent {
+                            drawContent()
+                            val layout = keyLayout
+                            if (showKeyCursor && layout != null) {
+                                val rect = layout.getCursorRect(masked.length)
+                                val strokeW = 2.dp.toPx()
+                                val inset = 1.dp.toPx()
+                                val x = rect.left.coerceIn(strokeW * 0.5f, (size.width - strokeW * 0.5f).coerceAtLeast(strokeW * 0.5f))
+                                val top = rect.top + inset
+                                val bottom = (rect.bottom - inset).coerceAtLeast(top + 1f)
+                                drawLine(
+                                    color = palette.accent,
+                                    start = Offset(x, top),
+                                    end = Offset(x, bottom),
+                                    strokeWidth = strokeW,
+                                    cap = StrokeCap.Round,
+                                )
+                            }
+                        },
+                )
+            }
         }
         state.note?.let {
             Text(it, color = palette.accent, fontSize = 12.sp, modifier = Modifier.padding(top = 4.dp))
@@ -1718,12 +1968,15 @@ private fun ResultPanel(kind: ResultKind, state: UiState, palette: Palette, cont
             }
         }
         Row(
-            Modifier.padding(top = 8.dp),
+            Modifier
+                .padding(top = 8.dp)
+                .horizontalScroll(rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             ActionText("替换", palette, controller::replaceResult, primary = true)
             ActionText("插入", palette, controller::insertResult)
             ActionText("复制", palette, controller::copyResult)
+            ActionText("重试", palette, controller::retryPolish, enabled = !state.busy)
             ActionText("关闭", palette, controller::closeOverlay)
         }
     }
@@ -1741,9 +1994,42 @@ private fun TranslatePanel(state: UiState, palette: Palette, controller: Keyboar
                 fontWeight = FontWeight.SemiBold,
                 modifier = Modifier.padding(start = 6.dp),
             )
-            Spacer(Modifier.weight(1f))
+            Spacer(Modifier.width(8.dp))
+            Box(
+                Modifier.weight(1f),
+                contentAlignment = Alignment.CenterEnd,
+            ) {
+                Row(
+                    Modifier.horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(5.dp),
+                ) {
+                    TranslateTarget.entries.forEach { target ->
+                        val on = state.translateTarget == target
+                        val targetShape = RoundedCornerShape(9.dp)
+                        Text(
+                            target.label,
+                            color = if (on) palette.accent else palette.subtle,
+                            fontSize = 12.sp,
+                            fontWeight = if (on) FontWeight.SemiBold else FontWeight.Normal,
+                            maxLines = 1,
+                            modifier = Modifier
+                                .alpha(if (state.busy && !on) 0.5f else 1f)
+                                .clip(targetShape)
+                                .background(if (on) palette.accentSoft else Color.Transparent)
+                                .border(
+                                    width = 0.6.dp,
+                                    color = if (on) palette.accent.copy(alpha = 0.38f) else palette.divider,
+                                    shape = targetShape,
+                                )
+                                .clickable(enabled = !state.busy) { controller.translate(target) }
+                                .padding(horizontal = 8.dp, vertical = 4.dp),
+                        )
+                    }
+                }
+            }
             Box(
                 Modifier
+                    .padding(start = 4.dp)
                     .size(24.dp)
                     .clip(CircleShape)
                     .clickable(onClick = controller::closeOverlay),
@@ -1789,12 +2075,15 @@ private fun TranslatePanel(state: UiState, palette: Palette, controller: Keyboar
             }
         }
         Row(
-            Modifier.padding(top = 8.dp),
+            Modifier
+                .padding(top = 8.dp)
+                .horizontalScroll(rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             ActionText("替换", palette, controller::replaceResult, primary = true)
             ActionText("插入", palette, controller::insertResult)
             ActionText("复制", palette, controller::copyResult)
+            ActionText("重试", palette, controller::retryTranslate, enabled = !state.busy)
             ActionText("关闭", palette, controller::closeOverlay)
         }
     }
@@ -1814,14 +2103,16 @@ private fun ActionText(
     palette: Palette,
     onClick: () -> Unit,
     primary: Boolean = label == "替换" || label == "发送" || label.startsWith("生成中") || label.startsWith("保存"),
+    enabled: Boolean = true,
 ) {
     val shape = RoundedCornerShape(10.dp)
     Box(
         Modifier
+            .alpha(if (enabled) 1f else 0.5f)
             .clip(shape)
             .background(if (primary) palette.accent else palette.key)
             .then(if (primary) Modifier else Modifier.border(0.6.dp, palette.keyBorder, shape))
-            .clickable(onClick = onClick)
+            .clickable(enabled = enabled, onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 6.dp),
         contentAlignment = Alignment.Center,
     ) {

@@ -78,6 +78,7 @@ fun keyboardRows(page: KeyboardPage, language: Language): List<KeyRow> = when (p
     KeyboardPage.Number -> numberRows()
     KeyboardPage.Symbols -> symbolRows(language)
     KeyboardPage.More -> moreRows(language)
+    KeyboardPage.Emoji -> emptyList()
 }
 
 fun placeKeys(

@@ -8,18 +8,21 @@ import android.content.Intent
 import android.database.sqlite.SQLiteDatabase
 import android.os.Build
 import android.os.SystemClock
+import android.os.UserManager
+import android.view.KeyEvent
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputConnection
 import android.widget.Toast
 import dev.cheng.keyboard.ai.ADAPTIVE_POLISH_SYSTEM_PROMPT
 import dev.cheng.keyboard.ai.ASK_PROMPT
 import dev.cheng.keyboard.ai.AiResult
+import dev.cheng.keyboard.ai.AskPreset
 import dev.cheng.keyboard.ai.DeepSeekClient
 import dev.cheng.keyboard.ai.MODEL_FLASH
 import dev.cheng.keyboard.ai.MODEL_PRO
 import dev.cheng.keyboard.ai.PolishTone
 import dev.cheng.keyboard.ai.PolishUndo
-import dev.cheng.keyboard.ai.TRANSLATE_PROMPT
+import dev.cheng.keyboard.ai.TranslateTarget
 import dev.cheng.keyboard.ai.buildPolishUserPrompt
 import dev.cheng.keyboard.ai.parsePolishStream
 import dev.cheng.keyboard.data.MAX_PINNED_CLIPS
@@ -29,7 +32,9 @@ import dev.cheng.keyboard.data.SqliteLexicon
 import dev.cheng.keyboard.data.UserStore
 import dev.cheng.keyboard.data.DictPackStore
 import dev.cheng.keyboard.data.decodeRecentClips
+import dev.cheng.keyboard.data.decodeRecentTokens
 import dev.cheng.keyboard.data.encodeRecentClips
+import dev.cheng.keyboard.data.encodeRecentTokens
 import dev.cheng.keyboard.data.installLexicon
 import dev.cheng.keyboard.data.mergeRecentClipLists
 import dev.cheng.keyboard.data.mergeRecentClips
@@ -48,9 +53,11 @@ import dev.cheng.keyboard.engine.LatinDecoder
 import dev.cheng.keyboard.engine.PinyinDecoder
 import dev.cheng.keyboard.engine.PoetryIndex
 import dev.cheng.keyboard.engine.UserLearningPolicy
-import dev.cheng.keyboard.engine.applyAskDraft
+import dev.cheng.keyboard.engine.AskDraftState
+import dev.cheng.keyboard.engine.editAskDraft
 import dev.cheng.keyboard.engine.dropLastGrapheme
 import dev.cheng.keyboard.engine.extractTrailingCjk
+import dev.cheng.keyboard.engine.snapDraftCursor
 import dev.cheng.keyboard.engine.stripWrapped
 import dev.cheng.keyboard.ime.gesture.HapticKind
 import dev.cheng.keyboard.ime.assist.TypingAssistContext
@@ -88,8 +95,13 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
 import java.util.zip.GZIPInputStream
+
+internal fun isUserUnlocked(context: Context): Boolean =
+    runCatching { context.getSystemService(UserManager::class.java)?.isUserUnlocked != false }.getOrDefault(true)
 
 internal fun englishAutoSpacePosition(snapshot: TypingEditorSnapshot?, word: String?): Int? {
     if (snapshot == null || word.isNullOrEmpty() || snapshot.selection.start < 0 ||
@@ -138,18 +150,30 @@ class KeyboardController(
     private val connection: () -> InputConnection?,
     private val haptic: (HapticKind) -> Unit,
     private val hide: () -> Unit,
+    private val switchIme: () -> Unit = {},
 ) {
     private val latin = LatinDecoder()
     @Volatile
     private var pinyin = PinyinDecoder(emptySet()).also { it.latin = latin }
     private val engine = InputEngine(latin)
     private val bridge = EditorBridge(connection)
-    private val secrets = Secrets(context)
+    private var secrets: Secrets? = null
     private val client = DeepSeekClient()
-    private val users = UserStore(context)
-    private val db = Executors.newSingleThreadExecutor { runnable ->
+    private var users: UserStore? = null
+    private val dbExecutor = Executors.newSingleThreadExecutor { runnable ->
         Thread(runnable, "keyboard-dict").apply { isDaemon = true }
-    }.asCoroutineDispatcher()
+    }
+    private val db = dbExecutor.asCoroutineDispatcher()
+    private val loaderExecutor = Executors.newSingleThreadExecutor { runnable ->
+        Thread(runnable, "keyboard-dict-loader").apply { isDaemon = true }
+    }
+    private val loaderDispatcher = loaderExecutor.asCoroutineDispatcher()
+    @Volatile
+    private var dictionariesReady = false
+    @Volatile
+    private var unlockedInitialized = false
+    private val lexiconLock = Any()
+    private var openLexicon: SqliteLexicon? = null
     private val gesture = KeyGesture(slopPx = 16f, caseSlopPx = 24f, swipePx = 36f)
     private val calibrator = TouchCalibrator()
     private val snapshot = androidx.compose.runtime.mutableStateOf(UiState())
@@ -184,12 +208,27 @@ class KeyboardController(
     private var lastClearUndo: ClearUndo? = null
     private var candidateRaw = ""
     private var aiToken = 0
-    private val clipboard = context.getSystemService(ClipboardManager::class.java)
+    private var clipboard: ClipboardManager? = null
     private val clipListener = ClipboardManager.OnPrimaryClipChangedListener { onClipboardChanged() }
 
     val state: UiState get() = snapshot.value
 
     init {
+        if (isUserUnlocked(context)) {
+            initializeUnlockedStorage()
+        }
+    }
+
+    fun onUserUnlocked() {
+        initializeUnlockedStorage()
+    }
+
+    private fun initializeUnlockedStorage() {
+        if (unlockedInitialized || !isUserUnlocked(context)) return
+        unlockedInitialized = true
+        secrets = runCatching { Secrets(context) }.getOrNull()
+        users = runCatching { UserStore(context) }.getOrNull()
+        clipboard = runCatching { context.getSystemService(ClipboardManager::class.java) }.getOrNull()
         runCatching { clipboard?.addPrimaryClipChangedListener(clipListener) }
         scope.launch {
             context.settingsStore.data.collectLatest { prefs ->
@@ -219,7 +258,11 @@ class KeyboardController(
                 }
                 val storedClips = decodeRecentClips(prefs[PrefKeys.recentClips])
                 val storedPinned = decodeRecentClips(prefs[PrefKeys.pinnedClips], MAX_PINNED_CLIPS)
+                val storedSymbols = decodeRecentTokens(prefs[PrefKeys.recentSymbols], 40)
+                val storedEmojis = decodeRecentTokens(prefs[PrefKeys.recentEmojis], 40)
                 update {
+                    val mergedSymbols = (it.recentSymbols + storedSymbols).distinct().take(40)
+                    val mergedEmojis = (it.recentEmojis + storedEmojis).distinct().take(40)
                     it.copy(
                         theme = prefs.themeMode(),
                         heightScale = (prefs[PrefKeys.height] ?: 1f).coerceIn(0.8f, 1.25f),
@@ -227,15 +270,21 @@ class KeyboardController(
                         fuzzy = fuzzy,
                         recentClips = mergeRecentClipLists(it.recentClips, storedClips),
                         pinnedClips = storedPinned,
+                        recentSymbols = mergedSymbols,
+                        recentEmojis = mergedEmojis,
                     )
                 }
-                if (engineState.raw.isNotEmpty() && engineState.language == Language.Chinese) requestPinyin(engineState.raw)
+                if (engineState.raw.isNotEmpty() && engineState.language == Language.Chinese && dictionariesReady) {
+                    requestPinyin(engineState.raw)
+                }
             }
         }
-        scope.launch(db) {
+        scope.launch(loaderDispatcher) {
             loadDictionaries()
             withContext(Dispatchers.Main) {
-                if (engineState.raw.isNotEmpty()) requestPinyin(engineState.raw)
+                if (engineState.raw.isNotEmpty() && engineState.language == Language.Chinese) {
+                    requestPinyin(engineState.raw)
+                }
             }
         }
     }
@@ -279,7 +328,18 @@ class KeyboardController(
         calibrator.discardPending()
         runCatching { clipboard?.removePrimaryClipChangedListener(clipListener) }
         client.cancel()
-        db.close()
+        loaderExecutor.shutdown()
+        dbExecutor.shutdown()
+        runCatching { loaderExecutor.awaitTermination(300L, TimeUnit.MILLISECONDS) }
+        runCatching { dbExecutor.awaitTermination(300L, TimeUnit.MILLISECONDS) }
+        val toClose = synchronized(lexiconLock) {
+            val current = openLexicon
+            openLexicon = null
+            current
+        }
+        runCatching { toClose?.close() }
+        runCatching { users?.close() }
+        users = null
     }
 
     fun startInput(info: EditorInfo, restarting: Boolean) {
@@ -368,11 +428,13 @@ class KeyboardController(
                 recentClips = syncedClips,
                 overlay = if (resetSession) Overlay.None else it.overlay,
                 askDraft = if (resetSession) "" else it.askDraft,
+                askCursor = if (resetSession) 0 else it.askCursor,
                 askAnswer = if (resetSession) "" else it.askAnswer,
                 askReason = if (resetSession) "" else it.askReason,
                 askAttached = if (resetSession) null else it.askAttached,
                 resultText = if (resetSession) "" else it.resultText,
                 resultSource = if (resetSession) "" else it.resultSource,
+                translateTarget = if (resetSession) TranslateTarget.Auto else it.translateTarget,
                 polishTone = if (resetSession) PolishTone.Auto else it.polishTone,
                 polishCandidates = if (resetSession) emptyList() else it.polishCandidates,
                 polishSelected = if (resetSession) 0 else it.polishSelected,
@@ -506,6 +568,7 @@ class KeyboardController(
                 expanded = false,
                 overlay = Overlay.None,
                 askDraft = "",
+                askCursor = 0,
                 askAnswer = "",
                 askReason = "",
                 askAttached = null,
@@ -640,7 +703,7 @@ class KeyboardController(
         if (engineState.language == Language.English || text.all { it in 'a'..'z' || it in 'A'..'Z' || it == '\'' }) {
             val word = text.lowercase()
             removed = latin.forget(word)
-            scope.launch(db) { users.deleteEn(word) }
+            scope.launch(db) { users?.deleteEn(word) }
             if (engineState.language == Language.English && engineState.raw.isNotEmpty()) {
                 engineState = engineState.copy(
                     candidates = latin.suggest(
@@ -655,7 +718,7 @@ class KeyboardController(
             }
         } else {
             removed = pinyin.forget(text)
-            scope.launch(db) { users.deleteZh(text) }
+            scope.launch(db) { users?.deleteZh(text) }
             if (engineState.raw.isNotEmpty()) {
                 candidateRaw = ""
                 requestPinyin(engineState.raw)
@@ -758,9 +821,21 @@ class KeyboardController(
         }
         when (state.overlay) {
             Overlay.NeedKey -> update { it.copy(keyDraft = text, note = null) }
-            Overlay.Ask -> update { it.copy(askDraft = it.askDraft + text, note = null) }
+            Overlay.Ask -> update {
+                val pos = snapDraftCursor(it.askDraft, it.askCursor)
+                it.copy(
+                    askDraft = it.askDraft.substring(0, pos) + text + it.askDraft.substring(pos),
+                    askCursor = pos + text.length,
+                    note = null,
+                )
+            }
             else -> Unit
         }
+    }
+
+    fun setAskCursor(offset: Int) {
+        if (state.overlay != Overlay.Ask || engineState.raw.isNotEmpty()) return
+        update { it.copy(askCursor = snapDraftCursor(it.askDraft, offset)) }
     }
 
     fun openSettings() {
@@ -791,6 +866,56 @@ class KeyboardController(
         dispatch(EngineAct.Page(KeyboardPage.Number))
     }
 
+    fun openSymbolPage() {
+        if (state.haptic) haptic(HapticKind.Down)
+        dispatch(EngineAct.Page(KeyboardPage.Symbols))
+    }
+
+    fun toggleEmojiPage() {
+        if (state.haptic) haptic(HapticKind.Down)
+        if (engineState.page == KeyboardPage.Emoji) {
+            dispatch(EngineAct.CloseSymbols)
+        } else {
+            update { it.copy(menu = false, expanded = false) }
+            dispatch(EngineAct.Page(KeyboardPage.Emoji))
+        }
+    }
+
+    fun selectEmojiCategory(index: Int) {
+        if (state.haptic) haptic(HapticKind.Step)
+        val safe = index.coerceIn(0, dev.cheng.keyboard.ime.emoji.emojiCategories.lastIndex)
+        update { it.copy(emojiIndex = safe, emojiRecent = false) }
+    }
+
+    fun selectRecentEmojis() {
+        if (state.haptic) haptic(HapticKind.Step)
+        update { it.copy(emojiRecent = true) }
+    }
+
+    fun insertEmoji(text: String) {
+        if (state.haptic) haptic(HapticKind.Down)
+        val recent = (listOf(text) + state.recentEmojis.filter { it != text }).take(40)
+        update { it.copy(recentEmojis = recent) }
+        saveRecentEmojis(recent)
+        dispatch(EngineAct.Direct(text))
+    }
+
+    fun onHardwareKeyDown(event: KeyEvent): Boolean {
+        val action = mapHardwareKey(
+            HardwareKeyInput(
+                keyCode = event.keyCode,
+                unicodeChar = event.unicodeChar,
+                shiftPressed = event.isShiftPressed,
+                ctrlPressed = event.isCtrlPressed,
+                altPressed = event.isAltPressed,
+                metaPressed = event.isMetaPressed,
+            ),
+            engineState,
+        ) ?: return false
+        dispatch(action)
+        return true
+    }
+
     fun selectSymbolCategory(index: Int) {
         if (state.haptic) haptic(HapticKind.Step)
         val safe = index.coerceIn(0, dev.cheng.keyboard.ime.symbol.symbolCategories.lastIndex)
@@ -817,13 +942,14 @@ class KeyboardController(
         val locked = state.symbolLocked
         val recent = (listOf(text) + state.recentSymbols.filter { it != text }).take(40)
         update { it.copy(recentSymbols = recent) }
+        saveRecentSymbols(recent)
         dispatch(EngineAct.Direct(text))
         if (!locked) dispatch(EngineAct.CloseSymbols)
     }
 
     fun ask() {
         if (engineState.password) return
-        if (secrets.get().isNullOrBlank()) {
+        if (secrets?.get().isNullOrBlank()) {
             update { it.copy(overlay = Overlay.NeedKey, menu = false, keyDraft = "") }
             return
         }
@@ -850,6 +976,7 @@ class KeyboardController(
                 menu = false,
                 expanded = false,
                 askDraft = "",
+                askCursor = 0,
                 askAnswer = "",
                 askReason = "",
                 askAttached = field?.text?.takeIf { text -> text.isNotBlank() },
@@ -859,7 +986,62 @@ class KeyboardController(
         publish()
     }
 
-    fun translate() = transform(ResultKind.Translate, TRANSLATE_PROMPT, 0.2)
+    fun translate() = translate(TranslateTarget.Auto)
+
+    fun translate(target: TranslateTarget) {
+        if (engineState.password) return
+        val open = state.overlay as? Overlay.Result
+        val reuse = open?.kind == ResultKind.Translate && source != null
+        val field = if (reuse) source!! else prepareTransform(ResultKind.Translate)?.also { source = it } ?: return
+        val key = secrets?.get().orEmpty()
+        if (key.isBlank()) return
+        lastPolishUndo = null
+        update {
+            it.copy(
+                overlay = Overlay.Result(ResultKind.Translate),
+                translateTarget = target,
+                polishCandidates = emptyList(),
+                polishSelected = 0,
+                canUndoPolish = false,
+                resultText = "",
+                resultSource = field.text.take(80),
+                note = null,
+                busy = true,
+                menu = false,
+                expanded = false,
+            )
+        }
+        launchAi(
+            key = key,
+            model = MODEL_FLASH,
+            system = target.systemPrompt,
+            user = field.text,
+            temperature = 0.2,
+            maxTokens = 2048,
+            thinking = false,
+            onStream = { _, content ->
+                if (content.isNotBlank()) update { it.copy(resultText = stripWrapped(content)) }
+            },
+            onOk = { text ->
+                update { it.copy(busy = false, resultText = text, note = null) }
+            },
+        )
+    }
+
+    fun retryTranslate() {
+        if (!state.busy) translate(state.translateTarget)
+    }
+
+    fun retryPolish() {
+        if (!state.busy) polish(state.polishTone)
+    }
+
+    fun applyAskPreset(preset: AskPreset) {
+        update { it.copy(askDraft = preset.prompt, askCursor = preset.prompt.length, note = null) }
+        if (!state.askAttached.isNullOrBlank() && !state.busy) {
+            sendAsk()
+        }
+    }
 
     fun polish() = polish(PolishTone.Auto)
 
@@ -868,7 +1050,7 @@ class KeyboardController(
         val open = state.overlay as? Overlay.Result
         val reuse = open?.kind == ResultKind.Polish && source != null
         val field = if (reuse) source!! else prepareTransform(ResultKind.Polish)?.also { source = it } ?: return
-        val key = secrets.get().orEmpty()
+        val key = secrets?.get().orEmpty()
         if (key.isBlank()) return
         lastPolishUndo = null
         val scene = extractHostScene(activeInfo, enter)
@@ -954,8 +1136,10 @@ class KeyboardController(
                 askAnswer = "",
                 askReason = "",
                 askDraft = "",
+                askCursor = 0,
                 resultText = "",
                 resultSource = "",
+                translateTarget = TranslateTarget.Auto,
                 polishTone = PolishTone.Auto,
                 polishCandidates = emptyList(),
                 polishSelected = 0,
@@ -973,7 +1157,8 @@ class KeyboardController(
     fun saveKey() {
         val value = state.keyDraft.trim()
         if (value.isEmpty()) return
-        if (runCatching { secrets.set(value) }.isFailure) {
+        val store = secrets
+        if (store == null || runCatching { store.set(value) }.isFailure) {
             update { it.copy(note = "密钥保存失败，请稍后重试") }
             return
         }
@@ -991,7 +1176,7 @@ class KeyboardController(
             update { it.copy(note = "先输入问题") }
             return
         }
-        val key = secrets.get()
+        val key = secrets?.get()
         if (key.isNullOrBlank()) {
             update { it.copy(overlay = Overlay.NeedKey, note = null) }
             return
@@ -1162,7 +1347,7 @@ class KeyboardController(
 
     private fun prepareTransform(kind: ResultKind): FieldSource? {
         if (engineState.password) return null
-        val key = secrets.get()
+        val key = secrets?.get()
         if (key.isNullOrBlank()) {
             update { it.copy(overlay = Overlay.NeedKey, menu = false, keyDraft = "") }
             return null
@@ -1207,7 +1392,7 @@ class KeyboardController(
 
     private fun transform(kind: ResultKind, prompt: String, temperature: Double) {
         val field = prepareTransform(kind) ?: return
-        val key = secrets.get().orEmpty()
+        val key = secrets?.get().orEmpty()
         if (key.isBlank()) return
         source = field
         lastPolishUndo = null
@@ -1325,6 +1510,11 @@ class KeyboardController(
     }
 
     private fun dispatch(action: EngineAct, shown: EngineState? = null) {
+        if (action == EngineAct.SwitchInputMethod) {
+            calibrator.markDirty()
+            switchIme()
+            return
+        }
         if (interceptAsk(action)) return
         val asking = state.overlay == Overlay.Ask
         val clearing = action == EngineAct.ClearInput && !asking
@@ -1425,16 +1615,18 @@ class KeyboardController(
                     val bigrams = pinyin.bigramEntriesFor(cmd.prevContext, cmd.text)
                     if (record != null) {
                         scope.launch(db) {
-                            users.saveZhEntry(record)
-                            users.pruneZh()
-                            for ((prev, next, count) in bigrams) users.saveZhBigram(prev, next, count)
+                            val store = users ?: return@launch
+                            store.saveZhEntry(record)
+                            store.pruneZh()
+                            for ((prev, next, count) in bigrams) store.saveZhBigram(prev, next, count)
                         }
                     }
                 } else {
                     val bigrams = pinyin.observeWord(cmd.text, cmd.syllables, cmd.prevContext)
                     if (bigrams.isNotEmpty()) {
                         scope.launch(db) {
-                            for ((prev, next, count) in bigrams) users.saveZhBigram(prev, next, count)
+                            val store = users ?: return@launch
+                            for ((prev, next, count) in bigrams) store.saveZhBigram(prev, next, count)
                         }
                     }
                 }
@@ -1443,7 +1635,8 @@ class KeyboardController(
                 val updated = pinyin.learnBigram(cmd.prev, cmd.next)
                 if (updated.isNotEmpty()) {
                     scope.launch(db) {
-                        for ((prev, next, count) in updated) users.saveZhBigram(prev, next, count)
+                        val store = users ?: return@launch
+                        for ((prev, next, count) in updated) store.saveZhBigram(prev, next, count)
                     }
                 }
             }
@@ -1454,8 +1647,9 @@ class KeyboardController(
                 if (cmd.word.length >= 2 || bCount > 0) {
                     val freq = latin.userWords().firstOrNull { it.first == cmd.word }?.second ?: 20_000
                     scope.launch(db) {
-                        if (cmd.word.length >= 2) users.saveEn(cmd.word, freq)
-                        if (bCount > 0) users.saveEnBigram(prev, cmd.word.lowercase(), bCount)
+                        val store = users ?: return@launch
+                        if (cmd.word.length >= 2) store.saveEn(cmd.word, freq)
+                        if (bCount > 0) store.saveEnBigram(prev, cmd.word.lowercase(), bCount)
                     }
                 }
             }
@@ -1470,8 +1664,8 @@ class KeyboardController(
             }
             if (engineState.raw.isEmpty()) lastComposingSpan = null
         } else {
-            val draft = applyAskDraft(state.askDraft, step.cmds)
-            update { it.copy(askDraft = draft) }
+            val next = editAskDraft(AskDraftState(state.askDraft, state.askCursor), step.cmds)
+            update { it.copy(askDraft = next.text, askCursor = next.cursor) }
         }
         update { it.copy(expanded = false, menu = false) }
         when (step.pending) {
@@ -1555,7 +1749,7 @@ class KeyboardController(
             EngineAct.Enter -> {
                 if (!matchesTouchSpelling(engineState, act)) calibrator.markDirty()
                 val committed = step.state.raw.isEmpty() && step.cmds.any { it is Cmd.Commit }
-                if (committed && calibrator.commitIfClean() && calibrator.shouldPersist()) {
+                if (committed && calibrator.commitIfClean() && calibrator.shouldPersist() && unlockedInitialized) {
                     val (left, right, dy) = calibrator.snapshot()
                     calibrator.markPersisted()
                     scope.launch {
@@ -1574,7 +1768,8 @@ class KeyboardController(
                     act.sample?.takeIf { it.primary == act.ch.lowercaseChar() }?.let(calibrator::record)
                 }
             }
-            is EngineAct.Candidates -> Unit
+            is EngineAct.Candidates,
+            EngineAct.SwitchInputMethod -> Unit
         }
     }
 
@@ -1628,10 +1823,20 @@ class KeyboardController(
         }
     }
 
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
     private fun refreshChinese() {
+        if (!dictionariesReady) return
         if (candidateRaw == engineState.raw && engineState.candidates.isNotEmpty()) return
         val request = pinyinRequest?.takeIf { it.token == token } ?: decodePinyin(engineState.raw)
-        val decoded = runBlocking { request.result.await() }
+        val decoded = if (request.result.isCompleted && !request.result.isCancelled) {
+            runCatching { request.result.getCompleted() }.getOrNull()
+        } else {
+            runCatching {
+                runBlocking {
+                    withTimeoutOrNull(80L) { request.result.await() }
+                }
+            }.getOrNull()
+        } ?: return
         candidateRaw = engineState.raw
         engineState = engineState.copy(preedit = decoded.preedit, candidates = decoded.candidates)
     }
@@ -1697,9 +1902,11 @@ class KeyboardController(
             }
         }.getOrDefault(ChineseNgram.Empty)
         val file = installLexicon(context)
+        var openedSqlite: SqliteLexicon? = null
         if (file != null) {
             val sqlite = SQLiteDatabase.openDatabase(file.path, null, SQLiteDatabase.OPEN_READONLY)
             val baseLexicon = SqliteLexicon(sqlite)
+            openedSqlite = baseLexicon
             val disabled = runCatching {
                 val prefs = context.settingsStore.data.first()
                 DictPackStore.disabledSet(prefs[PrefKeys.disabledPacks])
@@ -1708,9 +1915,25 @@ class KeyboardController(
             val packRows = DictPackStore.enabledRows(packs, disabled)
             fresh.lexicon = if (packRows.isEmpty()) baseLexicon else CompositeLexicon(baseLexicon, packRows)
         }
-        fresh.loadUserEntries(users.loadZhEntries())
-        fresh.loadUserBigrams(users.loadZhBigrams())
+        val store = users
+        if (store != null) {
+            fresh.loadUserEntries(runCatching { store.loadZhEntries() }.getOrDefault(emptyList()))
+            fresh.loadUserBigrams(runCatching { store.loadZhBigrams() }.getOrDefault(emptyList()))
+        }
+        val previousLexicon = if (openedSqlite != null) {
+            synchronized(lexiconLock) {
+                val prev = openLexicon
+                openLexicon = openedSqlite
+                prev
+            }
+        } else {
+            null
+        }
         pinyin = fresh
+        dictionariesReady = true
+        if (previousLexicon != null) {
+            scope.launch(db) { previousLexicon.close() }
+        }
         runCatching {
             val stream = runCatching { context.assets.open("dict/english.tsv") }
                 .getOrElse { GZIPInputStream(context.assets.open("dict/english.tsv.gz")) }
@@ -1722,18 +1945,21 @@ class KeyboardController(
                 })
             }
         }
-        latin.loadUser(users.loadEn())
-        latin.loadUserBigrams(users.loadEnBigrams())
+        if (store != null) {
+            latin.loadUser(runCatching { store.loadEn() }.getOrDefault(emptyList()))
+            latin.loadUserBigrams(runCatching { store.loadEnBigrams() }.getOrDefault(emptyList()))
+        }
     }
 
     private fun reloadUserState() {
+        val store = users ?: return
         pinyin.clearUser()
         latin.clearUser()
         scope.launch(db) {
-            val zh = runCatching { users.loadZhEntries() }.getOrDefault(emptyList())
-            val zhBigrams = runCatching { users.loadZhBigrams() }.getOrDefault(emptyList())
-            val en = runCatching { users.loadEn() }.getOrDefault(emptyList())
-            val enBigrams = runCatching { users.loadEnBigrams() }.getOrDefault(emptyList())
+            val zh = runCatching { store.loadZhEntries() }.getOrDefault(emptyList())
+            val zhBigrams = runCatching { store.loadZhBigrams() }.getOrDefault(emptyList())
+            val en = runCatching { store.loadEn() }.getOrDefault(emptyList())
+            val enBigrams = runCatching { store.loadEnBigrams() }.getOrDefault(emptyList())
             pinyin.loadUserEntries(zh)
             pinyin.loadUserBigrams(zhBigrams)
             latin.loadUser(en)
@@ -1747,7 +1973,7 @@ class KeyboardController(
     }
 
     private fun reloadDictionaries() {
-        scope.launch(db) {
+        scope.launch(loaderDispatcher) {
             runCatching { loadDictionaries() }
             withContext(Dispatchers.Main) {
                 if (engineState.raw.isNotEmpty() && engineState.language == Language.Chinese) {
@@ -1781,6 +2007,7 @@ class KeyboardController(
     }
 
     private fun saveRecentClips(clips: List<String>) {
+        if (!unlockedInitialized) return
         val encoded = encodeRecentClips(clips)
         scope.launch {
             context.settingsStore.edit { prefs ->
@@ -1790,10 +2017,31 @@ class KeyboardController(
     }
 
     private fun savePinnedClips(clips: List<String>) {
+        if (!unlockedInitialized) return
         val encoded = encodeRecentClips(clips, MAX_PINNED_CLIPS)
         scope.launch {
             context.settingsStore.edit { prefs ->
                 prefs[PrefKeys.pinnedClips] = encoded
+            }
+        }
+    }
+
+    private fun saveRecentSymbols(symbols: List<String>) {
+        if (!unlockedInitialized) return
+        val encoded = encodeRecentTokens(symbols, 40)
+        scope.launch {
+            context.settingsStore.edit { prefs ->
+                prefs[PrefKeys.recentSymbols] = encoded
+            }
+        }
+    }
+
+    private fun saveRecentEmojis(emojis: List<String>) {
+        if (!unlockedInitialized) return
+        val encoded = encodeRecentTokens(emojis, 40)
+        scope.launch {
+            context.settingsStore.edit { prefs ->
+                prefs[PrefKeys.recentEmojis] = encoded
             }
         }
     }

@@ -53,6 +53,7 @@
         <service
             android:name=".ime.KeyboardService"
             android:configChanges="keyboard|keyboardHidden|orientation|screenSize|smallestScreenSize|uiMode|density|fontScale"
+            android:directBootAware="true"
             android:exported="true"
             android:label="@string/ime_name"
             android:permission="android.permission.BIND_INPUT_METHOD">

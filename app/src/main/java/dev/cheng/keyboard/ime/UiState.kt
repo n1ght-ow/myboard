@@ -2,6 +2,7 @@ package dev.cheng.keyboard.ime
 
 import dev.cheng.keyboard.ai.PolishCandidate
 import dev.cheng.keyboard.ai.PolishTone
+import dev.cheng.keyboard.ai.TranslateTarget
 import dev.cheng.keyboard.engine.EngineState
 import dev.cheng.keyboard.ime.gesture.BackspaceHint
 import dev.cheng.keyboard.ime.gesture.PopupPreview
@@ -40,6 +41,7 @@ data class UiState(
     val expanded: Boolean = false,
     val overlay: Overlay = Overlay.None,
     val askDraft: String = "",
+    val askCursor: Int = 0,
     val askAnswer: String = "",
     val askReason: String = "",
     val askAttached: String? = null,
@@ -53,6 +55,10 @@ data class UiState(
     val symbolLocked: Boolean = false,
     val symbolRecent: Boolean = false,
     val recentSymbols: List<String> = emptyList(),
+    val emojiIndex: Int = 0,
+    val emojiRecent: Boolean = false,
+    val recentEmojis: List<String> = emptyList(),
+    val translateTarget: TranslateTarget = TranslateTarget.Auto,
     val polishTone: PolishTone = PolishTone.Auto,
     val polishCandidates: List<PolishCandidate> = emptyList(),
     val polishSelected: Int = 0,
