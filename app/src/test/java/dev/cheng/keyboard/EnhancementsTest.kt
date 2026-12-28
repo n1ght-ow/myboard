@@ -15,12 +15,16 @@ import dev.cheng.keyboard.engine.PinyinDecoder
 import dev.cheng.keyboard.engine.editAskDraft
 import dev.cheng.keyboard.engine.moveDraftCursor
 import dev.cheng.keyboard.engine.snapDraftCursor
+import android.view.inputmethod.InputConnection
+import dev.cheng.keyboard.ime.EditorBridge
 import dev.cheng.keyboard.ime.HardwareKeyCodes
 import dev.cheng.keyboard.ime.HardwareKeyInput
 import dev.cheng.keyboard.ime.emoji.emojiCategories
 import dev.cheng.keyboard.ime.emoji.emojisForPinyin
 import dev.cheng.keyboard.ime.gesture.KeyGesture
 import dev.cheng.keyboard.ime.mapHardwareKey
+import dev.cheng.keyboard.ime.trailingBracketEmoticon
+import java.lang.reflect.Proxy
 import dev.cheng.keyboard.model.Candidate
 import dev.cheng.keyboard.model.Choice
 import dev.cheng.keyboard.model.EnterKind
@@ -212,5 +216,79 @@ class EnhancementsTest {
         assertEquals(3, moveDraftCursor("abc", 1, 10))
         val snapped = snapDraftCursor("a${emoji}b", 2)
         assertTrue(snapped == 1 || snapped == 1 + emoji.length)
+    }
+
+    @Test
+    fun trailingBracketEmoticonMatchesWeChatAndChineseImTokensOnly() {
+        val mm = "com.tencent.mm"
+        assertEquals("[微笑]", trailingBracketEmoticon("你好[微笑]", mm))
+        assertEquals("[破涕为笑]", trailingBracketEmoticon("[破涕为笑]", mm))
+        assertEquals("[旺柴]", trailingBracketEmoticon("a[旺柴]", mm))
+        assertEquals("[让我看看]", trailingBracketEmoticon("hi[让我看看]", mm))
+        assertEquals("[666]", trailingBracketEmoticon("赞[666]", mm))
+        assertEquals("[OK]", trailingBracketEmoticon("[OK]", mm))
+        assertEquals("[Emm]", trailingBracketEmoticon("[Emm]", mm))
+        assertEquals("[Doge]", trailingBracketEmoticon("[Doge]", mm))
+        assertEquals("[Facepalm]", trailingBracketEmoticon("[Facepalm]", mm))
+        assertEquals("[摸鱼]", trailingBracketEmoticon("今天[摸鱼]", mm))
+        assertEquals("[笑哭R]", trailingBracketEmoticon("haha[笑哭R]", "com.xingin.xhs"))
+        assertEquals("[捂脸]", trailingBracketEmoticon("[微笑][捂脸]", mm))
+
+        assertNull(trailingBracketEmoticon("arr[0]", mm))
+        assertNull(trailingBracketEmoticon("foo[bar]", mm))
+        assertNull(trailingBracketEmoticon("[有空格 表情]", mm))
+        assertNull(trailingBracketEmoticon("[]", mm))
+        assertNull(trailingBracketEmoticon("[" + "啊".repeat(25) + "]", mm))
+        assertNull(trailingBracketEmoticon("你好[微笑]", "com.android.chrome"))
+        assertNull(trailingBracketEmoticon("你好[微笑]", null))
+        assertNull(trailingBracketEmoticon("你好😀", mm))
+    }
+
+    @Test
+    fun editorBridgeDeletesWeChatBracketEmoticonsInOneTap() {
+        fun deleteOnce(initial: String, hostPackage: String?, allowRichDelete: Boolean = true): String {
+            var text = initial
+            val conn = Proxy.newProxyInstance(
+                InputConnection::class.java.classLoader,
+                arrayOf(InputConnection::class.java),
+            ) { _, method, args ->
+                when (method.name) {
+                    "getSelectedText" -> null
+                    "getExtractedText" -> null
+                    "getTextBeforeCursor" -> {
+                        val n = (args!![0] as Int).coerceAtLeast(0)
+                        text.takeLast(n)
+                    }
+                    "deleteSurroundingTextInCodePoints" -> {
+                        val count = args!![0] as Int
+                        val cpCount = text.codePointCount(0, text.length)
+                        val keep = (cpCount - count).coerceAtLeast(0)
+                        text = text.substring(0, text.offsetByCodePoints(0, keep))
+                        true
+                    }
+                    "deleteSurroundingText" -> {
+                        val count = args!![0] as Int
+                        text = text.dropLast(count.coerceAtMost(text.length))
+                        true
+                    }
+                    else -> null
+                }
+            } as InputConnection
+            val bridge = EditorBridge { conn }.apply {
+                this.hostPackage = hostPackage
+                this.allowRichDelete = allowRichDelete
+            }
+            bridge.apply(listOf(Cmd.DeleteOne), smartCommit = false)
+            return text
+        }
+
+        val afterFirst = deleteOnce("[微笑][捂脸]", "com.tencent.mm")
+        assertEquals("[微笑]", afterFirst)
+        assertEquals("", deleteOnce(afterFirst, "com.tencent.mm"))
+
+        assertEquals("arr[0", deleteOnce("arr[0]", "com.tencent.mm"))
+        assertEquals("你好[微笑", deleteOnce("你好[微笑]", "com.example.notes"))
+        assertEquals("[微笑", deleteOnce("[微笑]", "com.tencent.mm", allowRichDelete = false))
+        assertEquals("你好", deleteOnce("你好👨‍👩‍👧‍👦", "com.tencent.mm"))
     }
 }

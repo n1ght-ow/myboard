@@ -340,6 +340,8 @@ class KeyboardController(
         runCatching { toClose?.close() }
         runCatching { users?.close() }
         users = null
+        bridge.hostPackage = null
+        bridge.allowRichDelete = true
     }
 
     fun startInput(info: EditorInfo, restarting: Boolean) {
@@ -352,6 +354,8 @@ class KeyboardController(
         activeSession = session
         activeInfo = info
         val traits = fieldTraitsOf(info)
+        bridge.hostPackage = info.packageName
+        bridge.allowRichDelete = !traits.password && !traits.uriOrEmail
         enter = enterKindOf(info)
         if (resetSession) {
             autoSpacePosition = null

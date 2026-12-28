@@ -1,6 +1,8 @@
 package dev.cheng.keyboard.ime
 
 import android.os.Build
+import android.text.Spanned
+import android.text.style.ReplacementSpan
 import android.view.KeyEvent
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.ExtractedTextRequest
@@ -8,6 +10,7 @@ import android.view.inputmethod.InputConnection
 import dev.cheng.keyboard.ai.HostScene
 import dev.cheng.keyboard.ai.hostSceneOf
 import dev.cheng.keyboard.engine.Cmd
+import dev.cheng.keyboard.engine.isCjkChar
 import dev.cheng.keyboard.engine.isPairedSymbol
 import dev.cheng.keyboard.engine.previousWordUnits
 import dev.cheng.keyboard.engine.resolveSmartCommit
@@ -505,6 +508,8 @@ private fun paragraphSource(all: String, cursor: Int, startOffset: Int): FieldSo
 class EditorBridge(private val connection: () -> InputConnection?) {
     private var composing = false
     private var compositionSeenInEditor = false
+    var hostPackage: String? = null
+    var allowRichDelete: Boolean = true
 
     internal fun compositionWasRemoved(
         raw: String,
@@ -895,11 +900,23 @@ class EditorBridge(private val connection: () -> InputConnection?) {
 
     private fun deleteOne(input: InputConnection) {
         if (deleteSelectionIfPresent(input)) return
-        val before = runCatching {
-            input.getTextBeforeCursor(DELETE_ONE_WINDOW_UNITS, 0)?.toString().orEmpty()
-        }.getOrDefault("")
-        val grapheme = lastCompleteGraphemeBeforeCursor(before, DELETE_ONE_WINDOW_UNITS) ?: return
-        deleteValidatedSuffixBefore(input, grapheme)
+        val rawBefore = if (allowRichDelete) {
+            runCatching {
+                input.getTextBeforeCursor(DELETE_ONE_WINDOW_UNITS, InputConnection.GET_TEXT_WITH_STYLES)
+            }.getOrNull() ?: runCatching {
+                input.getTextBeforeCursor(DELETE_ONE_WINDOW_UNITS, 0)
+            }.getOrNull()
+        } else {
+            runCatching {
+                input.getTextBeforeCursor(DELETE_ONE_WINDOW_UNITS, 0)
+            }.getOrNull()
+        }
+        val before = rawBefore?.toString().orEmpty()
+        val target = (if (allowRichDelete) rawBefore?.let(::trailingReplacementSpanText) else null)
+            ?: (if (allowRichDelete) trailingBracketEmoticon(before, hostPackage) else null)
+            ?: lastCompleteGraphemeBeforeCursor(before, DELETE_ONE_WINDOW_UNITS)
+            ?: return
+        deleteValidatedSuffixBefore(input, target)
     }
 
     private fun deleteWord(input: InputConnection) {
@@ -969,3 +986,97 @@ fun extractHostScene(info: EditorInfo?, enter: EnterKind): HostScene {
 }
 
 private const val DELETE_ONE_WINDOW_UNITS = 256
+private const val MAX_BRACKET_EMOTICON_UNITS = 20
+private const val MAX_REPLACEMENT_SPAN_UNITS = 32
+
+private val BRACKET_EMOTICON_PACKAGES = setOf(
+    "com.tencent.mm",
+    "com.tencent.wework",
+    "com.tencent.mobileqq",
+    "com.tencent.tim",
+    "com.sina.weibo",
+    "com.xingin.xhs",
+    "tv.danmaku.bili",
+    "com.ss.android.ugc.aweme",
+    "com.alibaba.android.rimet",
+    "com.ss.android.lark",
+    "com.bytedance.ee.lark",
+)
+
+private val KNOWN_WECHAT_EMOTICONS = setOf(
+    // Chinese WeChat emoticons
+    "微笑", "撇嘴", "色", "发呆", "得意", "流泪", "害羞", "闭嘴", "睡", "大哭",
+    "尴尬", "发怒", "调皮", "呲牙", "惊讶", "难过", "囧", "抓狂", "吐", "偷笑",
+    "愉快", "白眼", "傲慢", "困", "惊恐", "憨笑", "悠闲", "咒骂", "疑问", "嘘",
+    "晕", "衰", "骷髅", "敲打", "再见", "擦汗", "抠鼻", "鼓掌", "坏笑", "右哼哼",
+    "鄙视", "委屈", "快哭了", "阴险", "亲亲", "可怜", "笑脸", "生病", "脸红", "破涕为笑",
+    "恐惧", "失望", "无语", "嘿哈", "捂脸", "奸笑", "机智", "皱眉", "耶", "吃瓜",
+    "加油", "汗", "天啊", "emm", "社会社会", "旺柴", "好的", "打脸", "哇", "翻白眼",
+    "666", "让我看看", "叹气", "苦涩", "裂开", "嘴唇", "爱心", "心碎", "拥抱", "强",
+    "弱", "握手", "胜利", "抱拳", "勾引", "拳头", "ok", "合十", "啤酒", "咖啡",
+    "蛋糕", "玫瑰", "凋谢", "菜刀", "炸弹", "便便", "月亮", "太阳", "庆祝", "礼物",
+    "红包", "發", "福", "烟花", "爆竹", "猪头", "跳跳", "发抖", "转圈", "doge",
+    "加油加油", "大笑", "锦鲤",
+    // English WeChat emoticons
+    "smile", "grimace", "drool", "scowl", "coolguy", "sob", "shy", "silent", "sleep", "cry",
+    "awkward", "angry", "tongue", "grin", "surprise", "frown", "blush", "scream", "puke", "chuckle",
+    "joyful", "slight", "smug", "drowsy", "panic", "lol", "commando", "determined", "scold", "shocked",
+    "shhh", "dizzy", "toasted", "skull", "hammer", "wave", "speechless", "nosepick", "clap", "trick",
+    "bah!r", "pooh-pooh", "shrunken", "tearingup", "sly", "kiss", "whimper", "happy", "sick", "flushed",
+    "terror", "letdown", "duh", "hey", "facepalm", "smirk", "smart", "concerned", "yeah!", "onlooker",
+    "goforit", "sweats", "omg", "respect", "noprob", "mybad", "wow", "boring", "awesome", "letmesee",
+    "sigh", "hurt", "broken", "lips", "heart", "brokenheart", "hug", "thumbsup", "thumbsdown", "shake",
+    "peace", "salute", "beckon", "fist", "worship", "beer", "coffee", "cake", "rose", "wilt",
+    "cleaver", "bomb", "poop", "moon", "sun", "party", "gift", "packet", "rich", "blessing",
+    "fireworks", "firecracker", "pig", "waddle", "tremble", "twirl",
+)
+
+fun trailingBracketEmoticon(before: String, hostPackage: String?): String? {
+    if (!before.endsWith(']') || hostPackage == null || hostPackage !in BRACKET_EMOTICON_PACKAGES) return null
+    val minOpen = (before.length - MAX_BRACKET_EMOTICON_UNITS).coerceAtLeast(0)
+    var open = -1
+    for (i in before.lastIndex - 1 downTo minOpen) {
+        val ch = before[i]
+        if (ch == '[' ) {
+            open = i
+            break
+        }
+        if (ch == ']' || ch == ' ' || ch == '\n' || ch == '\r' || ch == '\t') return null
+    }
+    if (open < 0) return null
+    val inner = before.substring(open + 1, before.lastIndex)
+    if (inner.isEmpty()) return null
+    if (inner.lowercase() in KNOWN_WECHAT_EMOTICONS) return before.substring(open)
+    if (inner.length in 1..10) {
+        var hasCjk = false
+        var allAllowed = true
+        for (ch in inner) {
+            when {
+                isCjkChar(ch) -> hasCjk = true
+                ch in 'a'..'z' || ch in 'A'..'Z' || ch in '0'..'9' -> Unit
+                else -> {
+                    allAllowed = false
+                    break
+                }
+            }
+        }
+        if (hasCjk && allAllowed) return before.substring(open)
+    }
+    return null
+}
+
+private fun trailingReplacementSpanText(before: CharSequence): String? {
+    if (before !is Spanned || before.isEmpty()) return null
+    val spans = runCatching {
+        before.getSpans(before.length - 1, before.length, ReplacementSpan::class.java)
+    }.getOrNull() ?: return null
+    var earliestStart = Int.MAX_VALUE
+    for (span in spans) {
+        val start = before.getSpanStart(span)
+        val end = before.getSpanEnd(span)
+        if (end == before.length && start in 0 until before.length && before.length - start <= MAX_REPLACEMENT_SPAN_UNITS) {
+            if (start < earliestStart) earliestStart = start
+        }
+    }
+    return if (earliestStart < before.length) before.subSequence(earliestStart, before.length).toString() else null
+}
