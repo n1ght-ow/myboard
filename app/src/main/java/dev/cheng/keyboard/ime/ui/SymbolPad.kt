@@ -23,6 +23,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -143,12 +145,12 @@ internal fun SymbolPad(
                 SymbolDeleteButton(
                     palette = palette,
                     modifier = Modifier.fillMaxSize(),
-                    pressed = state.pressedId == SymbolDeleteKey.id,
                     controller = controller,
                 )
-                if (state.backspaceHint != BackspaceHint.None) {
+                val hint by remember(controller) { derivedStateOf { controller.touchState.backspaceHint } }
+                if (hint != BackspaceHint.None) {
                     BackspaceHintPill(
-                        hint = state.backspaceHint,
+                        hint = hint,
                         palette = palette,
                         modifier = Modifier
                             .align(Alignment.TopCenter)
@@ -301,9 +303,9 @@ private fun SymbolSpaceKey(
 internal fun SymbolDeleteButton(
     palette: Palette,
     modifier: Modifier,
-    pressed: Boolean,
     controller: KeyboardController,
 ) {
+    val pressed by remember(controller) { derivedStateOf { controller.touchState.pressedId == SymbolDeleteKey.id } }
     val shape = RoundedCornerShape(8.5.dp)
     val fill = if (pressed) palette.funcPressed else palette.funcKey
     Box(

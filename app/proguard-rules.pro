@@ -3,8 +3,20 @@
 -keep class dev.cheng.keyboard.settings.SettingsActivity { *; }
 -keep class dev.cheng.keyboard.update.InstallStatusReceiver { *; }
 
-# Keep enum lookup for ThemeMode
+# Keep enum lookup for persisted enums
 -keepclassmembers enum dev.cheng.keyboard.model.ThemeMode {
+    public static **[] values();
+    public static ** valueOf(java.lang.String);
+}
+-keepclassmembers enum dev.cheng.keyboard.model.ThemeStyle {
+    public static **[] values();
+    public static ** valueOf(java.lang.String);
+}
+-keepclassmembers enum dev.cheng.keyboard.model.SoundProfile {
+    public static **[] values();
+    public static ** valueOf(java.lang.String);
+}
+-keepclassmembers enum dev.cheng.keyboard.model.OneHandMode {
     public static **[] values();
     public static ** valueOf(java.lang.String);
 }

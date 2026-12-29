@@ -10,7 +10,7 @@ import kotlin.math.abs
 
 enum class HapticKind { Down, Action, Arm, Step, Delete }
 
-enum class BackspaceHint { None, Repeat, ClearArmed }
+enum class BackspaceHint { None, Repeat, ClearArmed, SwipeDelete }
 
 data class TapPreview(val keyId: String, val label: String)
 
@@ -37,7 +37,7 @@ class KeyGesture(
     var caseSlopPx: Float,
     var swipePx: Float,
     var verticalFlickPx: Float = 46f,
-    private val longMs: Long = 350,
+    var longMs: Long = 350,
     private val backspaceLongMs: Long = 400,
     private val repeatMs: Long = 50,
 ) {
@@ -56,7 +56,12 @@ class KeyGesture(
     private var choice = Choice.Symbol
     private var spaceSliding = false
     private var spaceAnchorX = 0f
+    private var lastSpaceMoveX = 0f
+    private var lastSpaceMoveTime = 0L
     private var repeating = false
+    private var repeatCount = 0
+    private var backspaceSwiping = false
+    private var backspaceAnchorX = 0f
     private var clearArmed = false
     private var lastRepeat = 0L
     private var downNeighbors = ""
@@ -84,7 +89,12 @@ class KeyGesture(
         choice = Choice.Symbol
         spaceSliding = false
         spaceAnchorX = x
+        lastSpaceMoveX = x
+        lastSpaceMoveTime = time
         repeating = false
+        repeatCount = 0
+        backspaceSwiping = false
+        backspaceAnchorX = x
         clearArmed = false
         lastRepeat = time
         downNeighbors = touchNeighbors.ifEmpty { touchSample?.neighborText.orEmpty() }
@@ -102,7 +112,7 @@ class KeyGesture(
         val current = key ?: return false
         if (!tracking) return false
         if (cancelled) return current.kind == KeyKind.Backspace
-        if (armed || flickChoice != null || spaceSliding || repeating) return false
+        if (armed || flickChoice != null || spaceSliding || repeating || backspaceSwiping) return false
         return current.kind in setOf(
             KeyKind.Letter,
             KeyKind.Char,
@@ -143,6 +153,34 @@ class KeyGesture(
 
         if (current.kind == KeyKind.Backspace) {
             if (cancelled) return frame()
+            if (!repeating && !clearArmed) {
+                if (!backspaceSwiping && dx <= -swipePx * 0.75f && abs(dy) <= swipePx * 1.4f) {
+                    backspaceSwiping = true
+                    backspaceAnchorX = x
+                    return GestureFrame(
+                        pressedId = current.id,
+                        popup = null,
+                        actions = listOf(EngineAct.BackspaceWord),
+                        haptic = HapticKind.Delete,
+                        backspaceHint = BackspaceHint.SwipeDelete,
+                    )
+                }
+                if (backspaceSwiping) {
+                    if (released) return frame()
+                    val stepPx = (swipePx * 0.9f).coerceAtLeast(24f)
+                    if (backspaceAnchorX - x >= stepPx) {
+                        backspaceAnchorX -= stepPx
+                        return GestureFrame(
+                            pressedId = current.id,
+                            popup = null,
+                            actions = listOf(EngineAct.BackspaceWord),
+                            haptic = HapticKind.Delete,
+                            backspaceHint = BackspaceHint.SwipeDelete,
+                        )
+                    }
+                    return frame()
+                }
+            }
             if (abs(dx) > horizontalCancelPx || dy > downCancelPx) {
                 cancelled = true
                 clearArmed = false
@@ -155,6 +193,7 @@ class KeyGesture(
                 val startedByMove = !repeating
                 if (startedByMove) {
                     repeating = true
+                    repeatCount = 0
                     lastRepeat = time
                 }
                 val nextArmed = when {
@@ -181,6 +220,8 @@ class KeyGesture(
                 cancelled = false
                 val dir = if (dx > 0) 1 else -1
                 spaceAnchorX = x
+                lastSpaceMoveX = x
+                lastSpaceMoveTime = time
                 return GestureFrame(
                     pressedId = current.id,
                     popup = null,
@@ -190,14 +231,23 @@ class KeyGesture(
                 )
             }
             if (spaceSliding) {
+                val dtMs = (time - lastSpaceMoveTime).coerceAtLeast(1L)
+                val speedSwipesPerSec = (abs(x - lastSpaceMoveX) / swipePx.coerceAtLeast(1f)) / (dtMs / 1000f)
+                lastSpaceMoveX = x
+                lastSpaceMoveTime = time
                 val deltaPx = x - spaceAnchorX
                 if (abs(deltaPx) >= stepPx) {
-                    val steps = (deltaPx / stepPx).toInt()
-                    spaceAnchorX += steps * stepPx
+                    val baseSteps = (deltaPx / stepPx).toInt()
+                    spaceAnchorX += baseSteps * stepPx
+                    val mult = when {
+                        speedSwipesPerSec > 55f -> 3
+                        speedSwipesPerSec > 32f -> 2
+                        else -> 1
+                    }
                     return GestureFrame(
                         pressedId = current.id,
                         popup = null,
-                        actions = listOf(EngineAct.MoveCursor(steps)),
+                        actions = listOf(EngineAct.MoveCursor(baseSteps * mult)),
                         haptic = HapticKind.Step,
                         spaceSliding = true,
                     )
@@ -295,6 +345,7 @@ class KeyGesture(
             cancelled -> emptyList()
             current.kind == KeyKind.Backspace -> when {
                 clearArmed -> listOf(EngineAct.ClearInput)
+                backspaceSwiping -> emptyList()
                 repeating -> emptyList()
                 else -> listOf(EngineAct.Backspace)
             }
@@ -309,11 +360,12 @@ class KeyGesture(
         flickChoice = null
         spaceSliding = false
         repeating = false
+        repeatCount = 0
+        backspaceSwiping = false
         clearArmed = false
         downNeighbors = ""
         downSample = null
-        val haptic = if (actions.singleOrNull() == EngineAct.Backspace) HapticKind.Delete else null
-        return GestureFrame(null, null, actions, haptic)
+        return GestureFrame(null, null, actions, null)
     }
 
     fun cancel(): GestureFrame {
@@ -325,6 +377,8 @@ class KeyGesture(
         spaceSliding = false
         cancelled = false
         repeating = false
+        repeatCount = 0
+        backspaceSwiping = false
         clearArmed = false
         downNeighbors = ""
         downSample = null
@@ -349,10 +403,11 @@ class KeyGesture(
             choice = Choice.Symbol
             return frame(HapticKind.Arm)
         }
-        if (current.kind == KeyKind.Backspace && !cancelled) {
+        if (current.kind == KeyKind.Backspace && !cancelled && !backspaceSwiping) {
             if (!repeating) {
                 if (time < downAt + backspaceLongMs) return frame()
                 repeating = true
+                repeatCount = 0
                 lastRepeat = time
                 return backspaceDelete(current)
             }
@@ -369,7 +424,7 @@ class KeyGesture(
         if (!tracking) return null
         if (current.kind == KeyKind.Language && !armed && !cancelled) return downAt + longMs
         if (current.supportsLongPress() && !armed && flickChoice == null && !cancelled) return downAt + longMs
-        if (current.kind == KeyKind.Backspace && !cancelled && !clearArmed) {
+        if (current.kind == KeyKind.Backspace && !cancelled && !clearArmed && !backspaceSwiping) {
             return nextRepeatAt().coerceAtLeast(now)
         }
         return null
@@ -377,7 +432,12 @@ class KeyGesture(
 
     private fun nextRepeatAt(): Long {
         if (!repeating) return downAt + backspaceLongMs
-        return lastRepeat + repeatMs
+        val interval = when {
+            repeatCount < 10 -> repeatMs
+            repeatCount < 25 -> 35L
+            else -> 22L
+        }
+        return lastRepeat + interval
     }
 
     private fun frame(haptic: HapticKind? = null): GestureFrame {
@@ -394,6 +454,7 @@ class KeyGesture(
             backspaceHint = when {
                 current?.kind != KeyKind.Backspace || cancelled -> BackspaceHint.None
                 clearArmed -> BackspaceHint.ClearArmed
+                backspaceSwiping -> BackspaceHint.SwipeDelete
                 repeating -> BackspaceHint.Repeat
                 else -> BackspaceHint.None
             },
@@ -444,13 +505,16 @@ class KeyGesture(
     private fun inClearArmZone(): Boolean =
         latestY - downY <= -clearArmPx && abs(latestX - downX) <= clearArmMaxX
 
-    private fun backspaceDelete(current: KeyModel) = GestureFrame(
-        pressedId = current.id,
-        popup = null,
-        actions = listOf(EngineAct.Backspace),
-        haptic = HapticKind.Delete,
-        backspaceHint = BackspaceHint.Repeat,
-    )
+    private fun backspaceDelete(current: KeyModel): GestureFrame {
+        repeatCount++
+        return GestureFrame(
+            pressedId = current.id,
+            popup = null,
+            actions = listOf(EngineAct.Backspace),
+            haptic = HapticKind.Delete,
+            backspaceHint = BackspaceHint.Repeat,
+        )
+    }
 
     private fun preview(current: KeyModel, selected: Choice): PopupPreview = if (current.hasQuickChars()) {
         PopupPreview(
@@ -489,7 +553,7 @@ class KeyGesture(
     private fun KeyModel.supportsPopup(): Boolean = kind == KeyKind.Letter || hasQuickChars()
 
     private fun downHaptic(target: KeyModel): HapticKind? = when (target.kind) {
-        KeyKind.Backspace -> null
+        KeyKind.Backspace -> HapticKind.Delete
         KeyKind.Letter, KeyKind.Char -> HapticKind.Down
         KeyKind.Space,
         KeyKind.Enter,

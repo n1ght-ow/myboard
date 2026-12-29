@@ -22,7 +22,7 @@ class DeletionGestureTest {
     )
 
     @Test
-    fun tapIsOneDeleteAndLongPressKeepsTheSameFixedRhythm() {
+    fun tapIsOneDeleteAndLongPressAcceleratesProgressively() {
         val gesture = gesture()
         gesture.down(backspace, 100f, 100f, 0L)
         assertEquals(listOf(EngineAct.Backspace), gesture.up().actions)
@@ -30,12 +30,17 @@ class DeletionGestureTest {
         gesture.down(backspace, 100f, 100f, 0L)
         assertTrue(gesture.alarm(399L).actions.isEmpty())
         var now = 400L
-        repeat(100) {
+        repeat(40) { index ->
             val frame = gesture.alarm(now)
             assertEquals(listOf(EngineAct.Backspace), frame.actions)
             assertEquals(BackspaceHint.Repeat, frame.backspaceHint)
-            assertEquals(now + 50L, gesture.nextAlarm(now))
-            now += 50L
+            val expectedInterval = when {
+                index < 9 -> 50L
+                index < 24 -> 35L
+                else -> 22L
+            }
+            assertEquals(now + expectedInterval, gesture.nextAlarm(now))
+            now += expectedInterval
         }
         assertTrue(gesture.up().actions.isEmpty())
     }

@@ -1160,11 +1160,16 @@ class KeyboardLogicTest {
         gesture.down(bksp, 50f, 50f, 0L)
         assertTrue(gesture.alarm(399L).actions.isEmpty())
         var now = 400L
-        repeat(60) {
+        repeat(60) { index ->
             val frame = gesture.alarm(now)
             assertEquals(listOf(EngineAct.Backspace), frame.actions)
-            assertEquals(now + 50L, gesture.nextAlarm(now))
-            now += 50L
+            val expectedInterval = when {
+                index < 9 -> 50L
+                index < 24 -> 35L
+                else -> 22L
+            }
+            assertEquals(now + expectedInterval, gesture.nextAlarm(now))
+            now += expectedInterval
         }
         assertTrue(gesture.up().actions.isEmpty())
     }

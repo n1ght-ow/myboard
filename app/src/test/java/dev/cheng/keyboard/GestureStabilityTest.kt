@@ -201,11 +201,19 @@ class GestureStabilityTest {
 
     @Test
     fun lateralBackspaceDragCancelsWithoutWordDelete() {
-        val gesture = gesture()
-        assertTrue(gesture.down(backspace, 100f, 100f, 0L).actions.isEmpty())
-        assertTrue(gesture.move(20f, 100f, 100L, null).actions.isEmpty())
-        assertTrue(gesture.alarm(350L).actions.isEmpty())
-        assertTrue(gesture.up().actions.isEmpty())
+        // Rightward drag cancels without deleting
+        val rightward = gesture()
+        assertTrue(rightward.down(backspace, 100f, 100f, 0L).actions.isEmpty())
+        assertTrue(rightward.move(180f, 100f, 100L, null).actions.isEmpty())
+        assertTrue(rightward.alarm(350L).actions.isEmpty())
+        assertTrue(rightward.up().actions.isEmpty())
+
+        // Downward drag cancels without deleting
+        val downward = gesture()
+        assertTrue(downward.down(backspace, 100f, 100f, 0L).actions.isEmpty())
+        assertTrue(downward.move(100f, 160f, 100L, null).actions.isEmpty())
+        assertTrue(downward.alarm(350L).actions.isEmpty())
+        assertTrue(downward.up().actions.isEmpty())
     }
 
     @Test

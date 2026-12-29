@@ -29,7 +29,7 @@ private val englishLetterHints = mapOf(
     "b" to ":", "n" to ";", "m" to ",",
 )
 
-data class KeyRow(val keys: List<KeyModel>, val inset: Boolean = false)
+data class KeyRow(val keys: List<KeyModel>, val inset: Boolean = false, val heightRatio: Float = 1f)
 
 data class PlacedKey(val model: KeyModel, val x: Float, val y: Float, val w: Float, val h: Float)
 
@@ -73,8 +73,8 @@ private const val EnergyRange = 3.2f
 private const val TouchPenaltyCutoff = 0.85f
 private const val CoreBoxEpsilon = 1e-3f
 
-fun keyboardRows(page: KeyboardPage, language: Language): List<KeyRow> = when (page) {
-    KeyboardPage.Letters -> letterRows(language)
+fun keyboardRows(page: KeyboardPage, language: Language, showNumberRow: Boolean = false): List<KeyRow> = when (page) {
+    KeyboardPage.Letters -> letterRows(language, showNumberRow)
     KeyboardPage.Number -> numberRows()
     KeyboardPage.Symbols -> symbolRows(language)
     KeyboardPage.More -> moreRows(language)
@@ -89,14 +89,16 @@ fun placeKeys(
     gapX: Float,
     gapY: Float,
     sidePx: Float,
+    showNumberRow: Boolean = false,
 ): KeyPlacement {
-    val rows = keyboardRows(page, language)
+    val rows = keyboardRows(page, language, showNumberRow)
     val inner = widthPx - sidePx * 2f
     val reference = (inner - gapX * 9f) / 10f
     val letterInset = (reference + gapX) / 2f
     val placed = ArrayList<PlacedKey>()
     var y = 0f
     for (row in rows) {
+        val rowHeight = keyHeightPx * row.heightRatio
         val inset = if (row.inset) letterInset else 0f
         val gaps = gapX * (row.keys.size - 1).coerceAtLeast(0)
         val available = (inner - inset * 2f - gaps).coerceAtLeast(0f)
@@ -104,10 +106,10 @@ fun placeKeys(
         var x = sidePx + inset
         for (key in row.keys) {
             val width = available * (key.weight / weight)
-            placed += PlacedKey(key, x, y, width, keyHeightPx)
+            placed += PlacedKey(key, x, y, width, rowHeight)
             x += width + gapX
         }
-        y += keyHeightPx + gapY
+        y += rowHeight + gapY
     }
     val height = if (rows.isEmpty()) 0f else y - gapY
     return KeyPlacement(placed, widthPx, height)
@@ -308,7 +310,7 @@ private fun correctTouchPoint(
     return (clampedX - dxRatio * refW) to (clampedY - dyRatio * refH)
 }
 
-private fun letterRows(language: Language): List<KeyRow> {
+private fun letterRows(language: Language, showNumberRow: Boolean = false): List<KeyRow> {
     // Six equal side weights preserve the previous 10.8 total and the space key's share.
     val bottomSideWeight = 1.3f
     val symbolHints = when (language) {
@@ -324,7 +326,20 @@ private fun letterRows(language: Language): List<KeyRow> {
             hint = numberHints[label] ?: symbolHints.getValue(label),
         )
     }
-    return listOf(
+    val numberRow = if (showNumberRow) {
+        listOf(
+            KeyRow(
+                "1234567890".map { d ->
+                    val s = d.toString()
+                    KeyModel("row-num-$s", KeyKind.Char, s, insert = s)
+                },
+                heightRatio = 0.78f,
+            ),
+        )
+    } else {
+        emptyList()
+    }
+    return numberRow + listOf(
         KeyRow(letters("qwertyuiop")),
         KeyRow(letters("asdfghjkl"), inset = true),
         KeyRow(

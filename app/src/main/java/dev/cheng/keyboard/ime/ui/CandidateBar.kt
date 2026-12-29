@@ -150,8 +150,20 @@ internal fun CandidateStrip(
                     typingSuggestionChip(suggestion)
                 }
                 val candidateOffset = if (primaryCandidateFirst) 1 else 0
-                items(state.engine.candidates.size - candidateOffset) { offset ->
-                    CandidateChip(state, palette, controller, offset + candidateOffset)
+                val count = state.engine.candidates.size - candidateOffset
+                items(count) { offset ->
+                    val index = offset + candidateOffset
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        if (offset > 0 && !(index == 1 && !state.engine.associating)) {
+                            Box(
+                                Modifier
+                                    .padding(horizontal = 2.dp)
+                                    .size(width = 0.7.dp, height = 14.dp)
+                                    .background(palette.divider),
+                            )
+                        }
+                        CandidateChip(state, palette, controller, index)
+                    }
                 }
             }
             if (state.engine.candidates.isNotEmpty()) {

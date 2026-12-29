@@ -6,6 +6,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.floatPreferencesKey
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
@@ -15,7 +16,10 @@ import dev.cheng.keyboard.engine.UserLearningPolicy
 import dev.cheng.keyboard.engine.UserWordRecord
 import dev.cheng.keyboard.model.LexRow
 import dev.cheng.keyboard.model.Lexicon
+import dev.cheng.keyboard.model.OneHandMode
+import dev.cheng.keyboard.model.SoundProfile
 import dev.cheng.keyboard.model.ThemeMode
+import dev.cheng.keyboard.model.ThemeStyle
 import org.json.JSONArray
 import java.io.Closeable
 import java.io.File
@@ -50,6 +54,18 @@ object PrefKeys {
     val pinnedClips = stringPreferencesKey("pinned_clips")
     val recentSymbols = stringPreferencesKey("recent_symbols")
     val recentEmojis = stringPreferencesKey("recent_emojis")
+    val themeStyle = stringPreferencesKey("theme_style")
+    val showHints = booleanPreferencesKey("show_hints")
+    val showNumberRow = booleanPreferencesKey("show_number_row")
+    val showTapBubble = booleanPreferencesKey("show_tap_bubble")
+    val bottomLiftDp = floatPreferencesKey("bottom_lift_dp")
+    val oneHandMode = stringPreferencesKey("one_hand_mode")
+    val hapticStrength = floatPreferencesKey("haptic_strength")
+    val soundProfile = stringPreferencesKey("sound_profile")
+    val soundVolume = floatPreferencesKey("sound_volume")
+    val longPressMs = intPreferencesKey("long_press_ms")
+    val doubleSpacePeriod = booleanPreferencesKey("double_space_period")
+    val glideTyping = booleanPreferencesKey("glide_typing")
 }
 
 fun encodeRecentTokens(items: List<String>, limit: Int = 40): String {
@@ -243,6 +259,15 @@ fun decodeRecentClips(raw: String?, limit: Int = MAX_RECENT_CLIPS): List<String>
 
 fun Preferences.themeMode(): ThemeMode =
     runCatching { ThemeMode.valueOf(this[PrefKeys.theme] ?: ThemeMode.System.name) }.getOrDefault(ThemeMode.System)
+
+fun Preferences.themeStyle(): ThemeStyle =
+    runCatching { ThemeStyle.valueOf(this[PrefKeys.themeStyle] ?: ThemeStyle.Classic.name) }.getOrDefault(ThemeStyle.Classic)
+
+fun Preferences.soundProfile(): SoundProfile =
+    runCatching { SoundProfile.valueOf(this[PrefKeys.soundProfile] ?: SoundProfile.Off.name) }.getOrDefault(SoundProfile.Off)
+
+fun Preferences.oneHandMode(): OneHandMode =
+    runCatching { OneHandMode.valueOf(this[PrefKeys.oneHandMode] ?: OneHandMode.Off.name) }.getOrDefault(OneHandMode.Off)
 
 class Secrets(context: Context) {
     private val app = context.applicationContext

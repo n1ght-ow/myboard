@@ -49,6 +49,7 @@ import dev.cheng.keyboard.data.clipboardDisplayEntries
 import dev.cheng.keyboard.data.clipboardPreviewText
 import dev.cheng.keyboard.ime.KeyboardController
 import dev.cheng.keyboard.ime.UiState
+import dev.cheng.keyboard.model.OneHandMode
 
 private val ClipboardTileHeight = 40.dp
 private val ClipboardMinimumPanelHeight = 140.dp
@@ -127,10 +128,19 @@ internal fun ClipboardPanel(
                         count = entries.size,
                         privateInput = privateInput,
                         canClearRecent = !privateInput && (state.recentClips.isNotEmpty() || state.clip != null),
+                        oneHandMode = state.oneHandMode,
                         palette = palette,
                         height = headerHeight,
                         fontScale = fontScale,
                         onClearRecent = controller::clearRecentClips,
+                        onToggleOneHand = {
+                            val next = when (state.oneHandMode) {
+                                OneHandMode.Off -> OneHandMode.Right
+                                OneHandMode.Right -> OneHandMode.Left
+                                OneHandMode.Left -> OneHandMode.Off
+                            }
+                            controller.setOneHandMode(next)
+                        },
                         onOpenSettings = controller::openSettings,
                     )
                     Spacer(Modifier.height(8.dp))
@@ -180,10 +190,12 @@ private fun ClipboardHeader(
     count: Int,
     privateInput: Boolean,
     canClearRecent: Boolean,
+    oneHandMode: OneHandMode,
     palette: Palette,
     height: androidx.compose.ui.unit.Dp,
     fontScale: Float,
     onClearRecent: () -> Unit,
+    onToggleOneHand: () -> Unit,
     onOpenSettings: () -> Unit,
 ) {
     val countLabel = when {
@@ -239,6 +251,34 @@ private fun ClipboardHeader(
                     maxLines = 1,
                 )
             }
+        }
+        Spacer(Modifier.width(4.dp))
+        val oneHandActive = oneHandMode != OneHandMode.Off
+        val oneHandLabel = when (oneHandMode) {
+            OneHandMode.Off -> "单手"
+            OneHandMode.Left -> "左手"
+            OneHandMode.Right -> "右手"
+        }
+        Box(
+            Modifier
+                .clip(RoundedCornerShape(6.dp))
+                .background(if (oneHandActive) palette.accentSoft else palette.board)
+                .semantics {
+                    contentDescription = "切换单手模式：$oneHandLabel"
+                    role = Role.Button
+                }
+                .clickable(onClick = onToggleOneHand)
+                .padding(horizontal = 6.dp, vertical = 2.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                oneHandLabel,
+                color = if (oneHandActive) palette.accent else palette.subtle,
+                fontSize = 11.sp,
+                lineHeight = 13.sp,
+                fontWeight = if (oneHandActive) FontWeight.SemiBold else FontWeight.Medium,
+                maxLines = 1,
+            )
         }
         Spacer(Modifier.width(4.dp))
         Box(

@@ -41,7 +41,24 @@ data class EngineState(
     val uriOrEmail: Boolean = false,
     val literalContext: Boolean = false,
     val symbolReturnPage: KeyboardPage = KeyboardPage.Letters,
+    val doubleSpacePeriod: Boolean = true,
 )
+
+fun normalizeSmartDigitPunctuation(
+    text: String,
+    beforeCursor: String,
+    language: Language,
+    composing: Boolean,
+): String {
+    if (language != Language.Chinese || composing) return text
+    val prev = beforeCursor.lastOrNull() ?: return text
+    if (prev !in '0'..'9') return text
+    return when (text) {
+        "。" -> "."
+        "：" -> ":"
+        else -> text
+    }
+}
 
 sealed interface Cmd {
     data class Commit(val text: String) : Cmd
@@ -83,6 +100,8 @@ sealed interface EngineAct {
     data object UndoPartialSegment : EngineAct
     data class SetRawCursor(val index: Int) : EngineAct
     data object ClearInput : EngineAct
+    data class GlideEnglish(val word: String, val candidates: List<Candidate>) : EngineAct
+    data class GlidePinyin(val pinyin: String) : EngineAct
 }
 
 data class EngineStep(
@@ -168,6 +187,8 @@ class InputEngine(private val latin: LatinDecoder) {
                 ),
                 listOf(Cmd.ClearInput),
             )
+            is EngineAct.GlideEnglish -> glideEnglish(state, act)
+            is EngineAct.GlidePinyin -> glidePinyin(state, act)
         }
     }
 
@@ -497,7 +518,7 @@ class InputEngine(private val latin: LatinDecoder) {
         // English Spacebar handling
         if (state.raw.isEmpty()) {
             // Double-space after an auto-spaced word inserts ". ".
-            if (state.autoSpace && !state.uriOrEmail) {
+            if (state.doubleSpacePeriod && state.autoSpace && !state.uriOrEmail) {
                 return EngineStep(
                     state.copy(
                         shift = state.shift.clearOneShot(),
@@ -1208,6 +1229,68 @@ class InputEngine(private val latin: LatinDecoder) {
             syllablesList.dropLast(1).joinToString(" ")
         }
         return nextText to nextSyllables
+    }
+
+    private fun glideEnglish(state: EngineState, act: EngineAct.GlideEnglish): EngineStep {
+        val word = act.word.trim()
+        if (word.isEmpty() || state.password || state.uriOrEmail || state.literalContext) return EngineStep(state)
+        val cmds = mutableListOf<Cmd>()
+        var nextLastWord = state.lastEnglishWord
+        if (state.raw.isNotEmpty()) {
+            val prevWord = if (state.verbatimFirst) {
+                applyCase(state.raw, state.raw)
+            } else {
+                state.candidates.firstOrNull()?.let { applyCase(it.text, state.raw) } ?: state.raw
+            }
+            cmds += Cmd.Commit("$prevWord ")
+            if (learnable(state)) cmds += Cmd.LearnEn(prevWord.lowercase(), state.lastEnglishWord)
+            nextLastWord = prevWord.lowercase()
+        }
+        val casedWord = when (state.shift) {
+            ShiftState.Off -> word.lowercase()
+            ShiftState.Once -> word.replaceFirstChar { it.uppercaseChar() }
+            ShiftState.Caps -> word.uppercase()
+        }
+        val casedCandidates = act.candidates.map { it.copy(text = applyCase(it.text, casedWord)) }
+        cmds += Cmd.Compose(casedWord)
+        return EngineStep(
+            state.copy(
+                raw = casedWord,
+                preedit = casedWord,
+                candidates = casedCandidates,
+                associating = false,
+                shift = state.shift.clearOneShot(),
+                autoSpace = false,
+                lastEnglishWord = nextLastWord,
+                undoAutocorrect = null,
+                verbatimFirst = false,
+                touchHints = emptyList(),
+                touchSamples = emptyList(),
+            ),
+            cmds,
+        )
+    }
+
+    private fun glidePinyin(state: EngineState, act: EngineAct.GlidePinyin): EngineStep {
+        val py = act.pinyin.lowercase().filter { it in 'a'..'z' }
+        if (py.isEmpty() || state.password || state.uriOrEmail || state.literalContext) return EngineStep(state)
+        val pending = if (state.raw.isNotEmpty()) takePending(state) else state to emptyList()
+        return EngineStep(
+            pending.first.copy(
+                raw = py,
+                preedit = py,
+                rawCursor = -1,
+                candidates = emptyList(),
+                associating = false,
+                autoSpace = false,
+                undoAutocorrect = null,
+                verbatimFirst = false,
+                touchHints = emptyList(),
+                touchSamples = emptyList(),
+            ),
+            pending.second + Cmd.Compose(py),
+            pending = Pending.Pinyin,
+        )
     }
 
     private fun learnable(state: EngineState) = !state.password && !state.noLearn && !state.uriOrEmail

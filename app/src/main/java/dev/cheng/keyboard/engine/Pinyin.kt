@@ -30,6 +30,10 @@ class PinyinDecoder(syllables: Set<String>) {
     @Volatile
     var lm: BinaryLM = BinaryLM.Empty
 
+    fun allSyllables(): List<String> = syllableList
+
+    fun hasExactLexiconWord(letters: String): Boolean = lexicon.exact(letters, 1).isNotEmpty()
+
     var nowProvider: () -> LocalDateTime = { LocalDateTime.now() }
 
     private val user = LinkedHashMap<String, UserWordRecord>()

@@ -38,9 +38,12 @@ import dev.cheng.keyboard.data.installLanguageModel
 import dev.cheng.keyboard.data.installLexicon
 import dev.cheng.keyboard.data.mergeRecentClipLists
 import dev.cheng.keyboard.data.mergeRecentClips
+import dev.cheng.keyboard.data.oneHandMode
 import dev.cheng.keyboard.data.removeClip
 import dev.cheng.keyboard.data.settingsStore
+import dev.cheng.keyboard.data.soundProfile
 import dev.cheng.keyboard.data.themeMode
+import dev.cheng.keyboard.data.themeStyle
 import dev.cheng.keyboard.data.togglePinnedClip
 import dev.cheng.keyboard.engine.BinaryLM
 import dev.cheng.keyboard.engine.BinaryLexicon
@@ -53,16 +56,23 @@ import dev.cheng.keyboard.engine.EngineAct
 import dev.cheng.keyboard.engine.EngineState
 import dev.cheng.keyboard.engine.FuzzyConfig
 import dev.cheng.keyboard.engine.InputEngine
+import dev.cheng.keyboard.engine.KeyCoord
 import dev.cheng.keyboard.engine.LatinDecoder
 import dev.cheng.keyboard.engine.PinyinDecoder
 import dev.cheng.keyboard.engine.PoetryIndex
 import dev.cheng.keyboard.engine.UserLearningPolicy
 import dev.cheng.keyboard.engine.AskDraftState
+import dev.cheng.keyboard.engine.decodeEnglishGlide
+import dev.cheng.keyboard.engine.decodePinyinGlide
 import dev.cheng.keyboard.engine.editAskDraft
 import dev.cheng.keyboard.engine.dropLastGrapheme
 import dev.cheng.keyboard.engine.extractTrailingCjk
+import dev.cheng.keyboard.engine.letterCoordsOf
+import dev.cheng.keyboard.engine.normalizeSmartDigitPunctuation
 import dev.cheng.keyboard.engine.snapDraftCursor
 import dev.cheng.keyboard.engine.stripWrapped
+import dev.cheng.keyboard.ime.audio.KeySoundKind
+import dev.cheng.keyboard.ime.gesture.GlideTracker
 import dev.cheng.keyboard.ime.gesture.HapticKind
 import dev.cheng.keyboard.ime.assist.TypingAssistContext
 import dev.cheng.keyboard.ime.assist.TypingAssistKind
@@ -74,15 +84,19 @@ import dev.cheng.keyboard.ime.gesture.KeyGesture
 import dev.cheng.keyboard.ime.gesture.TapPreview
 import dev.cheng.keyboard.ime.layout.HitContext
 import dev.cheng.keyboard.ime.layout.NoPriors
+import dev.cheng.keyboard.ime.layout.PlacedKey
 import dev.cheng.keyboard.ime.touch.TouchCalibrator
 import dev.cheng.keyboard.ime.touch.matchesTouchSpelling
 import dev.cheng.keyboard.model.Choice
+import dev.cheng.keyboard.model.GlidePoint
 import dev.cheng.keyboard.model.KeyKind
 import dev.cheng.keyboard.model.KeyModel
 import dev.cheng.keyboard.model.KeyboardPage
 import dev.cheng.keyboard.model.Language
+import dev.cheng.keyboard.model.OneHandMode
 import dev.cheng.keyboard.model.Pending
 import dev.cheng.keyboard.model.ShiftState
+import dev.cheng.keyboard.model.SoundProfile
 import dev.cheng.keyboard.model.TouchSample
 import dev.cheng.keyboard.settings.SettingsActivity
 import androidx.datastore.preferences.core.edit
@@ -157,6 +171,8 @@ class KeyboardController(
     private val haptic: (HapticKind) -> Unit,
     private val hide: () -> Unit,
     private val switchIme: () -> Unit = {},
+    private val playSound: (KeySoundKind) -> Unit = {},
+    private val preloadSound: (SoundProfile) -> Unit = {},
 ) {
     private val latin = LatinDecoder()
     @Volatile
@@ -182,8 +198,13 @@ class KeyboardController(
     private var openLexicon: BinaryLexicon? = null
     private var openLm: BinaryLM? = null
     private val gesture = KeyGesture(slopPx = 16f, caseSlopPx = 24f, swipePx = 36f)
+    private val glideTracker = GlideTracker()
+    @Volatile
+    private var latestLetterCoords: Map<Char, KeyCoord> = emptyMap()
+    private var latestRefKeyWidthPx: Float = 90f
     private val calibrator = TouchCalibrator()
     private val snapshot = androidx.compose.runtime.mutableStateOf(UiState())
+    private val touchSnapshot = androidx.compose.runtime.mutableStateOf(TouchUiState())
     private var engineState = EngineState()
     private var preferredLanguage = Language.Chinese
     private var activeInfo: EditorInfo? = null
@@ -220,6 +241,24 @@ class KeyboardController(
     private val clipListener = ClipboardManager.OnPrimaryClipChangedListener { onClipboardChanged() }
 
     val state: UiState get() = snapshot.value
+    val touchState: TouchUiState get() = touchSnapshot.value
+
+    fun updateLetterCoords(keys: List<PlacedKey>) {
+        latestLetterCoords = letterCoordsOf(keys)
+        keys.firstOrNull { it.model.kind == KeyKind.Letter }?.let {
+            latestRefKeyWidthPx = it.w.coerceAtLeast(24f)
+        }
+    }
+
+    fun setOneHandMode(mode: OneHandMode) {
+        if (state.oneHandMode == mode) return
+        if (state.haptic) haptic(HapticKind.Step)
+        update { it.copy(oneHandMode = mode) }
+        if (!unlockedInitialized) return
+        scope.launch {
+            context.settingsStore.edit { prefs -> prefs[PrefKeys.oneHandMode] = mode.name }
+        }
+    }
 
     init {
         if (isUserUnlocked(context)) {
@@ -269,13 +308,31 @@ class KeyboardController(
                 val storedPinned = decodeRecentClips(prefs[PrefKeys.pinnedClips], MAX_PINNED_CLIPS)
                 val storedSymbols = decodeRecentTokens(prefs[PrefKeys.recentSymbols], 40)
                 val storedEmojis = decodeRecentTokens(prefs[PrefKeys.recentEmojis], 40)
+                val nextSoundProfile = prefs.soundProfile()
+                val nextLongPressMs = (prefs[PrefKeys.longPressMs] ?: 350).coerceIn(220, 500)
+                val nextDoubleSpace = prefs[PrefKeys.doubleSpacePeriod] != false
+                gesture.longMs = nextLongPressMs.toLong()
+                engineState = engineState.copy(doubleSpacePeriod = nextDoubleSpace)
+                if (nextSoundProfile != SoundProfile.Off) preloadSound(nextSoundProfile)
                 update {
                     val mergedSymbols = (it.recentSymbols + storedSymbols).distinct().take(40)
                     val mergedEmojis = (it.recentEmojis + storedEmojis).distinct().take(40)
                     it.copy(
                         theme = prefs.themeMode(),
+                        themeStyle = prefs.themeStyle(),
                         heightScale = (prefs[PrefKeys.height] ?: 1f).coerceIn(0.8f, 1.25f),
+                        showHints = prefs[PrefKeys.showHints] != false,
+                        showNumberRow = prefs[PrefKeys.showNumberRow] == true,
+                        showTapBubble = prefs[PrefKeys.showTapBubble] != false,
+                        bottomLiftDp = (prefs[PrefKeys.bottomLiftDp] ?: 0f).coerceIn(0f, 28f),
+                        oneHandMode = prefs.oneHandMode(),
                         haptic = prefs[PrefKeys.haptic] != false,
+                        hapticStrength = (prefs[PrefKeys.hapticStrength] ?: 1f).coerceIn(0.2f, 1.5f),
+                        soundProfile = nextSoundProfile,
+                        soundVolume = (prefs[PrefKeys.soundVolume] ?: 0.6f).coerceIn(0.1f, 1f),
+                        longPressMs = nextLongPressMs,
+                        doubleSpacePeriod = nextDoubleSpace,
+                        glideTyping = prefs[PrefKeys.glideTyping] != false,
                         fuzzy = fuzzy,
                         recentClips = mergeRecentClipLists(it.recentClips, storedClips),
                         pinnedClips = storedPinned,
@@ -413,6 +470,7 @@ class KeyboardController(
             refreshEditorContext(checkComposition = true)
         }
         gesture.cancel()
+        glideTracker.abort()
         tapClearJob?.cancel()
         lastPolishUndo = null
         lastClearUndo = null
@@ -429,13 +487,9 @@ class KeyboardController(
                 if (merged != state.recentClips) saveRecentClips(merged)
             }
         }
+        touchSnapshot.value = TouchUiState()
         update {
             it.copy(
-                pressedId = null,
-                popup = null,
-                tapPreview = null,
-                backspaceHint = BackspaceHint.None,
-                spaceSliding = false,
                 expanded = false,
                 enter = enter,
                 canUndoPolish = false,
@@ -570,20 +624,17 @@ class KeyboardController(
         aiToken++
         client.cancel()
         gesture.cancel()
+        glideTracker.abort()
         alarmJob?.cancel()
         tapClearJob?.cancel()
         calibrator.discardPending()
         source = null
         lastPolishUndo = null
         lastClearUndo = null
+        touchSnapshot.value = TouchUiState()
         update {
             it.copy(
                 engine = engineState,
-                pressedId = null,
-                popup = null,
-                tapPreview = null,
-                backspaceHint = BackspaceHint.None,
-                spaceSliding = false,
                 menu = false,
                 expanded = false,
                 overlay = Overlay.None,
@@ -608,18 +659,29 @@ class KeyboardController(
 
     fun onDown(key: KeyModel, x: Float, y: Float, time: Long, sample: TouchSample? = null) {
         tapClearJob?.cancel()
-        update { it.copy(tapPreview = null) }
+        updateTouch { it.copy(tapPreview = null, glidePoints = emptyList()) }
+        val glideAllowed = state.glideTyping &&
+            engineState.page == KeyboardPage.Letters &&
+            !engineState.password &&
+            !engineState.noLearn &&
+            !engineState.uriOrEmail &&
+            !engineState.literalContext &&
+            state.overlay == Overlay.None
+        glideTracker.begin(key, x, y, time, enabled = glideAllowed, refKeyWidthPx = latestRefKeyWidthPx)
+        playSoundForKey(key.kind)
         val frame = gesture.down(key, x, y, time, sample?.neighborText.orEmpty(), sample)
         applyFrame(frame)
         schedule(time)
     }
 
     fun onRollover(key: KeyModel, x: Float, y: Float, time: Long, sample: TouchSample? = null): Boolean {
+        glideTracker.abort()
         val frames = gesture.rollover(key, x, y, time, sample?.neighborText.orEmpty(), sample)
         if (frames.isEmpty()) return false
         alarmJob?.cancel()
         tapClearJob?.cancel()
-        update { it.copy(tapPreview = null) }
+        updateTouch { it.copy(tapPreview = null, glidePoints = emptyList()) }
+        playSoundForKey(key.kind)
         applyFrame(frames[0])
         applyFrame(frames[1])
         schedule(time)
@@ -634,6 +696,32 @@ class KeyboardController(
         sample: TouchSample? = null,
         released: Boolean = false,
     ) {
+        if (!released) {
+            val glideBlocked = touchSnapshot.value.popup != null || touchSnapshot.value.spaceSliding
+            val glide = glideTracker.move(hit, x, y, time, gestureBlocked = glideBlocked)
+            if (glide.justActivated) {
+                alarmJob?.cancel()
+                tapClearJob?.cancel()
+                gesture.cancel()
+                updateTouch {
+                    it.copy(
+                        pressedId = null,
+                        popup = null,
+                        tapPreview = null,
+                        backspaceHint = BackspaceHint.None,
+                        spaceSliding = false,
+                        glidePoints = glide.trailPoints,
+                    )
+                }
+                return
+            }
+            if (glide.active) {
+                updateTouch { it.copy(glidePoints = glide.trailPoints) }
+                return
+            }
+        } else if (glideTracker.isActive) {
+            return
+        }
         applyFrame(gesture.move(x, y, time, hit, sample?.neighborText.orEmpty(), sample, released))
         if (released) {
             alarmJob?.cancel()
@@ -644,21 +732,95 @@ class KeyboardController(
 
     fun onUp(time: Long) {
         alarmJob?.cancel()
-        val activePreview = state.tapPreview
+        val glidePath = glideTracker.finish()
+        if (glidePath != null) {
+            updateTouch {
+                it.copy(
+                    pressedId = null,
+                    popup = null,
+                    tapPreview = null,
+                    backspaceHint = BackspaceHint.None,
+                    spaceSliding = false,
+                    glidePoints = emptyList(),
+                )
+            }
+            decodeAndDispatchGlide(glidePath)
+            return
+        }
+        val activePreview = touchSnapshot.value.tapPreview
         applyFrame(gesture.up())
         scheduleTapClear(activePreview)
     }
 
     fun onCancel() {
         alarmJob?.cancel()
+        glideTracker.abort()
         calibrator.markDirty()
-        val activePreview = state.tapPreview
+        val activePreview = touchSnapshot.value.tapPreview
+        updateTouch { it.copy(glidePoints = emptyList()) }
         applyFrame(gesture.cancel())
         scheduleTapClear(activePreview)
     }
 
+    private fun playSoundForKey(kind: KeyKind) {
+        if (state.soundProfile == SoundProfile.Off) return
+        val soundKind = when (kind) {
+            KeyKind.Space -> KeySoundKind.Space
+            KeyKind.Backspace -> KeySoundKind.Delete
+            KeyKind.Letter, KeyKind.Char -> KeySoundKind.Standard
+            KeyKind.Enter,
+            KeyKind.Shift,
+            KeyKind.Language,
+            KeyKind.PageLetters,
+            KeyKind.PageNumber,
+            KeyKind.PageSymbols,
+            KeyKind.PageMore -> KeySoundKind.Action
+        }
+        playSound(soundKind)
+    }
+
+    private fun decodeAndDispatchGlide(points: List<GlidePoint>) {
+        if (!state.glideTyping || engineState.password || engineState.noLearn || engineState.uriOrEmail || engineState.literalContext) return
+        val coords = latestLetterCoords
+        if (coords.size < 20) return
+        val lang = engineState.language
+        val currentToken = ++token
+        calibrator.markDirty()
+        if (lang == Language.English) {
+            scope.launch(db) {
+                val vocab = latin.glideVocabulary(10_000)
+                val candidates = decodeEnglishGlide(points, coords, vocab, maxResults = 6)
+                if (candidates.isEmpty()) return@launch
+                withContext(Dispatchers.Main) {
+                    if (currentToken != token || !inputActive || engineState.language != Language.English) return@withContext
+                    if (state.haptic) haptic(HapticKind.Step)
+                    dispatch(EngineAct.GlideEnglish(candidates.first().text, candidates))
+                }
+            }
+        } else {
+            val syllables = pinyin.allSyllables()
+            if (syllables.isEmpty()) return
+            scope.launch(db) {
+                val best = decodePinyinGlide(
+                    points = points,
+                    coords = coords,
+                    syllables = syllables,
+                    lexiconBoost = { letters -> pinyin.hasExactLexiconWord(letters) },
+                    maxResults = 3,
+                )
+                val chosen = best.firstOrNull() ?: return@launch
+                withContext(Dispatchers.Main) {
+                    if (currentToken != token || !inputActive || engineState.language != Language.Chinese) return@withContext
+                    if (state.haptic) haptic(HapticKind.Step)
+                    dispatch(EngineAct.GlidePinyin(chosen))
+                }
+            }
+        }
+    }
+
     fun pick(shown: EngineState, index: Int) {
         if (state.haptic) haptic(HapticKind.Step)
+        if (state.soundProfile != SoundProfile.Off) playSound(KeySoundKind.Standard)
         dispatch(EngineAct.Pick(index), shown)
     }
 
@@ -936,6 +1098,7 @@ class KeyboardController(
 
     fun insertEmoji(text: String) {
         if (state.haptic) haptic(HapticKind.Down)
+        if (state.soundProfile != SoundProfile.Off) playSound(KeySoundKind.Standard)
         val recent = (listOf(text) + state.recentEmojis.filter { it != text }).take(40)
         update { it.copy(recentEmojis = recent) }
         saveRecentEmojis(recent)
@@ -981,6 +1144,7 @@ class KeyboardController(
 
     fun insertSymbol(text: String) {
         if (state.haptic) haptic(HapticKind.Down)
+        if (state.soundProfile != SoundProfile.Off) playSound(KeySoundKind.Standard)
         val locked = state.symbolLocked
         val recent = (listOf(text) + state.recentSymbols.filter { it != text }).take(40)
         update { it.copy(recentSymbols = recent) }
@@ -1516,7 +1680,7 @@ class KeyboardController(
 
     private fun applyFrame(frame: dev.cheng.keyboard.ime.gesture.GestureFrame) {
         if (state.haptic && frame.haptic != null) haptic(frame.haptic)
-        update {
+        updateTouch {
             it.copy(
                 pressedId = frame.pressedId,
                 popup = frame.popup,
@@ -1531,12 +1695,12 @@ class KeyboardController(
     private fun scheduleTapClear(preview: TapPreview?) {
         tapClearJob?.cancel()
         if (preview == null) {
-            update { it.copy(tapPreview = null) }
+            updateTouch { it.copy(tapPreview = null) }
             return
         }
         tapClearJob = scope.launch {
             delay(40L)
-            update { if (it.tapPreview == preview) it.copy(tapPreview = null) else it }
+            updateTouch { if (it.tapPreview == preview) it.copy(tapPreview = null) else it }
         }
     }
 
@@ -1565,7 +1729,7 @@ class KeyboardController(
             if (!asking) clearStaleAutoSpace()
             if (needsChineseNow(action)) refreshChinese()
         }
-        val act = if (action is EngineAct.Pick && shown != null) {
+        val rawAct = if (action is EngineAct.Pick && shown != null) {
             val index = displayedCandidateIndex(engineState, shown, action.index)
             if (index == null) {
                 publish()
@@ -1574,6 +1738,21 @@ class KeyboardController(
             EngineAct.Pick(index)
         } else {
             action
+        }
+        val act = if (
+            rawAct is EngineAct.Direct &&
+            !asking &&
+            engineState.language == Language.Chinese &&
+            engineState.raw.isEmpty() &&
+            !engineState.password &&
+            !engineState.literalContext &&
+            (rawAct.text == "。" || rawAct.text == "：")
+        ) {
+            val before = runCatching { connection()?.getTextBeforeCursor(2, 0)?.toString().orEmpty() }.getOrDefault("")
+            val mapped = normalizeSmartDigitPunctuation(rawAct.text, before, engineState.language, composing = false)
+            if (mapped != rawAct.text) EngineAct.Direct(mapped) else rawAct
+        } else {
+            rawAct
         }
         val explicitLearning = UserLearningPolicy.isExplicitLearning(act, engineState)
         val step = engine.reduce(engineState, act, enter)
@@ -1814,6 +1993,8 @@ class KeyboardController(
                     act.sample?.takeIf { it.primary == act.ch.lowercaseChar() }?.let(calibrator::record)
                 }
             }
+            is EngineAct.GlideEnglish,
+            is EngineAct.GlidePinyin -> calibrator.markDirty()
             is EngineAct.Candidates,
             EngineAct.SwitchInputMethod -> Unit
         }
@@ -2231,12 +2412,20 @@ class KeyboardController(
         if (state.typingSuggestions != suggestions) update { it.copy(typingSuggestions = suggestions) }
     }
 
+    private fun updateTouch(block: (TouchUiState) -> TouchUiState) {
+        val current = touchSnapshot.value
+        val next = block(current)
+        if (next != current) touchSnapshot.value = next
+    }
+
     private fun update(block: (UiState) -> UiState) {
-        val next = block(snapshot.value)
-        snapshot.value = if (next.overlay != Overlay.None || next.menu || next.engine.password || next.engine.noLearn) {
-            next.copy(typingSuggestions = emptyList())
+        val current = snapshot.value
+        val raw = block(current)
+        val next = if (raw.overlay != Overlay.None || raw.menu || raw.engine.password || raw.engine.noLearn) {
+            if (raw.typingSuggestions.isEmpty()) raw else raw.copy(typingSuggestions = emptyList())
         } else {
-            next
+            raw
         }
+        if (next != current) snapshot.value = next
     }
 }

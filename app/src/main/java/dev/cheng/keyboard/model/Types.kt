@@ -26,6 +26,14 @@ enum class KeyKind {
 
 enum class ThemeMode { System, Dark, Light }
 
+enum class ThemeStyle { Classic, Dynamic, Oled, WarmPaper, Borderless }
+
+enum class SoundProfile { Off, Crisp, Mechanical, Topre }
+
+enum class OneHandMode { Off, Left, Right }
+
+data class GlidePoint(val x: Float, val y: Float, val time: Long)
+
 enum class Pending { None, Pinyin, Associate }
 
 data class KeyModel(

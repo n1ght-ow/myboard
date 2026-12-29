@@ -314,18 +314,18 @@ class KeyPointerTrackerTest {
                     down(2).copy(x = 300f, y = 100f, time = 20L),
                 )
                 typist.event(
-                    held(1).copy(x = 20f, y = 100f, time = 30L),
+                    held(1).copy(x = 180f, y = 100f, time = 30L),
                     held(2).copy(x = 300f, y = 100f, time = 30L),
                 )
             } else {
-                typist.event(held(1).copy(x = 20f, y = 100f, time = 20L))
+                typist.event(held(1).copy(x = 180f, y = 100f, time = 20L))
                 typist.event(
-                    held(1).copy(x = 20f, y = 100f, time = 30L),
+                    held(1).copy(x = 180f, y = 100f, time = 30L),
                     down(2).copy(x = 300f, y = 100f, time = 30L),
                 )
             }
-            typist.event(held(1).copy(x = 20f, y = 100f, time = 40L), up(2).copy(x = 300f, time = 40L))
-            typist.event(up(1).copy(x = 20f, y = 100f, time = 50L))
+            typist.event(held(1).copy(x = 180f, y = 100f, time = 40L), up(2).copy(x = 300f, time = 40L))
+            typist.event(up(1).copy(x = 180f, y = 100f, time = 50L))
 
             assertEquals(1, typist.actions.size)
             assertTrue(typist.actions.none { it == EngineAct.Backspace || it == EngineAct.ClearInput })

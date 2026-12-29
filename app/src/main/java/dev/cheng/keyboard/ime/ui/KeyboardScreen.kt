@@ -9,6 +9,16 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.runtime.key
 import dev.cheng.keyboard.ai.TranslateTarget
 import dev.cheng.keyboard.ai.defaultAskPresets
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -25,6 +35,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -46,6 +57,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -62,8 +74,12 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.input.pointer.PointerEvent
@@ -124,33 +140,14 @@ import dev.cheng.keyboard.ime.layout.touchSampleOf
 import dev.cheng.keyboard.model.Candidate
 import dev.cheng.keyboard.model.Choice
 import dev.cheng.keyboard.model.EnterKind
+import dev.cheng.keyboard.model.GlidePoint
 import dev.cheng.keyboard.model.KeyKind
 import dev.cheng.keyboard.model.KeyboardPage
 import dev.cheng.keyboard.model.Language
+import dev.cheng.keyboard.model.OneHandMode
 import dev.cheng.keyboard.model.ShiftState
 import dev.cheng.keyboard.model.ThemeMode
 import kotlin.math.roundToInt
-
-internal data class Palette(
-    val board: Color,
-    val key: Color,
-    val funcKey: Color,
-    val pressed: Color,
-    val funcPressed: Color,
-    val label: Color,
-    val hint: Color,
-    val accent: Color,
-    val accentPressed: Color,
-    val accentSoft: Color,
-    val onAccent: Color,
-    val icon: Color,
-    val subtle: Color,
-    val sheet: Color,
-    val sheetElevated: Color,
-    val keyShadow: Color,
-    val keyBorder: Color,
-    val divider: Color,
-)
 
 internal fun PointerEvent.hasPointerCancel(): Boolean {
     if (changes.isEmpty()) return false
@@ -168,53 +165,12 @@ internal fun PointerInputChange.asKeyPointerChange(cancelled: Boolean) = KeyPoin
     cancelled = cancelled,
 )
 
-private val DarkPalette = Palette(
-    board = Color(0xFF161820),
-    key = Color(0xFF2B2F3B),
-    funcKey = Color(0xFF20242F),
-    pressed = Color(0xFF3E4454),
-    funcPressed = Color(0xFF333948),
-    label = Color(0xFFF2F4F8),
-    hint = Color(0xFF7D869C),
-    accent = Color(0xFF4D8DF7),
-    accentPressed = Color(0xFF3B78DF),
-    accentSoft = Color(0x2B4D8DF7),
-    onAccent = Color(0xFFFFFFFF),
-    icon = Color(0xFFE3E7F2),
-    subtle = Color(0xFF96A0B5),
-    sheet = Color(0xFF1F232E),
-    sheetElevated = Color(0xFF303544),
-    keyShadow = Color(0x6606080D),
-    keyBorder = Color(0x16FFFFFF),
-    divider = Color(0x1FFFFFFF),
-)
-
-private val LightPalette = Palette(
-    board = Color(0xFFECEEF3),
-    key = Color(0xFFFFFFFF),
-    funcKey = Color(0xFFD9DEE8),
-    pressed = Color(0xFFCDD3E0),
-    funcPressed = Color(0xFFC2C9D9),
-    label = Color(0xFF161922),
-    hint = Color(0xFF8891A5),
-    accent = Color(0xFF2B6DE8),
-    accentPressed = Color(0xFF1F58C6),
-    accentSoft = Color(0x1C2B6DE8),
-    onAccent = Color(0xFFFFFFFF),
-    icon = Color(0xFF222736),
-    subtle = Color(0xFF5D6679),
-    sheet = Color(0xFFF7F8FC),
-    sheetElevated = Color(0xFFFFFFFF),
-    keyShadow = Color(0x29141A29),
-    keyBorder = Color(0x12141A29),
-    divider = Color(0x17182030),
-)
-
 @Composable
 fun KeyboardRoot(
     controller: KeyboardController,
     inlineSuggestions: List<View> = emptyList(),
     onDismissInlineSuggestions: () -> Unit = {},
+    onBoardSurfaceChanged: (boardArgb: Int, dark: Boolean) -> Unit = { _, _ -> },
 ) {
     val state = controller.state
     val density = LocalDensity.current
@@ -224,34 +180,126 @@ fun KeyboardRoot(
         ThemeMode.Light -> false
         ThemeMode.System -> isSystemInDarkTheme()
     }
-    val palette = if (dark) DarkPalette else LightPalette
+    val context = LocalContext.current
+    val palette = resolvePalette(context, dark, state.themeStyle)
+    LaunchedEffect(palette.board, dark) {
+        onBoardSurfaceChanged(palette.board.toArgb(), dark)
+    }
     val configuration = LocalConfiguration.current
     val keyHeight = keyHeight(configuration.screenWidthDp, configuration.smallestScreenWidthDp, configuration.orientation, state.heightScale)
     val navPad = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-    val context = LocalContext.current
     val bottomPad = if (navPad > 0.dp) navPad else displayBottomPad(context, density)
+    val liftPad = state.bottomLiftDp.coerceIn(0f, 28f).dp
+    val landscape = configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
+    val oneHand = if (landscape) OneHandMode.Off else state.oneHandMode
     Column(
         Modifier
             .fillMaxWidth()
             .background(palette.board)
-            .padding(bottom = bottomPad + 4.dp),
+            .padding(bottom = bottomPad + 4.dp + liftPad),
     ) {
         Box(Modifier.fillMaxWidth().height(0.6.dp).background(palette.divider))
-        Toolbar(state, palette, controller, inlineSuggestions, onDismissInlineSuggestions)
-        if (state.menu || state.overlay != Overlay.None) {
-            val panelScroll = rememberScrollState()
-            LaunchedEffect(state.menu, state.overlay) { panelScroll.scrollTo(0) }
-            Column(Modifier.weight(1f, fill = false).verticalScroll(panelScroll)) {
-                if (state.menu) MenuPanel(state, palette, controller)
-                when (val overlay = state.overlay) {
-                    Overlay.None -> Unit
-                    Overlay.Ask -> AskPanel(state, palette, controller)
-                    Overlay.NeedKey -> NeedKeyPanel(state, palette, controller)
-                    is Overlay.Result -> ResultPanel(overlay.kind, state, palette, controller)
+        val boardContent: @Composable (Modifier) -> Unit = { mod ->
+            Column(mod) {
+                Toolbar(state, palette, controller, inlineSuggestions, onDismissInlineSuggestions)
+                if (state.menu || state.overlay != Overlay.None) {
+                    val panelScroll = rememberScrollState()
+                    LaunchedEffect(state.menu, state.overlay) { panelScroll.scrollTo(0) }
+                    Column(Modifier.weight(1f, fill = false).verticalScroll(panelScroll)) {
+                        if (state.menu) MenuPanel(state, palette, controller)
+                        when (val overlay = state.overlay) {
+                            Overlay.None -> Unit
+                            Overlay.Ask -> AskPanel(state, palette, controller)
+                            Overlay.NeedKey -> NeedKeyPanel(state, palette, controller)
+                            is Overlay.Result -> ResultPanel(overlay.kind, state, palette, controller)
+                        }
+                    }
+                }
+                KeyArea(state, palette, controller, keyHeight)
+            }
+        }
+        if (oneHand == OneHandMode.Off) {
+            boardContent(Modifier.fillMaxWidth())
+        } else {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
+                if (oneHand == OneHandMode.Right) {
+                    OneHandSideRail(
+                        mode = oneHand,
+                        palette = palette,
+                        modifier = Modifier.weight(0.18f),
+                        onSwitchSide = { controller.setOneHandMode(OneHandMode.Left) },
+                        onExpand = { controller.setOneHandMode(OneHandMode.Off) },
+                    )
+                    boardContent(Modifier.weight(0.82f))
+                } else {
+                    boardContent(Modifier.weight(0.82f))
+                    OneHandSideRail(
+                        mode = oneHand,
+                        palette = palette,
+                        modifier = Modifier.weight(0.18f),
+                        onSwitchSide = { controller.setOneHandMode(OneHandMode.Right) },
+                        onExpand = { controller.setOneHandMode(OneHandMode.Off) },
+                    )
                 }
             }
         }
-        KeyArea(state, palette, controller, keyHeight)
+    }
+}
+
+@Composable
+private fun OneHandSideRail(
+    mode: OneHandMode,
+    palette: Palette,
+    modifier: Modifier,
+    onSwitchSide: () -> Unit,
+    onExpand: () -> Unit,
+) {
+    Column(
+        modifier
+            .padding(horizontal = 6.dp, vertical = 14.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
+    ) {
+        Box(
+            Modifier
+                .size(40.dp)
+                .clip(CircleShape)
+                .background(palette.funcKey)
+                .border(0.6.dp, palette.keyBorder, CircleShape)
+                .semantics {
+                    contentDescription = if (mode == OneHandMode.Left) "切到右手单手模式" else "切到左手单手模式"
+                    role = Role.Button
+                }
+                .clickable(onClick = onSwitchSide),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                if (mode == OneHandMode.Left) "→" else "←",
+                color = palette.icon,
+                fontSize = 18.sp,
+                fontWeight = FontWeight.Medium,
+            )
+        }
+        Box(
+            Modifier
+                .size(40.dp)
+                .clip(CircleShape)
+                .background(palette.funcKey)
+                .border(0.6.dp, palette.keyBorder, CircleShape)
+                .semantics {
+                    contentDescription = "退出单手模式"
+                    role = Role.Button
+                }
+                .clickable(onClick = onExpand),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                "⤢",
+                color = palette.icon,
+                fontSize = 17.sp,
+                fontWeight = FontWeight.Medium,
+            )
+        }
     }
 }
 
@@ -280,6 +328,8 @@ private fun keyHeight(widthDp: Int, smallestDp: Int, orientation: Int, scale: Fl
     return (base * scale).dp
 }
 
+private enum class ToolbarMode { Composing, Autofill, Suggestions, Function }
+
 @Composable
 private fun Toolbar(
     state: UiState,
@@ -289,23 +339,30 @@ private fun Toolbar(
     onDismissInlineSuggestions: () -> Unit = {},
 ) {
     val composing = state.engine.raw.isNotEmpty() || state.engine.candidates.isNotEmpty()
-    if (!composing) {
-        if (inlineSuggestions.isNotEmpty() && !state.menu && state.overlay == Overlay.None) {
-            InlineAutofillRow(inlineSuggestions, palette, controller, onDismissInlineSuggestions)
-        } else if (state.typingSuggestions.isEmpty()) {
-            FunctionRow(state, palette, controller)
-        } else {
-            TypingSuggestionFunctionRow(state.typingSuggestions, palette, controller)
-        }
-        return
+    val mode = when {
+        composing -> ToolbarMode.Composing
+        inlineSuggestions.isNotEmpty() && !state.menu && state.overlay == Overlay.None -> ToolbarMode.Autofill
+        state.typingSuggestions.isNotEmpty() -> ToolbarMode.Suggestions
+        else -> ToolbarMode.Function
     }
-    CandidateStrip(
-        state = state,
-        palette = palette,
-        controller = controller,
-        typingSuggestionScrollKeyOf = ::typingSuggestionScrollKey,
-        typingSuggestionChip = { suggestion -> TypingSuggestionChip(suggestion, palette, controller) },
-    )
+    Crossfade(
+        targetState = mode,
+        animationSpec = tween(durationMillis = 85, easing = FastOutSlowInEasing),
+        label = "toolbarMode",
+    ) { target ->
+        when (target) {
+            ToolbarMode.Composing -> CandidateStrip(
+                state = state,
+                palette = palette,
+                controller = controller,
+                typingSuggestionScrollKeyOf = ::typingSuggestionScrollKey,
+                typingSuggestionChip = { suggestion -> TypingSuggestionChip(suggestion, palette, controller) },
+            )
+            ToolbarMode.Autofill -> InlineAutofillRow(inlineSuggestions, palette, controller, onDismissInlineSuggestions)
+            ToolbarMode.Suggestions -> TypingSuggestionFunctionRow(state.typingSuggestions, palette, controller)
+            ToolbarMode.Function -> FunctionRow(state, palette, controller)
+        }
+    }
 }
 
 @Composable
@@ -692,8 +749,12 @@ private fun KeyArea(state: UiState, palette: Palette, controller: KeyboardContro
         val gapY = with(density) { 10.dp.toPx() }
         val side = with(density) { 4.dp.toPx() }
         val refWidthPx = ((widthPx - side * 2f - gapX * 9f) / 10f).coerceAtLeast(1f)
-        val placement = remember(state.engine.page, state.engine.language, widthPx, heightPx, gapX, gapY, side) {
-            placeKeys(state.engine.page, state.engine.language, widthPx, heightPx, gapX, gapY, side)
+        val showNumberRow = state.showNumberRow && state.engine.page == KeyboardPage.Letters
+        val placement = remember(state.engine.page, state.engine.language, widthPx, heightPx, gapX, gapY, side, showNumberRow) {
+            placeKeys(state.engine.page, state.engine.language, widthPx, heightPx, gapX, gapY, side, showNumberRow = showNumberRow)
+        }
+        LaunchedEffect(placement) {
+            controller.updateLetterCoords(placement.keys)
         }
         val placementState = rememberUpdatedState(placement)
         val widthState = rememberUpdatedState(widthPx)
@@ -747,48 +808,101 @@ private fun KeyArea(state: UiState, palette: Palette, controller: KeyboardContro
                 },
         ) {
             placement.keys.forEach { key ->
-                KeyCap(key, state, palette, keyHeight) {
+                KeyCap(key, state, palette, keyHeight, controller) {
                     val time = SystemClock.uptimeMillis()
                     controller.onDown(key.model, key.x + key.w / 2, key.y + key.h / 2, time)
                     controller.onUp(time + 1)
                 }
             }
-            val tapPreview = state.tapPreview
-            if (tapPreview != null && state.popup == null && !state.engine.password) {
-                val tapAnchor = placement.keys.firstOrNull { it.model.id == tapPreview.keyId }
-                if (tapAnchor != null) {
-                    TapBubble(tapPreview, state.uppercaseKeyLabels, tapAnchor, widthPx, side, topClearancePx, palette, density)
-                }
-            }
-            val popup = state.popup
-            val anchor = placement.keys.firstOrNull { it.model.id == popup?.keyId }
-            if (popup != null && anchor != null) {
-                PopupKeys(popup, anchor, widthPx, side, topClearancePx, palette, density)
-            }
-            val backspaceAnchor = placement.keys.firstOrNull { it.model.kind == KeyKind.Backspace }
-            if (state.backspaceHint != BackspaceHint.None && backspaceAnchor != null) {
-                val hintWidth = 96.dp
-                val hintHeight = 28.dp
-                val bounds = placeFloatingPopup(
-                    anchor = backspaceAnchor,
-                    popupWidth = with(density) { hintWidth.toPx() },
-                    popupHeight = with(density) { hintHeight.toPx() },
-                    gapAbove = with(density) { 5.dp.toPx() },
-                    boardWidth = widthPx,
-                    sidePx = side,
-                    topClearancePx = topClearancePx,
-                )
-                BackspaceHintPill(
-                    hint = state.backspaceHint,
-                    palette = palette,
-                    modifier = Modifier
-                        .zIndex(2f)
-                        .offset { IntOffset(bounds.x.roundToInt(), bounds.y.roundToInt()) }
-                        .size(hintWidth, hintHeight)
-                        .shadow(elevation = 3.dp, shape = RoundedCornerShape(9.dp), clip = false),
-                )
-            }
+            TouchOverlays(
+                state = state,
+                controller = controller,
+                keys = placement.keys,
+                boardWidth = widthPx,
+                side = side,
+                topClearancePx = topClearancePx,
+                palette = palette,
+                density = density,
+            )
         }
+    }
+}
+
+@Composable
+private fun TouchOverlays(
+    state: UiState,
+    controller: KeyboardController,
+    keys: List<PlacedKey>,
+    boardWidth: Float,
+    side: Float,
+    topClearancePx: Float,
+    palette: Palette,
+    density: androidx.compose.ui.unit.Density,
+) {
+    val touch = controller.touchState
+    if (touch.glidePoints.size >= 2) {
+        GlideTrailOverlay(touch.glidePoints, palette.accent)
+    }
+    val tapPreview = touch.tapPreview
+    if (tapPreview != null && touch.popup == null && state.showTapBubble && !state.engine.password) {
+        val tapAnchor = keys.firstOrNull { it.model.id == tapPreview.keyId }
+        if (tapAnchor != null) {
+            TapBubble(tapPreview, state.uppercaseKeyLabels, tapAnchor, boardWidth, side, topClearancePx, palette, density)
+        }
+    }
+    val popup = touch.popup
+    val anchor = keys.firstOrNull { it.model.id == popup?.keyId }
+    if (popup != null && anchor != null) {
+        PopupKeys(popup, anchor, boardWidth, side, topClearancePx, palette, density)
+    }
+    val backspaceAnchor = keys.firstOrNull { it.model.kind == KeyKind.Backspace }
+    if (touch.backspaceHint != BackspaceHint.None && backspaceAnchor != null) {
+        val hintWidth = 98.dp
+        val hintHeight = 28.dp
+        val bounds = placeFloatingPopup(
+            anchor = backspaceAnchor,
+            popupWidth = with(density) { hintWidth.toPx() },
+            popupHeight = with(density) { hintHeight.toPx() },
+            gapAbove = with(density) { 5.dp.toPx() },
+            boardWidth = boardWidth,
+            sidePx = side,
+            topClearancePx = topClearancePx,
+        )
+        BackspaceHintPill(
+            hint = touch.backspaceHint,
+            palette = palette,
+            modifier = Modifier
+                .zIndex(2f)
+                .offset { IntOffset(bounds.x.roundToInt(), bounds.y.roundToInt()) }
+                .size(hintWidth, hintHeight)
+                .shadow(elevation = 3.dp, shape = RoundedCornerShape(9.dp), clip = false),
+        )
+    }
+}
+
+@Composable
+private fun GlideTrailOverlay(points: List<GlidePoint>, accent: Color) {
+    Canvas(Modifier.fillMaxSize().zIndex(1.5f)) {
+        if (points.size < 2) return@Canvas
+        val path = Path().apply {
+            moveTo(points.first().x, points.first().y)
+            for (i in 1 until points.size - 1) {
+                val midX = (points[i].x + points[i + 1].x) * 0.5f
+                val midY = (points[i].y + points[i + 1].y) * 0.5f
+                quadraticTo(points[i].x, points[i].y, midX, midY)
+            }
+            lineTo(points.last().x, points.last().y)
+        }
+        drawPath(
+            path = path,
+            color = accent.copy(alpha = 0.24f),
+            style = Stroke(width = 11.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round),
+        )
+        drawPath(
+            path = path,
+            color = accent.copy(alpha = 0.85f),
+            style = Stroke(width = 4.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round),
+        )
     }
 }
 
@@ -796,9 +910,18 @@ private val UiState.uppercaseKeyLabels: Boolean
     get() = engine.language == Language.Chinese || engine.shift != ShiftState.Off
 
 @Composable
-private fun KeyCap(key: PlacedKey, state: UiState, palette: Palette, keyHeight: Dp, onActivate: () -> Unit) {
+private fun KeyCap(
+    key: PlacedKey,
+    state: UiState,
+    palette: Palette,
+    keyHeight: Dp,
+    controller: KeyboardController,
+    onActivate: () -> Unit,
+) {
     val density = LocalDensity.current
-    val pressed = state.pressedId == key.model.id
+    val pressed by remember(controller, key.model.id) {
+        derivedStateOf { controller.touchState.pressedId == key.model.id }
+    }
     val separating = key.model.kind == KeyKind.Shift &&
         state.engine.language == Language.Chinese &&
         state.engine.raw.isNotEmpty() &&
@@ -808,7 +931,8 @@ private fun KeyCap(key: PlacedKey, state: UiState, palette: Palette, keyHeight: 
         state.engine.shift != ShiftState.Off
     val onLettersPage = state.engine.page == KeyboardPage.Letters
     val onNumberPage = state.engine.page == KeyboardPage.Number
-    val isLettersBottomKey = onLettersPage && when (key.model.kind) {
+    val isNumberRowKey = onLettersPage && key.model.id.startsWith("row-num-")
+    val isLettersBottomKey = onLettersPage && !isNumberRowKey && when (key.model.kind) {
         KeyKind.PageNumber, KeyKind.PageSymbols, KeyKind.Char,
         KeyKind.Space, KeyKind.Language, KeyKind.Enter -> true
         else -> false
@@ -831,14 +955,25 @@ private fun KeyCap(key: PlacedKey, state: UiState, palette: Palette, keyHeight: 
         KeyKind.Char -> isLettersBottomKey || (onNumberPage && !isPrimaryDigit)
         else -> false
     }
-    val spaceSlidingNow = key.model.kind == KeyKind.Space && state.spaceSliding && pressed
-    val fill = when {
+    val spaceSlidingNow by remember(controller, key.model.id, key.model.kind) {
+        derivedStateOf {
+            key.model.kind == KeyKind.Space &&
+                controller.touchState.spaceSliding &&
+                controller.touchState.pressedId == key.model.id
+        }
+    }
+    val targetFill = when {
         key.model.accent -> if (pressed) palette.accentPressed else palette.accent
         spaceSlidingNow -> palette.accentSoft
-        shiftActive -> if (pressed) palette.pressed else palette.key
+        shiftActive -> if (pressed) palette.pressed else if (palette.borderless) palette.accentSoft else palette.key
         isFunction -> if (pressed) palette.funcPressed else palette.funcKey
         else -> if (pressed) palette.pressed else palette.key
     }
+    val fill by animateColorAsState(
+        targetValue = targetFill,
+        animationSpec = if (pressed) snap() else tween(durationMillis = 80, easing = FastOutSlowInEasing),
+        label = "keyFill",
+    )
     val showUpper = key.model.kind == KeyKind.Letter && state.uppercaseKeyLabels
     val accessibleLabel = when (key.model.kind) {
         KeyKind.Letter -> if (showUpper) key.model.label.uppercase() else key.model.label
@@ -862,6 +997,7 @@ private fun KeyCap(key: PlacedKey, state: UiState, palette: Palette, keyHeight: 
     }
     val corner = RoundedCornerShape(
         when {
+            isNumberRowKey -> 7.5.dp
             isLettersBottomKey || isNumberPageControl || isNumberPunctuation -> 10.dp
             key.model.kind == KeyKind.Enter -> 11.dp
             else -> 8.5.dp
@@ -869,11 +1005,13 @@ private fun KeyCap(key: PlacedKey, state: UiState, palette: Palette, keyHeight: 
     )
     val keyWidth = with(density) { key.w.toDp() }
     val actualKeyHeight = with(density) { key.h.toDp() }
+    val showShadow = !palette.borderless && !pressed
+    val showTopHighlight = !palette.borderless && !pressed && !key.model.accent
     val surfaceModifier = Modifier
-        .padding(top = if (pressed) 1.dp else 0.dp)
+        .padding(top = if (pressed && !palette.borderless) 1.dp else 0.dp)
         .clip(corner)
-        .background(if (pressed) fill else palette.keyShadow)
-        .padding(bottom = if (pressed) 0.dp else 1.dp)
+        .background(if (showShadow) palette.keyShadow else Color.Transparent)
+        .padding(bottom = if (showShadow) 1.2.dp else 0.dp)
         .clip(corner)
         .background(fill)
         .border(
@@ -885,6 +1023,19 @@ private fun KeyCap(key: PlacedKey, state: UiState, palette: Palette, keyHeight: 
             },
             shape = corner,
         )
+        .drawWithContent {
+            drawContent()
+            if (showTopHighlight && palette.keyTopHighlight.alpha > 0f) {
+                val inset = 7.dp.toPx().coerceAtMost(size.width * 0.2f)
+                drawLine(
+                    color = palette.keyTopHighlight,
+                    start = Offset(inset, 0.8.dp.toPx()),
+                    end = Offset(size.width - inset, 0.8.dp.toPx()),
+                    strokeWidth = 0.7.dp.toPx(),
+                    cap = StrokeCap.Round,
+                )
+            }
+        }
     Box(
         Modifier
             .offset { IntOffset(key.x.toInt(), key.y.toInt()) }
@@ -909,9 +1060,11 @@ private fun KeyCap(key: PlacedKey, state: UiState, palette: Palette, keyHeight: 
     ) {
         when (key.model.kind) {
             KeyKind.Letter -> {
-                if (key.model.hint != null) {
+                val suppressDigitHint = state.showNumberRow && key.model.hint?.singleOrNull()?.isDigit() == true
+                val showHint = state.showHints && key.model.hint != null && !suppressDigitHint
+                if (showHint) {
                     Text(
-                        key.model.hint,
+                        key.model.hint!!,
                         color = palette.hint,
                         fontSize = 9.5.sp,
                         lineHeight = 10.sp,
@@ -923,7 +1076,7 @@ private fun KeyCap(key: PlacedKey, state: UiState, palette: Palette, keyHeight: 
                     color = palette.label,
                     fontSize = 21.sp,
                     fontWeight = if (showUpper) FontWeight.Medium else FontWeight.Normal,
-                    modifier = Modifier.offset(y = 2.dp),
+                    modifier = Modifier.offset(y = if (showHint) 2.dp else 0.dp),
                 )
             }
             KeyKind.Shift -> {
@@ -967,7 +1120,17 @@ private fun KeyCap(key: PlacedKey, state: UiState, palette: Palette, keyHeight: 
                     color = if (spaceSlidingNow) palette.accent else palette.subtle,
                     fontWeight = if (spaceSlidingNow) FontWeight.SemiBold else FontWeight.Medium,
                 )
-                if (!onNumberPage && !isLettersBottomSpace && !spaceSlidingNow) {
+                if (palette.borderless && !spaceSlidingNow) {
+                    Box(
+                        Modifier
+                            .align(Alignment.BottomCenter)
+                            .padding(bottom = 5.dp)
+                            .width(42.dp)
+                            .height(2.5.dp)
+                            .clip(CircleShape)
+                            .background(palette.divider),
+                    )
+                } else if (!onNumberPage && !isLettersBottomSpace && !spaceSlidingNow) {
                     Box(
                         Modifier
                             .align(Alignment.BottomCenter)
@@ -996,6 +1159,16 @@ private fun KeyCap(key: PlacedKey, state: UiState, palette: Palette, keyHeight: 
             else -> {
                 val numberDigitSize = numberDigitFontSize(actualKeyHeight, density.fontScale)
                 when {
+                    isNumberRowKey -> Text(
+                        key.model.label,
+                        color = palette.label,
+                        fontSize = 16.sp,
+                        lineHeight = 18.sp,
+                        fontWeight = FontWeight.Normal,
+                        maxLines = 1,
+                        softWrap = false,
+                        textAlign = TextAlign.Center,
+                    )
                     isPrimaryDigit -> Text(
                         key.model.label,
                         color = palette.label,
@@ -1160,7 +1333,13 @@ internal fun BackspaceHintPill(
     modifier: Modifier = Modifier,
 ) {
     if (hint == BackspaceHint.None) return
-    val armed = hint == BackspaceHint.ClearArmed
+    val armed = hint == BackspaceHint.ClearArmed || hint == BackspaceHint.SwipeDelete
+    val label = when (hint) {
+        BackspaceHint.ClearArmed -> "松开清空"
+        BackspaceHint.SwipeDelete -> "← 滑动删词"
+        BackspaceHint.Repeat -> "上滑清空"
+        BackspaceHint.None -> return
+    }
     val shape = RoundedCornerShape(9.dp)
     Box(
         modifier
@@ -1170,7 +1349,7 @@ internal fun BackspaceHintPill(
         contentAlignment = Alignment.Center,
     ) {
         Text(
-            if (armed) "松开清空" else "上滑清空",
+            label,
             color = if (armed) palette.onAccent else palette.label,
             fontSize = 12.sp,
             lineHeight = 13.sp,
@@ -1209,11 +1388,24 @@ private fun TapBubble(
     val tickInsetPx = with(density) { 6.dp.toPx() }
     val tickMaxX = (bounds.width - tickInsetPx - tickWidthPx).coerceAtLeast(tickInsetPx)
     val tickX = (anchor.x + anchor.w * 0.5f - bounds.x - tickWidthPx * 0.5f).coerceIn(tickInsetPx, tickMaxX)
+    val popProgress = remember(tap.keyId) { Animatable(0f) }
+    LaunchedEffect(tap.keyId) {
+        popProgress.snapTo(0f)
+        popProgress.animateTo(1f, tween(durationMillis = 55, easing = FastOutSlowInEasing))
+    }
     val bubbleShape = RoundedCornerShape(10.dp)
     Box(
         Modifier
             .zIndex(2f)
             .offset { IntOffset(bounds.x.roundToInt(), bounds.y.roundToInt()) }
+            .graphicsLayer {
+                val p = popProgress.value
+                val scale = 0.90f + 0.10f * p
+                scaleX = scale
+                scaleY = scale
+                translationY = (1f - p) * 6.dp.toPx()
+                alpha = 0.72f + 0.28f * p
+            }
             .size(bubbleWidth, bubbleHeight)
             .shadow(elevation = 3.dp, shape = bubbleShape, clip = false)
             .clip(bubbleShape)
@@ -1269,6 +1461,12 @@ private fun PopupKeys(
         topClearancePx = topClearancePx,
     )
     val cells = listOf(Choice.Upper to popup.upper, Choice.Symbol to popup.symbol, Choice.Lower to popup.lower)
+    val selectedIndex = cells.indexOfFirst { it.first == popup.choice }.coerceAtLeast(0)
+    val highlightX by animateDpAsState(
+        targetValue = (cellWidth + gap) * selectedIndex,
+        animationSpec = spring(stiffness = Spring.StiffnessHigh, dampingRatio = 0.85f),
+        label = "popupSlide",
+    )
     val bubbleShape = RoundedCornerShape(11.dp)
     Box(
         Modifier
@@ -1281,14 +1479,19 @@ private fun PopupKeys(
             .border(0.7.dp, palette.divider, bubbleShape)
             .padding(pad),
     ) {
+        Box(
+            Modifier
+                .offset(x = highlightX)
+                .size(width = cellWidth, height = cellHeight)
+                .clip(RoundedCornerShape(8.dp))
+                .background(palette.accent),
+        )
         cells.forEachIndexed { index, (choice, label) ->
             val selected = popup.choice == choice
             Box(
                 Modifier
                     .offset(x = (cellWidth + gap) * index)
-                    .size(width = cellWidth, height = cellHeight)
-                    .clip(RoundedCornerShape(8.dp))
-                    .background(if (selected) palette.accent else Color.Transparent),
+                    .size(width = cellWidth, height = cellHeight),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(

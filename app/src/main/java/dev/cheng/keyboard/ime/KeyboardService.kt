@@ -24,6 +24,7 @@ import android.view.inputmethod.InputMethodSubtype
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.platform.ComposeView
 import androidx.core.content.ContextCompat
+import androidx.core.view.WindowCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.LifecycleRegistry
@@ -35,9 +36,12 @@ import androidx.savedstate.SavedStateRegistry
 import androidx.savedstate.SavedStateRegistryController
 import androidx.savedstate.SavedStateRegistryOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
+import dev.cheng.keyboard.ime.audio.KeySoundKind
+import dev.cheng.keyboard.ime.audio.KeySoundPlayer
 import dev.cheng.keyboard.ime.gesture.HapticKind
 import dev.cheng.keyboard.ime.ui.KeyboardRoot
 import dev.cheng.keyboard.model.Language
+import dev.cheng.keyboard.model.SoundProfile
 import dev.cheng.keyboard.model.ThemeMode
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -79,6 +83,9 @@ class KeyboardService : InputMethodService(), LifecycleOwner, ViewModelStoreOwne
     private var unlockReceiver: BroadcastReceiver? = null
     private var controller: KeyboardController? = null
     private var inputView: View? = null
+    private var soundPlayer: KeySoundPlayer? = null
+    private var lastBoardArgb: Int? = null
+    private var lastBoardDark: Boolean? = null
     private val vibrator: Vibrator? by lazy {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             getSystemService(VibratorManager::class.java)?.defaultVibrator
@@ -97,6 +104,7 @@ class KeyboardService : InputMethodService(), LifecycleOwner, ViewModelStoreOwne
         savedStateRegistryController.performAttach()
         savedStateRegistryController.performRestore(null)
         moveTo(Lifecycle.State.CREATED)
+        soundPlayer = KeySoundPlayer(this)
         controller = KeyboardController(
             applicationContext,
             scope,
@@ -104,6 +112,8 @@ class KeyboardService : InputMethodService(), LifecycleOwner, ViewModelStoreOwne
             ::performKeyboardHaptic,
             { requestHideSelf(0) },
             ::showInputMethodPickerOrSwitch,
+            ::performKeyboardSound,
+            ::preloadKeyboardSound,
         )
         if (!isUserUnlocked(this)) {
             val receiver = object : BroadcastReceiver() {
@@ -139,6 +149,7 @@ class KeyboardService : InputMethodService(), LifecycleOwner, ViewModelStoreOwne
                     controller = active,
                     inlineSuggestions = inlineSuggestionViews.value,
                     onDismissInlineSuggestions = ::clearInlineSuggestions,
+                    onBoardSurfaceChanged = ::syncImeNavigationBar,
                 )
             }
         }
@@ -174,6 +185,9 @@ class KeyboardService : InputMethodService(), LifecycleOwner, ViewModelStoreOwne
         if (inputViewRestoreGate.shouldRestoreOnWindowShown(currentInputStarted)) {
             currentInputEditorInfo?.let { controller?.startInput(it, restarting = true) }
         }
+        val argb = lastBoardArgb
+        val dark = lastBoardDark
+        if (argb != null && dark != null) syncImeNavigationBar(argb, dark)
         moveTo(Lifecycle.State.RESUMED)
     }
 
@@ -248,6 +262,8 @@ class KeyboardService : InputMethodService(), LifecycleOwner, ViewModelStoreOwne
         unregisterUnlockReceiver()
         clearInlineSuggestions()
         consumedHardwareKeys.clear()
+        soundPlayer?.release()
+        soundPlayer = null
         controller?.close()
         scope.cancel()
         moveTo(Lifecycle.State.DESTROYED)
@@ -276,6 +292,30 @@ class KeyboardService : InputMethodService(), LifecycleOwner, ViewModelStoreOwne
         }
     }
 
+    private fun syncImeNavigationBar(boardArgb: Int, dark: Boolean) {
+        lastBoardArgb = boardArgb
+        lastBoardDark = dark
+        val win = window?.window ?: return
+        runCatching {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                win.isNavigationBarContrastEnforced = false
+            }
+            @Suppress("DEPRECATION")
+            win.navigationBarColor = boardArgb
+            WindowCompat.getInsetsController(win, win.decorView).isAppearanceLightNavigationBars = !dark
+        }
+    }
+
+    private fun preloadKeyboardSound(profile: SoundProfile) {
+        soundPlayer?.preload(profile)
+    }
+
+    private fun performKeyboardSound(kind: KeySoundKind) {
+        val s = controller?.state ?: return
+        if (s.soundProfile == SoundProfile.Off) return
+        soundPlayer?.play(s.soundProfile, s.soundVolume, kind)
+    }
+
     private fun showInputMethodPickerOrSwitch() {
         val imm = getSystemService(InputMethodManager::class.java)
         if (imm != null) {
@@ -299,15 +339,17 @@ class KeyboardService : InputMethodService(), LifecycleOwner, ViewModelStoreOwne
     }
 
     private fun performKeyboardHaptic(kind: HapticKind) {
+        val strength = (controller?.state?.hapticStrength ?: 1f).coerceIn(0.2f, 1.5f)
+        val vib = vibrator
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            val vib = vibrator
-            val (primitive, scale) = when (kind) {
-                HapticKind.Down -> VibrationEffect.Composition.PRIMITIVE_LOW_TICK to 0.55f
-                HapticKind.Action -> VibrationEffect.Composition.PRIMITIVE_LOW_TICK to 0.72f
-                HapticKind.Delete -> VibrationEffect.Composition.PRIMITIVE_LOW_TICK to 0.40f
-                HapticKind.Step -> VibrationEffect.Composition.PRIMITIVE_TICK to 0.40f
-                HapticKind.Arm -> VibrationEffect.Composition.PRIMITIVE_CLICK to 0.65f
+            val (primitive, baseScale) = when (kind) {
+                HapticKind.Down -> VibrationEffect.Composition.PRIMITIVE_LOW_TICK to 0.50f
+                HapticKind.Action -> VibrationEffect.Composition.PRIMITIVE_LOW_TICK to 0.68f
+                HapticKind.Delete -> VibrationEffect.Composition.PRIMITIVE_LOW_TICK to 0.42f
+                HapticKind.Step -> VibrationEffect.Composition.PRIMITIVE_TICK to 0.36f
+                HapticKind.Arm -> VibrationEffect.Composition.PRIMITIVE_CLICK to 0.62f
             }
+            val scale = (baseScale * strength).coerceIn(0.08f, 1.0f)
             val composed = runCatching {
                 if (vib != null && vib.hasVibrator() && vib.areAllPrimitivesSupported(primitive)) {
                     val effect = VibrationEffect.startComposition()
@@ -321,6 +363,23 @@ class KeyboardService : InputMethodService(), LifecycleOwner, ViewModelStoreOwne
             }.getOrDefault(false)
             if (composed) return
         }
+        val ampPlayed = runCatching {
+            if (vib != null && vib.hasVibrator() && vib.hasAmplitudeControl()) {
+                val (durationMs, baseAmp) = when (kind) {
+                    HapticKind.Down -> 10L to 105
+                    HapticKind.Action -> 13L to 135
+                    HapticKind.Delete -> 9L to 95
+                    HapticKind.Step -> 7L to 80
+                    HapticKind.Arm -> 16L to 165
+                }
+                val amp = (baseAmp * strength).roundToInt().coerceIn(1, 255)
+                vib.vibrate(VibrationEffect.createOneShot(durationMs, amp))
+                true
+            } else {
+                false
+            }
+        }.getOrDefault(false)
+        if (ampPlayed) return
         val view = inputView ?: return
         val constant = when (kind) {
             HapticKind.Down, HapticKind.Action -> if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {

@@ -32,6 +32,8 @@ class LatinDecoder {
 
     @Volatile
     private var published = 0
+    @Volatile
+    private var cachedGlideVocab: Pair<Int, List<Pair<String, Int>>>? = null
     private val extra = HashMap<String, Int>()
     private val bigrams = HashMap<String, MutableMap<String, Int>>()
 
@@ -66,6 +68,27 @@ class LatinDecoder {
         val node = walk(cleaned)
         if (node != null && node.word != null && node.freq > 0) return node.freq
         return directContractions[cleaned]?.let { 500_000 } ?: 0
+    }
+
+    fun glideVocabulary(limit: Int = 10_000): List<Pair<String, Int>> {
+        val ver = published
+        val cached = cachedGlideVocab
+        if (cached != null && cached.first == ver && cached.second.size <= limit) return cached.second
+        val collected = ArrayList<Pair<String, Int>>(limit.coerceAtMost(12_000))
+        fun dfs(node: Node) {
+            val w = node.word
+            if (w != null && node.freq > 0 && w.length in 2..18 && w.all { it in 'a'..'z' }) {
+                collected += w to node.freq
+            }
+            for (i in 0 until 26) {
+                val child = node.next[i] ?: continue
+                dfs(child)
+            }
+        }
+        dfs(root)
+        val top = collected.sortedByDescending { it.second }.take(limit)
+        if (limit == 10_000) cachedGlideVocab = ver to top
+        return top
     }
 
     fun suggest(

@@ -169,8 +169,8 @@ class Round6GestureAndFeelTest {
         g.cancel()
         assertEquals(HapticKind.Action, g.down(shift, 10f, 10f, 0L).haptic)
         g.cancel()
-        assertNull(g.down(backspace, 10f, 10f, 0L).haptic)
-        assertEquals(HapticKind.Delete, g.up().haptic)
+        assertEquals(HapticKind.Delete, g.down(backspace, 10f, 10f, 0L).haptic)
+        assertNull(g.up().haptic)
     }
 }
 

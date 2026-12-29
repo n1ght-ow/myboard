@@ -7,6 +7,9 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.os.VibrationEffect
+import android.os.Vibrator
+import android.os.VibratorManager
 import android.provider.Settings
 import android.view.inputmethod.InputMethodManager
 import androidx.activity.ComponentActivity
@@ -97,8 +100,13 @@ import dev.cheng.keyboard.data.UserStore
 import dev.cheng.keyboard.engine.DictPack
 import dev.cheng.keyboard.engine.DictPackCodec
 import dev.cheng.keyboard.engine.UserWordRecord
+import dev.cheng.keyboard.data.oneHandMode
 import dev.cheng.keyboard.data.settingsStore
+import dev.cheng.keyboard.data.soundProfile
 import dev.cheng.keyboard.data.themeMode
+import dev.cheng.keyboard.data.themeStyle
+import dev.cheng.keyboard.ime.audio.KeySoundKind
+import dev.cheng.keyboard.ime.audio.KeySoundPlayer
 import dev.cheng.keyboard.ime.ui.CheckIcon
 import dev.cheng.keyboard.ime.ui.CycleIcon
 import dev.cheng.keyboard.ime.ui.GridIcon
@@ -107,7 +115,11 @@ import dev.cheng.keyboard.ime.ui.LockIcon
 import dev.cheng.keyboard.ime.ui.PolishIcon
 import dev.cheng.keyboard.ime.ui.SettingsIcon
 import dev.cheng.keyboard.ime.ui.TrashIcon
+import dev.cheng.keyboard.model.OneHandMode
+import dev.cheng.keyboard.model.SoundProfile
 import dev.cheng.keyboard.model.ThemeMode
+import dev.cheng.keyboard.model.ThemeStyle
+import kotlin.math.roundToInt
 import dev.cheng.keyboard.update.InstallCoordinator
 import dev.cheng.keyboard.update.UpdateClient
 import dev.cheng.keyboard.update.UpdateDownload
@@ -212,6 +224,32 @@ private fun Context.tryShowInputMethodPicker(): Boolean = runCatching {
 }.getOrDefault(false)
 
 private fun Secrets.readApiKeySafely(): String = runCatching { get().orEmpty() }.getOrDefault("")
+
+private fun previewHaptic(context: Context, strength: Float) {
+    val vib = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        context.getSystemService(VibratorManager::class.java)?.defaultVibrator
+    } else {
+        @Suppress("DEPRECATION")
+        context.getSystemService(Vibrator::class.java)
+    } ?: return
+    if (!vib.hasVibrator()) return
+    val s = strength.coerceIn(0.2f, 1.5f)
+    runCatching {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+            vib.areAllPrimitivesSupported(VibrationEffect.Composition.PRIMITIVE_LOW_TICK)
+        ) {
+            val scale = (0.50f * s).coerceIn(0.08f, 1.0f)
+            vib.vibrate(
+                VibrationEffect.startComposition()
+                    .addPrimitive(VibrationEffect.Composition.PRIMITIVE_LOW_TICK, scale)
+                    .compose(),
+            )
+        } else if (vib.hasAmplitudeControl()) {
+            val amp = (105 * s).roundToInt().coerceIn(1, 255)
+            vib.vibrate(VibrationEffect.createOneShot(10L, amp))
+        }
+    }
+}
 
 class SettingsActivity : ComponentActivity() {
     private val focusTick = mutableIntStateOf(0)
@@ -603,6 +641,67 @@ private fun AppearanceAndInputSection(
             scope.launch { context.settingsStore.edit { it[PrefKeys.theme] = mode.name } }
         }
 
+        val soundPlayer = remember { KeySoundPlayer(context) }
+        DisposableEffect(soundPlayer) {
+            onDispose { soundPlayer.release() }
+        }
+        val activeStyle = current.themeStyle()
+        val styleOptions = remember {
+            buildList {
+                add(Triple(ThemeStyle.Classic, "经典", Color(0xFF4D8DF7)))
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    add(Triple(ThemeStyle.Dynamic, "动态取色", Color(0xFF6750A4)))
+                }
+                add(Triple(ThemeStyle.Oled, "纯黑 OLED", Color(0xFF000000)))
+                add(Triple(ThemeStyle.WarmPaper, "暖白纸感", Color(0xFFC85A32)))
+                add(Triple(ThemeStyle.Borderless, "极简无框", Color(0xFF64748B)))
+            }
+        }
+        Spacer(Modifier.height(14.dp))
+        Text("主题风格", color = colors.subtle, fontSize = 13.sp, fontWeight = FontWeight.Medium)
+        Spacer(Modifier.height(8.dp))
+        @OptIn(ExperimentalLayoutApi::class)
+        FlowRow(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            styleOptions.forEach { (style, label, swatch) ->
+                val selected = activeStyle == style
+                val chipShape = RoundedCornerShape(10.dp)
+                Row(
+                    Modifier
+                        .clip(chipShape)
+                        .background(if (selected) colors.accentSoft else colors.field)
+                        .border(
+                            width = if (selected) 1.dp else 0.7.dp,
+                            color = if (selected) colors.accent.copy(alpha = 0.65f) else colors.divider,
+                            shape = chipShape,
+                        )
+                        .clickable {
+                            scope.launch { context.settingsStore.edit { it[PrefKeys.themeStyle] = style.name } }
+                        }
+                        .padding(horizontal = 10.dp, vertical = 7.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Box(
+                        Modifier
+                            .size(10.dp)
+                            .clip(CircleShape)
+                            .background(swatch)
+                            .border(0.6.dp, colors.cardBorder, CircleShape),
+                    )
+                    Text(
+                        label,
+                        color = if (selected) colors.accent else colors.text,
+                        fontSize = 12.5.sp,
+                        fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+                    )
+                }
+            }
+        }
+
         val heightScale = (current[PrefKeys.height] ?: 1f).coerceIn(0.8f, 1.25f)
         val percent = (heightScale * 100).toInt()
         Spacer(Modifier.height(16.dp))
@@ -640,14 +739,226 @@ private fun AppearanceAndInputSection(
             ),
         )
 
+        val bottomLift = (current[PrefKeys.bottomLiftDp] ?: 0f).coerceIn(0f, 28f)
+        val liftInt = bottomLift.roundToInt()
+        Spacer(Modifier.height(8.dp))
+        Row(
+            Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text("底部抬高留白", color = colors.subtle, fontSize = 13.sp, fontWeight = FontWeight.Medium)
+            Spacer(Modifier.weight(1f))
+            if (liftInt != 0) {
+                Text(
+                    "重置",
+                    color = colors.subtle,
+                    fontSize = 12.sp,
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(6.dp))
+                        .clickable {
+                            scope.launch { context.settingsStore.edit { it[PrefKeys.bottomLiftDp] = 0f } }
+                        }
+                        .padding(horizontal = 6.dp, vertical = 2.dp),
+                )
+            }
+            StatusBadge("${liftInt}dp", bg = colors.accentSoft, fg = colors.accent)
+        }
+        Slider(
+            value = bottomLift,
+            onValueChange = { value ->
+                scope.launch { context.settingsStore.edit { it[PrefKeys.bottomLiftDp] = value } }
+            },
+            valueRange = 0f..28f,
+            colors = SliderDefaults.colors(
+                thumbColor = colors.accent,
+                activeTrackColor = colors.accent,
+                inactiveTrackColor = colors.field,
+            ),
+        )
+
+        Spacer(Modifier.height(8.dp))
+        Text("单手模式", color = colors.subtle, fontSize = 13.sp, fontWeight = FontWeight.Medium)
+        Spacer(Modifier.height(8.dp))
+        Segment(
+            labels = listOf("关闭", "左手", "右手"),
+            selected = OneHandMode.entries.indexOf(current.oneHandMode()).coerceAtLeast(0),
+            colors = colors,
+        ) { index ->
+            val mode = OneHandMode.entries[index]
+            scope.launch { context.settingsStore.edit { it[PrefKeys.oneHandMode] = mode.name } }
+        }
+
         CardDivider(colors)
         ToggleRow(
+            label = "显示键帽副字符",
+            description = "关闭后隐藏字母右上角的数字与符号角标，键面更清爽",
+            checked = current[PrefKeys.showHints] != false,
+            colors = colors,
+        ) { value ->
+            scope.launch { context.settingsStore.edit { it[PrefKeys.showHints] = value } }
+        }
+        CardDivider(colors)
+        ToggleRow(
+            label = "独立数字行",
+            description = "在字母键盘顶部常驻一排数字键",
+            checked = current[PrefKeys.showNumberRow] == true,
+            colors = colors,
+        ) { value ->
+            scope.launch { context.settingsStore.edit { it[PrefKeys.showNumberRow] = value } }
+        }
+        CardDivider(colors)
+        ToggleRow(
+            label = "按键放大气泡",
+            description = "短按字母键时在指尖上方弹出放大字符气泡",
+            checked = current[PrefKeys.showTapBubble] != false,
+            colors = colors,
+        ) { value ->
+            scope.launch { context.settingsStore.edit { it[PrefKeys.showTapBubble] = value } }
+        }
+
+        CardDivider(colors)
+        val hapticEnabled = current[PrefKeys.haptic] != false
+        ToggleRow(
             label = "按键振动",
-            description = "按下按键、长按选符与滑动光标时提供轻巧触感反馈",
-            checked = current[PrefKeys.haptic] != false,
+            description = "按下按键、退格、长按选符与滑动光标时提供分级触感反馈",
+            checked = hapticEnabled,
             colors = colors,
         ) { value ->
             scope.launch { context.settingsStore.edit { it[PrefKeys.haptic] = value } }
+        }
+        if (hapticEnabled) {
+            val strength = (current[PrefKeys.hapticStrength] ?: 1f).coerceIn(0.2f, 1.5f)
+            val strengthPct = (strength * 100).roundToInt()
+            var lastPreviewMs by remember { mutableStateOf(0L) }
+            Spacer(Modifier.height(6.dp))
+            Row(
+                Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text("振动强度", color = colors.subtle, fontSize = 12.5.sp, fontWeight = FontWeight.Medium)
+                Spacer(Modifier.weight(1f))
+                StatusBadge("$strengthPct%", bg = colors.accentSoft, fg = colors.accent)
+            }
+            Slider(
+                value = strength,
+                onValueChange = { value ->
+                    scope.launch { context.settingsStore.edit { it[PrefKeys.hapticStrength] = value } }
+                    val now = System.currentTimeMillis()
+                    if (now - lastPreviewMs > 95L) {
+                        lastPreviewMs = now
+                        previewHaptic(context, value)
+                    }
+                },
+                valueRange = 0.2f..1.5f,
+                colors = SliderDefaults.colors(
+                    thumbColor = colors.accent,
+                    activeTrackColor = colors.accent,
+                    inactiveTrackColor = colors.field,
+                ),
+            )
+        }
+
+        CardDivider(colors)
+        val soundProfile = current.soundProfile()
+        val soundVolume = (current[PrefKeys.soundVolume] ?: 0.6f).coerceIn(0.1f, 1f)
+        Text("按键音效", color = colors.subtle, fontSize = 13.sp, fontWeight = FontWeight.Medium)
+        Spacer(Modifier.height(8.dp))
+        Segment(
+            labels = listOf("关闭", "清脆", "机械", "静电容"),
+            selected = SoundProfile.entries.indexOf(soundProfile).coerceAtLeast(0),
+            colors = colors,
+        ) { index ->
+            val profile = SoundProfile.entries[index]
+            scope.launch { context.settingsStore.edit { it[PrefKeys.soundProfile] = profile.name } }
+            if (profile != SoundProfile.Off) {
+                soundPlayer.preload(profile)
+                soundPlayer.play(profile, soundVolume, KeySoundKind.Standard, ignoreRingerMode = true)
+            }
+        }
+        if (soundProfile != SoundProfile.Off) {
+            val volPct = (soundVolume * 100).roundToInt()
+            var lastSoundPreviewMs by remember { mutableStateOf(0L) }
+            Spacer(Modifier.height(10.dp))
+            Row(
+                Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text("音效音量", color = colors.subtle, fontSize = 12.5.sp, fontWeight = FontWeight.Medium)
+                Spacer(Modifier.weight(1f))
+                StatusBadge("$volPct%", bg = colors.accentSoft, fg = colors.accent)
+            }
+            Slider(
+                value = soundVolume,
+                onValueChange = { value ->
+                    scope.launch { context.settingsStore.edit { it[PrefKeys.soundVolume] = value } }
+                    val now = System.currentTimeMillis()
+                    if (now - lastSoundPreviewMs > 120L) {
+                        lastSoundPreviewMs = now
+                        soundPlayer.play(soundProfile, value, KeySoundKind.Standard, ignoreRingerMode = true)
+                    }
+                },
+                valueRange = 0.1f..1f,
+                colors = SliderDefaults.colors(
+                    thumbColor = colors.accent,
+                    activeTrackColor = colors.accent,
+                    inactiveTrackColor = colors.field,
+                ),
+            )
+        }
+
+        val longPressMs = (current[PrefKeys.longPressMs] ?: 350).coerceIn(220, 500)
+        Spacer(Modifier.height(12.dp))
+        Row(
+            Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text("长按触发延时", color = colors.subtle, fontSize = 13.sp, fontWeight = FontWeight.Medium)
+            Spacer(Modifier.weight(1f))
+            if (longPressMs != 350) {
+                Text(
+                    "重置",
+                    color = colors.subtle,
+                    fontSize = 12.sp,
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(6.dp))
+                        .clickable {
+                            scope.launch { context.settingsStore.edit { it[PrefKeys.longPressMs] = 350 } }
+                        }
+                        .padding(horizontal = 6.dp, vertical = 2.dp),
+                )
+            }
+            StatusBadge("${longPressMs}ms", bg = colors.accentSoft, fg = colors.accent)
+        }
+        Slider(
+            value = longPressMs.toFloat(),
+            onValueChange = { value ->
+                scope.launch { context.settingsStore.edit { it[PrefKeys.longPressMs] = value.roundToInt() } }
+            },
+            valueRange = 220f..500f,
+            colors = SliderDefaults.colors(
+                thumbColor = colors.accent,
+                activeTrackColor = colors.accent,
+                inactiveTrackColor = colors.field,
+            ),
+        )
+
+        CardDivider(colors)
+        ToggleRow(
+            label = "滑行输入",
+            description = "在字母键盘上连续滑动输入英文单词或拼音",
+            checked = current[PrefKeys.glideTyping] != false,
+            colors = colors,
+        ) { value ->
+            scope.launch { context.settingsStore.edit { it[PrefKeys.glideTyping] = value } }
+        }
+        CardDivider(colors)
+        ToggleRow(
+            label = "英文双击空格补句号",
+            description = "英文单词后连续两次按空格自动插入句号与空格",
+            checked = current[PrefKeys.doubleSpacePeriod] != false,
+            colors = colors,
+        ) { value ->
+            scope.launch { context.settingsStore.edit { it[PrefKeys.doubleSpacePeriod] = value } }
         }
         CardDivider(colors)
         ToggleRow(
