@@ -2329,7 +2329,10 @@ class KeyboardController(
                 openedBinary = binary
                 val disabled = runCatching {
                     val prefs = context.settingsStore.data.first()
-                    DictPackStore.disabledSet(prefs[PrefKeys.disabledPacks])
+                    HotPackUpdater.effectiveDisabledPacks(
+                        prefs[PrefKeys.hotPackAutoUpdate],
+                        prefs[PrefKeys.disabledPacks],
+                    )
                 }.getOrDefault(emptySet())
                 val packs = DictPackStore.loadAll(context, syllables)
                 val packRows = DictPackStore.enabledRows(packs, disabled)

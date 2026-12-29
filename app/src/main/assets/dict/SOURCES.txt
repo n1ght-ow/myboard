@@ -29,3 +29,8 @@ English lexicon
 Derived from FrequencyWords content/2018/en/en_50k.txt
 Upstream: https://github.com/hermitdave/FrequencyWords
 License: MIT
+
+Built-in offline dictionary packs (dict/packs/*.tsv)
+- finance.tsv, legal.tsv, medical.tsv, names.tsv, office.tsv, tech.tsv: curated + 雾凇拼音/THUOCL
+- sports.tsv: curated international sports athletes, clubs, franchises, and tournaments (tools/build_sports_pack.py)
+- Online hot-word pack (sub_hot_live.tsv): default-enabled silent subscription fetched from GitHub Releases (hot-pack-latest)

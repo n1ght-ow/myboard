@@ -167,7 +167,8 @@ class DictPackTest {
             ids += pack.id
             totalRows += pack.rows.size
         }
-        assertTrue(ids.containsAll(setOf("hot", "names", "office", "tech", "medical", "legal", "finance")))
+        assertTrue(ids.containsAll(setOf("sports", "names", "office", "tech", "medical", "legal", "finance")))
+        assertFalse("built-in hot pack should be removed", ids.contains("hot"))
         assertTrue("built-in packs should add substantial coverage, got $totalRows", totalRows in 7_000..14_000)
     }
 
@@ -241,11 +242,65 @@ class DictPackTest {
                     validSyllables = syllables,
                 ).pack
             }
-        val rows = packs.filter { it.id == "hot" || it.id == "names" }.flatMap { it.rows }
-        val decoder = PinyinDecoder(setOf("nei", "juan", "zhang", "wei")).apply {
+        val rows = packs.filter { it.id == "sports" || it.id == "names" }.flatMap { it.rows }
+        val decoder = PinyinDecoder(syllables).apply {
             lexicon = CompositeLexicon(MemoryLexicon(emptyList()), rows)
         }
-        assertEquals("内卷", decoder.decode("neijuan", fuzzy = false).candidates.first().text)
         assertEquals("张伟", decoder.decode("zhangwei", fuzzy = false).candidates.first().text)
+        assertEquals("姆巴佩", decoder.decode("mubapei", fuzzy = false).candidates.first().text)
+        assertEquals("哈兰德", decoder.decode("halande", fuzzy = false).candidates.first().text)
+        assertEquals("约基奇", decoder.decode("yuejiqi", fuzzy = false).candidates.first().text)
+        assertEquals("皇马", decoder.decode("huangma", fuzzy = false).candidates.first().text)
+        assertEquals("欧冠", decoder.decode("ouguan", fuzzy = false).candidates.first().text)
+    }
+
+    @Test
+    fun sportsPackDecodesInternationalStarsClubsAndEvents() {
+        val env = LexiconTestEnv.shared
+        val dict = resolveAssets()
+        val packs = File(dict, "packs").listFiles { file -> file.isFile && file.name.endsWith(".tsv") }!!
+            .mapNotNull { file ->
+                DictPackCodec.parse(
+                    file.readText(StandardCharsets.UTF_8),
+                    file.name.removeSuffix(".tsv"),
+                    builtin = true,
+                    validSyllables = env.syllables,
+                ).pack
+            }
+        val rows = packs.flatMap { it.rows }
+        val decoder = PinyinDecoder(env.syllables).apply {
+            lexicon = CompositeLexicon(env.lexicon, rows)
+            latin = env.latin
+            lm = env.lm
+        }
+        val expectedTop3 = listOf(
+            "mubapei" to "姆巴佩",
+            "halande" to "哈兰德",
+            "weinixiusi" to "维尼修斯",
+            "yamaer" to "亚马尔",
+            "huangma" to "皇马",
+            "ouguan" to "欧冠",
+            "bairen" to "拜仁",
+            "yuejiqi" to "约基奇",
+            "dongqiqi" to "东契奇",
+            "zimuge" to "字母哥",
+            "wenbanyama" to "文班亚马",
+            "kaierteren" to "凯尔特人",
+            "deyuekeweiqi" to "德约科维奇",
+            "aerkalasi" to "阿尔卡拉斯",
+            "zhengqinwen" to "郑钦文",
+            "damanguan" to "大满贯",
+            "weisitapan" to "维斯塔潘",
+            "lekelaier" to "勒克莱尔",
+            "piyasiteli" to "皮亚斯特里",
+            "aoshaliwen" to "奥沙利文",
+            "sunyingsha" to "孙颖莎",
+            "panzhanle" to "潘展乐",
+            "quanhongchan" to "全红婵",
+        )
+        for ((raw, expected) in expectedTop3) {
+            val top3 = decoder.decode(raw, fuzzy = false).candidates.take(3).map { it.text }
+            assertTrue("Expected $expected in Top3 for '$raw', got $top3", expected in top3)
+        }
     }
 }

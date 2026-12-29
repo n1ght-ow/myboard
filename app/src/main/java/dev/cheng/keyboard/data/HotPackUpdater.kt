@@ -35,7 +35,26 @@ sealed interface HotPackSyncResult {
 object HotPackUpdater {
     const val OFFICIAL_MANIFEST_URL =
         "https://github.com/n1ght-ow/myboard/releases/download/hot-pack-latest/packs-manifest.json"
+    const val DEFAULT_AUTO_UPDATE = true
     const val AUTO_CHECK_INTERVAL_MS = 24L * 60L * 60L * 1000L
+    const val INITIAL_RETRY_INTERVAL_MS = 15L * 60L * 1000L
+
+    fun isPackEnabled(autoUpdatePref: Boolean?, disabledPacksRaw: String?): Boolean {
+        val autoEnabled = autoUpdatePref ?: DEFAULT_AUTO_UPDATE
+        return autoEnabled && (DictPackStore.SUBSCRIBED_HOT_PACK_ID !in DictPackStore.disabledSet(disabledPacksRaw))
+    }
+
+    fun effectiveDisabledPacks(autoUpdatePref: Boolean?, disabledPacksRaw: String?): Set<String> {
+        val disabled = DictPackStore.disabledSet(disabledPacksRaw)
+        return if (isPackEnabled(autoUpdatePref, disabledPacksRaw)) {
+            disabled
+        } else {
+            disabled + DictPackStore.SUBSCRIBED_HOT_PACK_ID
+        }
+    }
+
+    fun checkIntervalMs(hasLocalFile: Boolean): Long =
+        if (hasLocalFile) AUTO_CHECK_INTERVAL_MS else INITIAL_RETRY_INTERVAL_MS
 
     fun parseManifest(jsonText: String, targetId: String = DictPackStore.SUBSCRIBED_HOT_PACK_ID): HotPackManifestEntry? {
         return runCatching {
@@ -82,16 +101,18 @@ object HotPackUpdater {
     suspend fun checkAndUpdate(context: Context, force: Boolean = false): HotPackSyncResult {
         val prefs = runCatching { context.settingsStore.data.first() }.getOrNull()
             ?: return HotPackSyncResult.Failed("读取设置失败")
-        val autoUpdate = prefs[PrefKeys.hotPackAutoUpdate] ?: false
+        val autoUpdate = prefs[PrefKeys.hotPackAutoUpdate] ?: DEFAULT_AUTO_UPDATE
         val wifiOnly = prefs[PrefKeys.hotPackWifiOnly] ?: true
         val customUrl = prefs[PrefKeys.hotPackCustomUrl].orEmpty().trim()
         val localVersion = prefs[PrefKeys.hotPackVersion] ?: 0
         val lastCheckMs = prefs[PrefKeys.hotPackLastCheckMs] ?: 0L
         val now = System.currentTimeMillis()
+        val localFile = DictPackStore.subscribedPackFile(context, DictPackStore.SUBSCRIBED_HOT_PACK_ID)
 
         if (!force) {
             if (!autoUpdate) return HotPackSyncResult.Skipped("自动更新未开启")
-            if (now - lastCheckMs < AUTO_CHECK_INTERVAL_MS) return HotPackSyncResult.Skipped("未到检查间隔")
+            val interval = checkIntervalMs(localFile.isFile)
+            if (now - lastCheckMs < interval) return HotPackSyncResult.Skipped("未到检查间隔")
             if (wifiOnly && !isOnUnmeteredWifi(context)) return HotPackSyncResult.Skipped("当前非 Wi-Fi 网络")
         }
 
@@ -106,7 +127,6 @@ object HotPackUpdater {
             return HotPackSyncResult.Failed("订阅地址必须使用 HTTPS")
         }
 
-        val localFile = DictPackStore.subscribedPackFile(context, DictPackStore.SUBSCRIBED_HOT_PACK_ID)
         val isDirectTsv = sourceUrl.substringBefore('?').endsWith(".tsv", ignoreCase = true)
 
         val (entry, rawTsv) = if (isDirectTsv) {
@@ -151,6 +171,9 @@ object HotPackUpdater {
             context.settingsStore.edit { values ->
                 val disabled = DictPackStore.disabledSet(values[PrefKeys.disabledPacks]) - pack.id
                 values[PrefKeys.disabledPacks] = DictPackStore.encodeDisabled(disabled)
+                if (force) {
+                    values[PrefKeys.hotPackAutoUpdate] = true
+                }
                 values[PrefKeys.hotPackVersion] = nextVersion
                 values[PrefKeys.hotPackUpdatedAt] = nextUpdatedAt
                 values[PrefKeys.lexiconEpoch] = (values[PrefKeys.lexiconEpoch] ?: 0L) + 1L

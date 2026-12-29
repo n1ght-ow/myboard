@@ -140,6 +140,19 @@ class FrozenEvalTest {
         return rows to files.size
     }
 
+    private fun loadSimulatedOnlineHotPackRows(syllables: Set<String>): List<LexRow> {
+        val hotFile = listOf(File("extended-packs/hot.tsv"), File("../extended-packs/hot.tsv"))
+            .firstOrNull { it.isFile }
+            ?: error("Simulated online hot pack not found (extended-packs/hot.tsv)")
+        val parsed = DictPackCodec.parse(
+            text = hotFile.readText(StandardCharsets.UTF_8),
+            fallbackId = "sub_hot_live",
+            builtin = false,
+            validSyllables = syllables,
+        )
+        return parsed.pack?.rows ?: error("Invalid hot pack ${hotFile.name}: ${parsed.error}")
+    }
+
     private fun pct(count: Int, total: Int): String =
         if (total <= 0) "0.0%" else String.format(Locale.ROOT, "%.1f%%", count * 100.0 / total)
 
@@ -165,7 +178,9 @@ class FrozenEvalTest {
         val env = LexiconTestEnv.shared
         val cases = loadCases()
         val (packRows, packFiles) = loadBuiltInPackRows(env.syllables)
-        val composite = CompositeLexicon(env.lexicon, packRows)
+        // Simulate default-enabled online hot-word pack for the offline JVM evaluation of 热词 cases.
+        val onlineHotRows = loadSimulatedOnlineHotPackRows(env.syllables)
+        val composite = CompositeLexicon(env.lexicon, packRows + onlineHotRows)
         val counting = CountingLexicon(composite)
         val decoder = PinyinDecoder(env.syllables).also {
             it.lexicon = counting
@@ -264,7 +279,7 @@ class FrozenEvalTest {
         reportLines += ""
         reportLines += "- Evaluation set: `app/src/test/resources/eval/frozen_eval.tsv` (v1)"
         reportLines += "- Decoder: `PinyinDecoder` (fuzzy=false) + `BinaryLM` + `LatinDecoder` + `CompositeLexicon`"
-        reportLines += "- Enabled packs: $packFiles built-in packs, ${composite.extraRows.size} rows"
+        reportLines += "- Enabled packs: $packFiles built-in packs (${packRows.size} rows) + online hot pack (${onlineHotRows.size} rows)"
         reportLines += "- Lexicon rows: base $baseRows + pack ${composite.extraRows.size} = ${baseRows + composite.extraRows.size}"
         reportLines += "- Cases: $total across ${domains.size} domains"
         reportLines += ""
@@ -409,7 +424,7 @@ class FrozenEvalTest {
         assertTrue("Heap delta regressed: ${heapDeltaBytes / 1024.0 / 1024.0}MB", heapDeltaBytes <= 64L * 1024 * 1024)
         assertTrue("Pack asset budget exceeded: $packAssetBytes", packAssetBytes <= 512L * 1024)
         assertTrue("Bundled dictionary asset budget exceeded: $dictAssetBytes", dictAssetBytes <= 48L * 1024 * 1024)
-        assertTrue("Built-in pack rows too small: ${composite.extraRows.size}", composite.extraRows.size >= 9_000)
+        assertTrue("Built-in pack rows too small: ${packRows.size}", packRows.size >= 9_000)
         assertTrue("Expected 7 built-in packs, got $packFiles", packFiles == 7)
         assertEquals("User word cap drifted", 2_000, UserLearningPolicy.MAX_WORDS)
         assertEquals("User evidence cap drifted", 40, UserLearningPolicy.MAX_EVIDENCE)

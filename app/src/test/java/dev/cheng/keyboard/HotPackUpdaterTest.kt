@@ -65,4 +65,23 @@ class HotPackUpdaterTest {
         assertFalse(DictPackStore.isSubscribedPack("hot"))
         assertFalse(DictPackStore.isSubscribedPack("user_my_pack"))
     }
+
+    @Test
+    fun onlineHotPackDefaultsOnAndHonorsDisableState() {
+        assertTrue(HotPackUpdater.DEFAULT_AUTO_UPDATE)
+        assertTrue(HotPackUpdater.isPackEnabled(null, null))
+        assertTrue(HotPackUpdater.isPackEnabled(true, ""))
+        assertFalse(HotPackUpdater.isPackEnabled(false, null))
+        assertFalse(HotPackUpdater.isPackEnabled(true, DictPackStore.SUBSCRIBED_HOT_PACK_ID))
+        assertTrue(
+            DictPackStore.SUBSCRIBED_HOT_PACK_ID in HotPackUpdater.effectiveDisabledPacks(false, null),
+        )
+        assertFalse(
+            DictPackStore.SUBSCRIBED_HOT_PACK_ID in HotPackUpdater.effectiveDisabledPacks(null, null),
+        )
+        assertTrue(
+            HotPackUpdater.checkIntervalMs(hasLocalFile = false) <
+                HotPackUpdater.checkIntervalMs(hasLocalFile = true),
+        )
+    }
 }

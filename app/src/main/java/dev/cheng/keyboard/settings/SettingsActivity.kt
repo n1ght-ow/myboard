@@ -1626,15 +1626,18 @@ private fun DictPacksCard(
     val prefs by context.settingsStore.data.collectAsState(initial = null)
     val disabledRaw = prefs?.get(PrefKeys.disabledPacks).orEmpty()
     val disabled = remember(disabledRaw) { DictPackStore.disabledSet(disabledRaw) }
-    val hotAutoUpdate = prefs?.get(PrefKeys.hotPackAutoUpdate) ?: false
+    val hotEnabled = HotPackUpdater.isPackEnabled(prefs?.get(PrefKeys.hotPackAutoUpdate), disabledRaw)
     val hotWifiOnly = prefs?.get(PrefKeys.hotPackWifiOnly) ?: true
     val hotVersion = prefs?.get(PrefKeys.hotPackVersion) ?: 0
     val hotUpdatedAt = prefs?.get(PrefKeys.hotPackUpdatedAt).orEmpty()
     val hotCustomUrl = prefs?.get(PrefKeys.hotPackCustomUrl).orEmpty()
     var packs by remember { mutableStateOf<List<DictPack>>(emptyList()) }
+    val subscribedHotPack = remember(packs) { packs.firstOrNull { it.id == DictPackStore.SUBSCRIBED_HOT_PACK_ID } }
+    val listPacks = remember(packs) { packs.filterNot { it.id == DictPackStore.SUBSCRIBED_HOT_PACK_ID } }
     var loaded by remember { mutableStateOf(false) }
     var refreshKey by remember { mutableIntStateOf(0) }
     var syncingHot by remember { mutableStateOf(false) }
+    var autoSyncTried by remember { mutableStateOf(false) }
     var showCustomUrl by remember { mutableStateOf(false) }
     var customUrlDraft by remember(hotCustomUrl) { mutableStateOf(hotCustomUrl) }
     var message by remember { mutableStateOf<String?>(null) }
@@ -1679,6 +1682,13 @@ private fun DictPacksCard(
         loaded = true
     }
 
+    LaunchedEffect(loaded, hotEnabled, subscribedHotPack == null) {
+        if (loaded && hotEnabled && subscribedHotPack == null && !syncingHot && !autoSyncTried) {
+            autoSyncTried = true
+            triggerHotSync(force = false)
+        }
+    }
+
     val importer = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
         failure = null
@@ -1718,7 +1728,7 @@ private fun DictPacksCard(
     SettingsCard(colors) {
         CardHeader(
             title = "词库与热词",
-            subtitle = "离线场景词包，可启用或停用；支持导入本地 TSV 词包（单包不超过 ${DictPackCodec.MAX_FILE_CHARS / 1024} KB，官方扩展包位于仓库 extended-packs 目录）。",
+            subtitle = "在线热词默认每日自动更新；下方为离线场景词包，可按需开关或导入本地 TSV 词包（单包不超过 ${DictPackCodec.MAX_FILE_CHARS / 1024} KB）。",
             colors = colors,
         ) {
             GridIcon(colors.accent, Modifier.size(18.dp))
@@ -1743,24 +1753,48 @@ private fun DictPacksCard(
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
                         Text("在线热词包", color = colors.text, fontSize = 14.5.sp, fontWeight = FontWeight.Medium)
-                        StatusBadge("自动更新", colors.accentSoft, colors.accent)
+                        if (hotEnabled) {
+                            StatusBadge("自动更新", colors.accentSoft, colors.accent)
+                        } else {
+                            StatusBadge("已停用", colors.field, colors.subtle)
+                        }
                     }
-                    val sub = if (hotVersion > 0) {
-                        val datePart = hotUpdatedAt.take(10).takeIf { it.isNotBlank() }?.let { " · $it" }.orEmpty()
-                        "当前版本 v$hotVersion$datePart · 每 24 小时静默检查"
-                    } else {
-                        "开启后每日自动从官方 GitHub Releases 同步最新热词"
+                    val sub = when {
+                        !hotEnabled -> "已停用 · 开启后自动同步网络热词与流行语"
+                        subscribedHotPack != null -> {
+                            val datePart = hotUpdatedAt.take(10).takeIf { it.isNotBlank() }?.let { " · $it" }.orEmpty()
+                            val ver = if (hotVersion > 0) hotVersion else subscribedHotPack.version
+                            "已同步 ${subscribedHotPack.rows.size} 词 · v$ver$datePart · 每 24 小时静默更新"
+                        }
+                        else -> "已开启 · 联网后自动下载最新热词，也可点击下方立即更新"
                     }
                     Text(sub, color = colors.subtle, fontSize = 12.sp, lineHeight = 17.sp)
                 }
                 Switch(
-                    checked = hotAutoUpdate,
+                    checked = hotEnabled,
                     onCheckedChange = { next ->
+                        failure = null
+                        message = null
                         scope.launch {
-                            runCatching {
-                                context.settingsStore.edit { it[PrefKeys.hotPackAutoUpdate] = next }
+                            val saved = runCatching {
+                                context.settingsStore.edit { values ->
+                                    values[PrefKeys.hotPackAutoUpdate] = next
+                                    val current = DictPackStore.disabledSet(values[PrefKeys.disabledPacks])
+                                    val updated = if (next) {
+                                        current - DictPackStore.SUBSCRIBED_HOT_PACK_ID
+                                    } else {
+                                        current + DictPackStore.SUBSCRIBED_HOT_PACK_ID
+                                    }
+                                    values[PrefKeys.disabledPacks] = DictPackStore.encodeDisabled(updated)
+                                    values[PrefKeys.lexiconEpoch] = (values[PrefKeys.lexiconEpoch] ?: 0L) + 1L
+                                }
+                            }.isSuccess
+                            if (saved) {
+                                message = if (next) "已启用在线热词包" else "已停用在线热词包"
+                            } else {
+                                failure = "保存在线热词状态失败，请稍后重试。"
                             }
-                            if (next && hotVersion == 0) {
+                            if (next && subscribedHotPack == null) {
                                 triggerHotSync(force = true)
                             }
                         }
@@ -1829,7 +1863,7 @@ private fun DictPacksCard(
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Text(
-                "共 ${packs.size} 个词包 · 已启用 ${packs.count { it.id !in disabled }} 个",
+                "共 ${listPacks.size} 个离线词包 · 已启用 ${listPacks.count { it.id !in disabled }} 个",
                 color = colors.subtle,
                 fontSize = 12.5.sp,
                 modifier = Modifier.weight(1f),
@@ -1843,11 +1877,11 @@ private fun DictPacksCard(
         Spacer(Modifier.height(8.dp))
         if (!loaded) {
             StatusNote("正在读取词包…", colors.subtle)
-        } else if (packs.isEmpty()) {
-            StatusNote("暂无可用词包。", colors.subtle)
+        } else if (listPacks.isEmpty()) {
+            StatusNote("暂无可用离线词包。", colors.subtle)
         } else {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                for (pack in packs) {
+                for (pack in listPacks) {
                     val enabled = pack.id !in disabled
                     Column(
                         Modifier

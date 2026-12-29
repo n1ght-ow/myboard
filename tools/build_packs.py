@@ -1170,17 +1170,19 @@ def main() -> None:
 
     # Write built-in assets and official extended packs.
     for name, (builtin_rows, extended_rows) in output_rows.items():
-        bid, bname, bdesc = BUILTIN_NAMES[name]
-        heads = seed_data[name][1]
-        write_pack(
-            ASSET_PACKS / f"{name}.tsv",
-            bid,
-            heads.get("name", bname),
-            bdesc,
-            2,
-            "内置离线词包（人工整理 + 雾凇拼音/THUOCL 扩展）",
-            builtin_rows,
-        )
+        if name != "hot":
+            # Built-in hot.tsv is replaced by the online auto-updating sub_hot_live pack.
+            bid, bname, bdesc = BUILTIN_NAMES[name]
+            heads = seed_data[name][1]
+            write_pack(
+                ASSET_PACKS / f"{name}.tsv",
+                bid,
+                heads.get("name", bname),
+                bdesc,
+                2,
+                "内置离线词包（人工整理 + 雾凇拼音/THUOCL 扩展）",
+                builtin_rows,
+            )
         eid, ename, edesc = EXTENDED_NAMES[name]
         write_pack(
             EXTENDED_PACKS / f"{name}.tsv",
