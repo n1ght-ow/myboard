@@ -80,6 +80,7 @@ internal fun CandidateStrip(
     val preedit = state.engine.preedit.ifBlank { raw }
     val rawCursor = state.engine.rawCursor
     val lastPartial = state.engine.partialSegments.lastOrNull()
+        ?.takeIf { state.engine.partialText.endsWith(it.text) }
     val toolbarHeight = with(LocalDensity.current) {
         maxOf(ToolbarHeight, 14.sp.toDp() + 20.sp.toDp() + 10.dp)
     }

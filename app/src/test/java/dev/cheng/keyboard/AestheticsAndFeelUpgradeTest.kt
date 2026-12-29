@@ -337,4 +337,37 @@ class AestheticsAndFeelUpgradeTest {
         assertEquals(36f, computeTopCornerRadiusDp(bottomCornerDp = 48f, landscape = false), 0.01f)
         assertEquals(16f, computeTopCornerRadiusDp(bottomCornerDp = 8f, landscape = false), 0.01f)
     }
+
+    @Test
+    fun finishingPartialChinesePickClearsPartialSegmentsForAssociationMode() {
+        val engine = InputEngine(LatinDecoder())
+        val start = EngineState(
+            language = Language.Chinese,
+            raw = "woshinibaba",
+            preedit = "wo'shi'ni'ba'ba",
+            candidates = listOf(Candidate("我", "wo", 1000, consumed = 2)),
+        )
+        val firstPick = engine.reduce(start, EngineAct.Pick(0), EnterKind.Done)
+        assertEquals("shinibaba", firstPick.state.raw)
+        assertEquals("我", firstPick.state.partialText)
+        assertEquals(1, firstPick.state.partialSegments.size)
+
+        val remainingState = firstPick.state.copy(
+            candidates = listOf(Candidate("是你爸爸", "shi ni ba ba", 1000, consumed = 9)),
+        )
+        val finalPick = engine.reduce(remainingState, EngineAct.Pick(0), EnterKind.Done)
+        assertEquals("", finalPick.state.raw)
+        assertTrue(finalPick.state.associating)
+        assertEquals("", finalPick.state.partialText)
+        assertTrue(finalPick.state.partialSegments.isEmpty())
+        assertEquals(-1, finalPick.state.rawCursor)
+
+        val withAssoc = finalPick.state.copy(
+            candidates = listOf(Candidate("的", "de", 1000), Candidate("妈妈", "ma ma", 900)),
+        )
+        val dismiss = engine.reduce(withAssoc, EngineAct.Backspace, EnterKind.Done)
+        assertFalse(dismiss.state.associating)
+        assertTrue(dismiss.state.candidates.isEmpty())
+        assertTrue(dismiss.cmds.isEmpty())
+    }
 }
