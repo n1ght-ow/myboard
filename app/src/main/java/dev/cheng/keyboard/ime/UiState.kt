@@ -11,7 +11,6 @@ import dev.cheng.keyboard.ime.gesture.TapPreview
 import dev.cheng.keyboard.model.EnterKind
 import dev.cheng.keyboard.model.GlidePoint
 import dev.cheng.keyboard.model.OneHandMode
-import dev.cheng.keyboard.model.SoundProfile
 import dev.cheng.keyboard.model.ThemeMode
 import dev.cheng.keyboard.model.ThemeStyle
 
@@ -46,8 +45,6 @@ data class UiState(
     val oneHandMode: OneHandMode = OneHandMode.Off,
     val haptic: Boolean = true,
     val hapticStrength: Float = 1f,
-    val soundProfile: SoundProfile = SoundProfile.Off,
-    val soundVolume: Float = 0.6f,
     val longPressMs: Int = 350,
     val doubleSpacePeriod: Boolean = true,
     val glideTyping: Boolean = true,
@@ -65,6 +62,7 @@ data class UiState(
     val askAnswer: String = "",
     val askReason: String = "",
     val askAttached: String? = null,
+    val hasAskSource: Boolean = false,
     val askThinking: Boolean = false,
     val busy: Boolean = false,
     val resultText: String = "",

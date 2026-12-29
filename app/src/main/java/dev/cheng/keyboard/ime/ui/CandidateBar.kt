@@ -19,6 +19,7 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
@@ -72,6 +73,8 @@ internal fun CandidateStrip(
     controller: KeyboardController,
     typingSuggestionScrollKeyOf: (String, String, List<TypingSuggestion>) -> Any,
     typingSuggestionChip: @Composable (TypingSuggestion) -> Unit,
+    startPad: Dp = 8.dp,
+    endPad: Dp = 8.dp,
 ) {
     val raw = state.engine.raw
     val preedit = state.engine.preedit.ifBlank { raw }
@@ -80,10 +83,10 @@ internal fun CandidateStrip(
     val toolbarHeight = with(LocalDensity.current) {
         maxOf(ToolbarHeight, 14.sp.toDp() + 20.sp.toDp() + 10.dp)
     }
-    Column(Modifier.fillMaxWidth().height(toolbarHeight).padding(horizontal = 8.dp)) {
+    Column(Modifier.fillMaxWidth().height(toolbarHeight).padding(start = startPad, end = endPad)) {
         if (preedit.isNotEmpty() || lastPartial != null) {
             Row(
-                Modifier.fillMaxWidth().padding(start = 4.dp, top = 2.dp),
+                Modifier.fillMaxWidth().padding(start = 6.dp, top = 3.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
@@ -170,15 +173,14 @@ internal fun CandidateStrip(
                 Box(
                     Modifier
                         .padding(start = 4.dp)
-                        .size(width = 34.dp, height = 30.dp)
-                        .clip(RoundedCornerShape(10.dp))
+                        .size(30.dp)
+                        .clip(CircleShape)
                         .background(if (state.expanded) palette.accentSoft else palette.funcKey.copy(alpha = 0.7f))
                         .semantics {
                             contentDescription = if (state.expanded) "收起候选词" else "展开候选词"
                             role = Role.Button
                         }
-                        .clickable(onClick = controller::toggleExpanded)
-                        .padding(horizontal = 6.dp),
+                        .clickable(onClick = controller::toggleExpanded),
                     contentAlignment = Alignment.Center,
                 ) {
                     DismissIcon(
@@ -290,7 +292,13 @@ internal fun CandidateChip(state: UiState, palette: Palette, controller: Keyboar
 }
 
 @Composable
-internal fun CandidateGrid(state: UiState, palette: Palette, controller: KeyboardController, keyHeight: Dp) {
+internal fun CandidateGrid(
+    state: UiState,
+    palette: Palette,
+    controller: KeyboardController,
+    keyHeight: Dp,
+    panelHeight: Dp = keyHeight * 4 + 30.dp,
+) {
     var filter by remember(state.engine.raw, state.engine.associating) { mutableStateOf(CandidateFilter.All) }
     var selectedSyllable by remember(state.engine.raw, state.engine.associating) { mutableStateOf<String?>(null) }
 
@@ -325,7 +333,7 @@ internal fun CandidateGrid(state: UiState, palette: Palette, controller: Keyboar
     Column(
         Modifier
             .fillMaxWidth()
-            .height(keyHeight * 4 + 30.dp)
+            .height(panelHeight)
             .padding(horizontal = 6.dp, vertical = 4.dp),
     ) {
         if (showFilterBar) {

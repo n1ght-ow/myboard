@@ -42,6 +42,7 @@ data class EngineState(
     val literalContext: Boolean = false,
     val symbolReturnPage: KeyboardPage = KeyboardPage.Letters,
     val doubleSpacePeriod: Boolean = true,
+    val glideComposed: Boolean = false,
 )
 
 fun normalizeSmartDigitPunctuation(
@@ -184,6 +185,7 @@ class InputEngine(private val latin: LatinDecoder) {
                     touchHints = emptyList(),
                     touchSamples = emptyList(),
                     literalContext = false,
+                    glideComposed = false,
                 ),
                 listOf(Cmd.ClearInput),
             )
@@ -253,6 +255,7 @@ class InputEngine(private val latin: LatinDecoder) {
                         undoAutocorrect = null,
                         touchHints = nextHints,
                         touchSamples = nextSamples,
+                        glideComposed = false,
                     ),
                     listOf(Cmd.Compose(raw)),
                     pending = Pending.Pinyin,
@@ -305,6 +308,7 @@ class InputEngine(private val latin: LatinDecoder) {
                 verbatimFirst = keepVerbatim,
                 touchHints = nextHints,
                 touchSamples = nextSamples,
+                glideComposed = false,
             ),
             listOf(Cmd.Compose(raw)),
         )
@@ -620,6 +624,21 @@ class InputEngine(private val latin: LatinDecoder) {
                     listOf(Cmd.DeleteOne),
                 )
             }
+            if (state.associating && state.candidates.isNotEmpty()) {
+                return EngineStep(
+                    state.copy(
+                        associating = false,
+                        candidates = emptyList(),
+                        preedit = "",
+                        autoSpace = false,
+                        undoAutocorrect = null,
+                        verbatimFirst = false,
+                        touchHints = emptyList(),
+                        touchSamples = emptyList(),
+                    ),
+                    emptyList(),
+                )
+            }
             return EngineStep(
                 state.copy(
                     associating = false,
@@ -635,6 +654,24 @@ class InputEngine(private val latin: LatinDecoder) {
                     touchSamples = emptyList(),
                 ),
                 listOf(Cmd.DeleteOne),
+            )
+        }
+        if (state.glideComposed && state.raw.isNotEmpty()) {
+            return EngineStep(
+                state.copy(
+                    raw = "",
+                    preedit = "",
+                    rawCursor = -1,
+                    candidates = emptyList(),
+                    associating = false,
+                    autoSpace = false,
+                    undoAutocorrect = null,
+                    verbatimFirst = false,
+                    touchHints = emptyList(),
+                    touchSamples = emptyList(),
+                    glideComposed = false,
+                ),
+                listOf(Cmd.ClearCompose),
             )
         }
         val inMiddle = state.language == Language.Chinese && state.rawCursor in 0 until state.raw.length
@@ -1266,6 +1303,7 @@ class InputEngine(private val latin: LatinDecoder) {
                 verbatimFirst = false,
                 touchHints = emptyList(),
                 touchSamples = emptyList(),
+                glideComposed = true,
             ),
             cmds,
         )
@@ -1287,6 +1325,7 @@ class InputEngine(private val latin: LatinDecoder) {
                 verbatimFirst = false,
                 touchHints = emptyList(),
                 touchSamples = emptyList(),
+                glideComposed = true,
             ),
             pending.second + Cmd.Compose(py),
             pending = Pending.Pinyin,

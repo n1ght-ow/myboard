@@ -12,10 +12,6 @@
     public static **[] values();
     public static ** valueOf(java.lang.String);
 }
--keepclassmembers enum dev.cheng.keyboard.model.SoundProfile {
-    public static **[] values();
-    public static ** valueOf(java.lang.String);
-}
 -keepclassmembers enum dev.cheng.keyboard.model.OneHandMode {
     public static **[] values();
     public static ** valueOf(java.lang.String);

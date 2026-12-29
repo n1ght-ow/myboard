@@ -26,9 +26,7 @@ enum class KeyKind {
 
 enum class ThemeMode { System, Dark, Light }
 
-enum class ThemeStyle { Classic, Dynamic, Oled, WarmPaper, Borderless }
-
-enum class SoundProfile { Off, Crisp, Mechanical, Topre }
+enum class ThemeStyle { Classic, Dynamic, Oled, WarmPaper, Borderless, Gray }
 
 enum class OneHandMode { Off, Left, Right }
 

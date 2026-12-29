@@ -30,6 +30,9 @@ class PinyinDecoder(syllables: Set<String>) {
     @Volatile
     var lm: BinaryLM = BinaryLM.Empty
 
+    @Volatile
+    var glideVocab: List<Pair<String, Int>> = emptyList()
+
     fun allSyllables(): List<String> = syllableList
 
     fun hasExactLexiconWord(letters: String): Boolean = lexicon.exact(letters, 1).isNotEmpty()

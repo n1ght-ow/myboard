@@ -188,34 +188,46 @@ fun KeyboardRoot(
     val configuration = LocalConfiguration.current
     val keyHeight = keyHeight(configuration.screenWidthDp, configuration.smallestScreenWidthDp, configuration.orientation, state.heightScale)
     val navPad = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-    val bottomPad = if (navPad > 0.dp) navPad else displayBottomPad(context, density)
+    val bottomPad = resolveBottomDockPad(context, density, navPad)
     val liftPad = state.bottomLiftDp.coerceIn(0f, 28f).dp
+    val panelHeight = if (state.showNumberRow) keyHeight * 4.78f + 40.dp else keyHeight * 4 + 30.dp
     val landscape = configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
     val oneHand = if (landscape) OneHandMode.Off else state.oneHandMode
+    val (topStartRadius, topEndRadius) = resolveTopCornerRadii(context, density, landscape)
+    val topShape = RoundedCornerShape(topStart = topStartRadius, topEnd = topEndRadius)
+    val toolbarStartPad = (topStartRadius * 0.45f).coerceIn(10.dp, 18.dp)
+    val toolbarEndPad = (topEndRadius * 0.45f).coerceIn(10.dp, 18.dp)
     Column(
         Modifier
             .fillMaxWidth()
-            .background(palette.board)
-            .padding(bottom = bottomPad + 4.dp + liftPad),
+            .background(palette.board, topShape)
+            .padding(bottom = bottomPad + liftPad),
     ) {
-        Box(Modifier.fillMaxWidth().height(0.6.dp).background(palette.divider))
         val boardContent: @Composable (Modifier) -> Unit = { mod ->
             Column(mod) {
-                Toolbar(state, palette, controller, inlineSuggestions, onDismissInlineSuggestions)
-                if (state.menu || state.overlay != Overlay.None) {
-                    val panelScroll = rememberScrollState()
-                    LaunchedEffect(state.menu, state.overlay) { panelScroll.scrollTo(0) }
-                    Column(Modifier.weight(1f, fill = false).verticalScroll(panelScroll)) {
-                        if (state.menu) MenuPanel(state, palette, controller)
-                        when (val overlay = state.overlay) {
-                            Overlay.None -> Unit
-                            Overlay.Ask -> AskPanel(state, palette, controller)
-                            Overlay.NeedKey -> NeedKeyPanel(state, palette, controller)
-                            is Overlay.Result -> ResultPanel(overlay.kind, state, palette, controller)
-                        }
-                    }
+                Toolbar(
+                    state = state,
+                    palette = palette,
+                    controller = controller,
+                    inlineSuggestions = inlineSuggestions,
+                    onDismissInlineSuggestions = onDismissInlineSuggestions,
+                    startPad = toolbarStartPad,
+                    endPad = toolbarEndPad,
+                )
+                when {
+                    state.menu -> ClipboardPanel(state, palette, controller, panelHeight)
+                    state.overlay == Overlay.Ask -> AskPanel(state, palette, controller, panelHeight)
+                    state.overlay == Overlay.NeedKey -> NeedKeyPanel(state, palette, controller, panelHeight)
+                    state.overlay is Overlay.Result -> ResultPanel(
+                        (state.overlay as Overlay.Result).kind,
+                        state,
+                        palette,
+                        controller,
+                        panelHeight,
+                    )
+                    else -> KeyArea(state, palette, controller, keyHeight, panelHeight)
                 }
-                KeyArea(state, palette, controller, keyHeight)
+                BottomFunctionBar(state, palette, controller)
             }
         }
         if (oneHand == OneHandMode.Off) {
@@ -303,16 +315,82 @@ private fun OneHandSideRail(
     }
 }
 
-private fun displayBottomPad(context: android.content.Context, density: androidx.compose.ui.unit.Density): Dp {
-    if (android.os.Build.VERSION.SDK_INT < 30) return 24.dp
-    val px = runCatching {
+internal fun computeTopCornerRadiusDp(
+    bottomCornerDp: Float,
+    landscape: Boolean,
+): Float {
+    val fallback = if (landscape) 16f else 22f
+    val raw = if (bottomCornerDp > 0f) bottomCornerDp else fallback
+    return if (landscape) raw.coerceIn(12f, 24f) else raw.coerceIn(16f, 36f)
+}
+
+private fun resolveTopCornerRadii(
+    context: android.content.Context,
+    density: androidx.compose.ui.unit.Density,
+    landscape: Boolean,
+): Pair<Dp, Dp> {
+    if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.S) {
+        val fallback = computeTopCornerRadiusDp(0f, landscape).dp
+        return fallback to fallback
+    }
+    var leftDp = 0f
+    var rightDp = 0f
+    runCatching {
         val manager = context.getSystemService(android.view.WindowManager::class.java)
         val insets = manager.currentWindowMetrics.windowInsets
-        val navigation = insets.getInsetsIgnoringVisibility(android.view.WindowInsets.Type.navigationBars()).bottom
-        val gesture = insets.getInsetsIgnoringVisibility(android.view.WindowInsets.Type.mandatorySystemGestures()).bottom
-        maxOf(navigation, gesture)
-    }.getOrDefault(0)
-    return if (px > 0) with(density) { px.toDp() } else 24.dp
+        val leftPx = insets.getRoundedCorner(android.view.RoundedCorner.POSITION_BOTTOM_LEFT)?.radius ?: 0
+        val rightPx = insets.getRoundedCorner(android.view.RoundedCorner.POSITION_BOTTOM_RIGHT)?.radius ?: 0
+        with(density) {
+            leftDp = leftPx.toDp().value
+            rightDp = rightPx.toDp().value
+        }
+    }
+    return computeTopCornerRadiusDp(leftDp, landscape).dp to computeTopCornerRadiusDp(rightDp, landscape).dp
+}
+
+internal fun computeBottomDockPadDp(
+    tappableBottomDp: Float,
+    visibleNavBottomDp: Float,
+    composeNavBottomDp: Float,
+): Float {
+    val tappable = tappableBottomDp.coerceAtLeast(0f)
+    val effectiveNav = maxOf(
+        visibleNavBottomDp.coerceAtLeast(0f),
+        composeNavBottomDp.coerceAtLeast(0f),
+    )
+    return when {
+        // 3-button / 2-button nav bar: clear the full system bar height.
+        tappable > 0f -> maxOf(effectiveNav, tappable)
+        // Defensive fallback for OEM ROMs reporting 3-button bar via navigationBars only.
+        effectiveNav >= 36f -> effectiveNav
+        // Gesture navigation with visible pill: buttons sit on left & right while the pill is centered.
+        effectiveNav > 0f -> effectiveNav.coerceIn(4f, 6f)
+        // Full-screen gesture mode with hidden indicator bar: tight, clean edge margin.
+        else -> 4f
+    }
+}
+
+private fun resolveBottomDockPad(
+    context: android.content.Context,
+    density: androidx.compose.ui.unit.Density,
+    composeNavPad: Dp,
+): Dp {
+    if (android.os.Build.VERSION.SDK_INT < 30) {
+        return computeBottomDockPadDp(0f, 0f, composeNavPad.value).dp
+    }
+    var tappableDp = 0f
+    var visibleNavDp = 0f
+    runCatching {
+        val manager = context.getSystemService(android.view.WindowManager::class.java)
+        val insets = manager.currentWindowMetrics.windowInsets
+        val tappablePx = insets.getInsets(android.view.WindowInsets.Type.tappableElement()).bottom
+        val navPx = insets.getInsets(android.view.WindowInsets.Type.navigationBars()).bottom
+        with(density) {
+            tappableDp = tappablePx.toDp().value
+            visibleNavDp = navPx.toDp().value
+        }
+    }
+    return computeBottomDockPadDp(tappableDp, visibleNavDp, composeNavPad.value).dp
 }
 
 internal val ToolbarHeight = 46.dp
@@ -337,6 +415,8 @@ private fun Toolbar(
     controller: KeyboardController,
     inlineSuggestions: List<View> = emptyList(),
     onDismissInlineSuggestions: () -> Unit = {},
+    startPad: Dp = 8.dp,
+    endPad: Dp = 8.dp,
 ) {
     val composing = state.engine.raw.isNotEmpty() || state.engine.candidates.isNotEmpty()
     val mode = when {
@@ -357,11 +437,31 @@ private fun Toolbar(
                 controller = controller,
                 typingSuggestionScrollKeyOf = ::typingSuggestionScrollKey,
                 typingSuggestionChip = { suggestion -> TypingSuggestionChip(suggestion, palette, controller) },
+                startPad = startPad,
+                endPad = endPad,
             )
-            ToolbarMode.Autofill -> InlineAutofillRow(inlineSuggestions, palette, controller, onDismissInlineSuggestions)
-            ToolbarMode.Suggestions -> TypingSuggestionFunctionRow(state.typingSuggestions, palette, controller)
-            ToolbarMode.Function -> FunctionRow(state, palette, controller)
+            ToolbarMode.Autofill -> InlineAutofillRow(inlineSuggestions, palette, controller, onDismissInlineSuggestions, startPad, endPad)
+            ToolbarMode.Suggestions -> TypingSuggestionFunctionRow(state.typingSuggestions, palette, controller, startPad, endPad)
+            ToolbarMode.Function -> FunctionRow(state, palette, controller, startPad, endPad)
         }
+    }
+}
+
+@Composable
+private fun HideKeyboardButton(palette: Palette, onClick: () -> Unit) {
+    Box(
+        Modifier
+            .padding(top = 2.dp)
+            .size(32.dp)
+            .clip(CircleShape)
+            .semantics {
+                contentDescription = "收起键盘"
+                role = Role.Button
+            }
+            .clickable(onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        HideKeyboardIcon(palette.icon.copy(alpha = 0.72f), Modifier.size(19.dp))
     }
 }
 
@@ -370,13 +470,15 @@ private fun TypingSuggestionFunctionRow(
     suggestions: List<TypingSuggestion>,
     palette: Palette,
     controller: KeyboardController,
+    startPad: Dp = 8.dp,
+    endPad: Dp = 8.dp,
 ) {
     val suggestionScroll = rememberScrollState()
     LaunchedEffect(typingSuggestionScrollKey("", "", suggestions)) {
         suggestionScroll.scrollTo(0)
     }
     Row(
-        Modifier.fillMaxWidth().height(ToolbarHeight).padding(horizontal = 6.dp),
+        Modifier.fillMaxWidth().height(ToolbarHeight).padding(start = startPad, end = endPad),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Row(
@@ -391,9 +493,7 @@ private fun TypingSuggestionFunctionRow(
                 TypingSuggestionChip(suggestion, palette, controller)
             }
         }
-        ToolButton(palette, label = "收起键盘", onClick = controller::dismiss) {
-            HideKeyboardIcon(palette.subtle, Modifier.size(20.dp))
-        }
+        HideKeyboardButton(palette, controller::dismiss)
     }
 }
 
@@ -496,9 +596,11 @@ private fun InlineAutofillRow(
     palette: Palette,
     controller: KeyboardController,
     onDismiss: () -> Unit,
+    startPad: Dp = 8.dp,
+    endPad: Dp = 8.dp,
 ) {
     Row(
-        Modifier.fillMaxWidth().height(ToolbarHeight).padding(horizontal = 6.dp),
+        Modifier.fillMaxWidth().height(ToolbarHeight).padding(start = startPad, end = endPad),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         ToolButton(palette, label = "关闭自动填充建议", onClick = onDismiss) {
@@ -524,40 +626,24 @@ private fun InlineAutofillRow(
                 }
             }
         }
-        ToolButton(palette, label = "收起键盘", onClick = controller::dismiss) {
-            HideKeyboardIcon(palette.subtle, Modifier.size(20.dp))
-        }
+        HideKeyboardButton(palette, controller::dismiss)
     }
 }
 
 @Composable
-private fun FunctionRow(state: UiState, palette: Palette, controller: KeyboardController) {
-    val aiEnabled = !state.engine.password
-    val clipboardEnabled = aiEnabled && !state.engine.noLearn
+private fun FunctionRow(
+    state: UiState,
+    palette: Palette,
+    controller: KeyboardController,
+    startPad: Dp = 8.dp,
+    endPad: Dp = 8.dp,
+) {
+    val clipboardEnabled = !state.engine.password && !state.engine.noLearn
     val freshClip = state.freshClip?.takeIf { clipboardEnabled }
-    val emojiActive = state.engine.page == KeyboardPage.Emoji
     Row(
-        Modifier.fillMaxWidth().height(ToolbarHeight).padding(horizontal = 6.dp),
+        Modifier.fillMaxWidth().height(ToolbarHeight).padding(start = startPad, end = endPad),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        ToolButton(
-            palette,
-            label = "剪贴板",
-            active = state.menu,
-            showActiveBackground = false,
-            onClick = controller::toggleMenu,
-        ) {
-            ClipboardIcon(if (state.menu) palette.accent else palette.icon, Modifier.size(20.dp))
-        }
-        ToolButton(
-            palette,
-            label = "表情",
-            active = emojiActive,
-            compact = true,
-            onClick = controller::toggleEmojiPage,
-        ) {
-            EmojiIcon(if (emojiActive) palette.accent else palette.icon, Modifier.size(19.dp))
-        }
         Box(
             Modifier.weight(1f).padding(horizontal = 4.dp),
             contentAlignment = Alignment.CenterStart,
@@ -642,35 +728,122 @@ private fun FunctionRow(state: UiState, palette: Palette, controller: KeyboardCo
                 }
             }
         }
-        Row(
-            Modifier
-                .alpha(if (aiEnabled) 1f else 0.38f)
-                .padding(horizontal = 2.dp, vertical = 2.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            val askActive = state.overlay == Overlay.Ask
-            val translateActive = (state.overlay as? Overlay.Result)?.kind == ResultKind.Translate
-            val polishActive = (state.overlay as? Overlay.Result)?.kind == ResultKind.Polish
-            ToolButton(palette, label = "AI 询问", enabled = aiEnabled, active = askActive, compact = true, onClick = controller::ask) {
-                AskIcon(if (askActive) palette.accent else palette.icon, Modifier.size(18.dp))
+        HideKeyboardButton(palette, controller::dismiss)
+    }
+}
+
+@Composable
+private fun BottomFunctionBar(state: UiState, palette: Palette, controller: KeyboardController) {
+    val aiEnabled = !state.engine.password
+    val emojiActive = state.engine.page == KeyboardPage.Emoji && !state.menu && state.overlay == Overlay.None
+    val askActive = state.overlay == Overlay.Ask
+    val translateActive = (state.overlay as? Overlay.Result)?.kind == ResultKind.Translate
+    val polishActive = (state.overlay as? Overlay.Result)?.kind == ResultKind.Polish
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .height(36.dp)
+            .padding(top = 4.dp, start = 8.dp, end = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+        DockCapsule {
+            DockActionButton(
+                palette = palette,
+                label = "剪贴板",
+                active = state.menu,
+                onClick = controller::toggleMenu,
+            ) { tint ->
+                ClipboardIcon(tint, Modifier.size(19.5.dp))
             }
-            ToolButton(
-                palette,
+            DockActionButton(
+                palette = palette,
+                label = "表情",
+                active = emojiActive,
+                onClick = controller::toggleEmojiPage,
+            ) { tint ->
+                EmojiIcon(tint, Modifier.size(19.5.dp))
+            }
+        }
+        DockCapsule(enabled = aiEnabled) {
+            DockActionButton(
+                palette = palette,
+                label = "AI 询问",
+                enabled = aiEnabled,
+                active = askActive,
+                onClick = controller::ask,
+            ) { tint ->
+                AskIcon(tint, Modifier.size(19.5.dp))
+            }
+            DockActionButton(
+                palette = palette,
                 label = "翻译",
                 enabled = aiEnabled,
                 active = translateActive,
-                compact = true,
                 onClick = controller::translate,
-            ) {
-                TranslateIcon(if (translateActive) palette.accent else palette.icon, Modifier.size(18.dp))
+            ) { tint ->
+                TranslateIcon(tint, Modifier.size(19.5.dp))
             }
-            ToolButton(palette, label = "润色", enabled = aiEnabled, active = polishActive, compact = true, onClick = controller::polish) {
-                PolishIcon(if (polishActive) palette.accent else palette.icon, Modifier.size(18.dp))
+            DockActionButton(
+                palette = palette,
+                label = "润色",
+                enabled = aiEnabled,
+                active = polishActive,
+                onClick = controller::polish,
+            ) { tint ->
+                PolishIcon(tint, Modifier.size(19.5.dp))
             }
         }
-        ToolButton(palette, label = "收起键盘", onClick = controller::dismiss) {
-            HideKeyboardIcon(palette.subtle, Modifier.size(20.dp))
-        }
+    }
+}
+
+@Composable
+private fun DockCapsule(
+    enabled: Boolean = true,
+    content: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit,
+) {
+    Row(
+        Modifier.alpha(if (enabled) 1f else 0.38f),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        content = content,
+    )
+}
+
+@Composable
+private fun DockActionButton(
+    palette: Palette,
+    label: String,
+    enabled: Boolean = true,
+    active: Boolean = false,
+    onClick: () -> Unit,
+    icon: @Composable (Color) -> Unit,
+) {
+    val bgColor by animateColorAsState(
+        targetValue = if (active) palette.accentSoft else Color.Transparent,
+        animationSpec = tween(durationMillis = 140, easing = FastOutSlowInEasing),
+        label = "dockBtnBg",
+    )
+    val tintColor by animateColorAsState(
+        targetValue = if (active) palette.accent else palette.label,
+        animationSpec = tween(durationMillis = 140, easing = FastOutSlowInEasing),
+        label = "dockBtnTint",
+    )
+    Box(
+        Modifier
+            .height(30.dp)
+            .width(40.dp)
+            .clip(CircleShape)
+            .background(bgColor)
+            .semantics {
+                contentDescription = label
+                role = Role.Button
+                stateDescription = if (active) "已打开" else "未打开"
+            }
+            .clickable(enabled = enabled, onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        icon(tintColor)
     }
 }
 
@@ -709,17 +882,23 @@ private fun MenuPanel(state: UiState, palette: Palette, controller: KeyboardCont
 }
 
 @Composable
-private fun KeyArea(state: UiState, palette: Palette, controller: KeyboardController, keyHeight: Dp) {
+private fun KeyArea(
+    state: UiState,
+    palette: Palette,
+    controller: KeyboardController,
+    keyHeight: Dp,
+    panelHeight: Dp = keyHeight * 4 + 30.dp,
+) {
     if (state.engine.page == KeyboardPage.Symbols) {
-        SymbolPad(state, palette, controller, keyHeight)
+        SymbolPad(state, palette, controller, keyHeight, panelHeight)
         return
     }
     if (state.engine.page == KeyboardPage.Emoji) {
-        EmojiPad(state, palette, controller, keyHeight)
+        EmojiPad(state, palette, controller, keyHeight, panelHeight)
         return
     }
     if (state.expanded && state.engine.candidates.isNotEmpty()) {
-        CandidateGrid(state, palette, controller, keyHeight)
+        CandidateGrid(state, palette, controller, keyHeight, panelHeight)
         return
     }
     val orientation = LocalConfiguration.current.orientation
@@ -807,11 +986,15 @@ private fun KeyArea(state: UiState, palette: Palette, controller: KeyboardContro
                     }
                 },
         ) {
-            placement.keys.forEach { key ->
-                KeyCap(key, state, palette, keyHeight, controller) {
-                    val time = SystemClock.uptimeMillis()
-                    controller.onDown(key.model, key.x + key.w / 2, key.y + key.h / 2, time)
-                    controller.onUp(time + 1)
+            key(state.engine.page, showNumberRow) {
+                placement.keys.forEach { placed ->
+                    key(placed.model.id) {
+                        KeyCap(placed, state, palette, keyHeight, controller) {
+                            val time = SystemClock.uptimeMillis()
+                            controller.onDown(placed.model, placed.x + placed.w / 2, placed.y + placed.h / 2, time)
+                            controller.onUp(time + 1)
+                        }
+                    }
                 }
             }
             TouchOverlays(
@@ -883,26 +1066,38 @@ private fun TouchOverlays(
 @Composable
 private fun GlideTrailOverlay(points: List<GlidePoint>, accent: Color) {
     Canvas(Modifier.fillMaxSize().zIndex(1.5f)) {
-        if (points.size < 2) return@Canvas
-        val path = Path().apply {
-            moveTo(points.first().x, points.first().y)
-            for (i in 1 until points.size - 1) {
-                val midX = (points[i].x + points[i + 1].x) * 0.5f
-                val midY = (points[i].y + points[i + 1].y) * 0.5f
-                quadraticTo(points[i].x, points[i].y, midX, midY)
-            }
-            lineTo(points.last().x, points.last().y)
+        val count = points.size
+        if (count < 2) return@Canvas
+        val lastIndex = (count - 1).coerceAtLeast(1)
+        val minW = 1.5.dp.toPx()
+        val maxW = 6.dp.toPx()
+        val glowExtra = 7.dp.toPx()
+        for (i in 0 until lastIndex) {
+            val t = (i + 1).toFloat() / lastIndex
+            val p0 = Offset(points[i].x, points[i].y)
+            val p1 = Offset(points[i + 1].x, points[i + 1].y)
+            val strokeW = minW + (maxW - minW) * t
+            drawLine(
+                color = accent.copy(alpha = 0.04f + 0.18f * t),
+                start = p0,
+                end = p1,
+                strokeWidth = strokeW + glowExtra * t,
+                cap = StrokeCap.Round,
+            )
         }
-        drawPath(
-            path = path,
-            color = accent.copy(alpha = 0.24f),
-            style = Stroke(width = 11.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round),
-        )
-        drawPath(
-            path = path,
-            color = accent.copy(alpha = 0.85f),
-            style = Stroke(width = 4.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round),
-        )
+        for (i in 0 until lastIndex) {
+            val t = (i + 1).toFloat() / lastIndex
+            val p0 = Offset(points[i].x, points[i].y)
+            val p1 = Offset(points[i + 1].x, points[i + 1].y)
+            val strokeW = minW + (maxW - minW) * t
+            drawLine(
+                color = accent.copy(alpha = 0.08f + 0.77f * t * t),
+                start = p0,
+                end = p1,
+                strokeWidth = strokeW,
+                cap = StrokeCap.Round,
+            )
+        }
     }
 }
 
@@ -1005,37 +1200,21 @@ private fun KeyCap(
     )
     val keyWidth = with(density) { key.w.toDp() }
     val actualKeyHeight = with(density) { key.h.toDp() }
-    val showShadow = !palette.borderless && !pressed
-    val showTopHighlight = !palette.borderless && !pressed && !key.model.accent
+    val activeBorderColor = when {
+        shiftActive && state.engine.shift == ShiftState.Caps -> palette.accent.copy(alpha = 0.55f)
+        spaceSlidingNow -> palette.accent.copy(alpha = 0.65f)
+        else -> null
+    }
     val surfaceModifier = Modifier
-        .padding(top = if (pressed && !palette.borderless) 1.dp else 0.dp)
-        .clip(corner)
-        .background(if (showShadow) palette.keyShadow else Color.Transparent)
-        .padding(bottom = if (showShadow) 1.2.dp else 0.dp)
         .clip(corner)
         .background(fill)
-        .border(
-            width = 0.5.dp,
-            color = when {
-                shiftActive && state.engine.shift == ShiftState.Caps -> palette.accent.copy(alpha = 0.45f)
-                spaceSlidingNow -> palette.accent.copy(alpha = 0.65f)
-                else -> palette.keyBorder
+        .then(
+            if (activeBorderColor != null) {
+                Modifier.border(width = 0.8.dp, color = activeBorderColor, shape = corner)
+            } else {
+                Modifier
             },
-            shape = corner,
         )
-        .drawWithContent {
-            drawContent()
-            if (showTopHighlight && palette.keyTopHighlight.alpha > 0f) {
-                val inset = 7.dp.toPx().coerceAtMost(size.width * 0.2f)
-                drawLine(
-                    color = palette.keyTopHighlight,
-                    start = Offset(inset, 0.8.dp.toPx()),
-                    end = Offset(size.width - inset, 0.8.dp.toPx()),
-                    strokeWidth = 0.7.dp.toPx(),
-                    cap = StrokeCap.Round,
-                )
-            }
-        }
     Box(
         Modifier
             .offset { IntOffset(key.x.toInt(), key.y.toInt()) }
@@ -1525,14 +1704,14 @@ private fun rememberBlinkingCursorVisible(resetKey: Any?, active: Boolean): Bool
 }
 
 @Composable
-private fun AskPanel(state: UiState, palette: Palette, controller: KeyboardController) {
-    Column(Modifier.sheet(palette)) {
+private fun AskPanel(state: UiState, palette: Palette, controller: KeyboardController, panelHeight: Dp) {
+    Column(Modifier.sheet(palette, panelHeight)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             AskIcon(palette.accent, Modifier.size(16.dp))
             Text(
                 "AI 询问",
                 color = palette.label,
-                fontSize = 14.5.sp,
+                fontSize = 15.sp,
                 fontWeight = FontWeight.SemiBold,
                 modifier = Modifier.padding(start = 6.dp),
             )
@@ -1557,7 +1736,7 @@ private fun AskPanel(state: UiState, palette: Palette, controller: KeyboardContr
             Box(
                 Modifier
                     .padding(start = 6.dp)
-                    .size(24.dp)
+                    .size(26.dp)
                     .clip(CircleShape)
                     .clickable(onClick = controller::closeOverlay),
                 contentAlignment = Alignment.Center,
@@ -1565,208 +1744,125 @@ private fun AskPanel(state: UiState, palette: Palette, controller: KeyboardContr
                 CloseIcon(palette.subtle, Modifier.size(13.dp))
             }
         }
-        val pending = if (state.engine.raw.isEmpty()) "" else state.engine.preedit.ifBlank { state.engine.raw }
-        val attached = state.askAttached
-        if (attached != null) {
-            Row(
-                Modifier
-                    .padding(top = 5.dp)
-                    .clip(RoundedCornerShape(8.dp))
-                    .background(palette.board)
-                    .clickable(onClick = controller::clearAttach)
-                    .padding(horizontal = 8.dp, vertical = 4.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
-                Text(
-                    "附带：${attached.replace('\n', ' ').take(34)}",
-                    color = palette.subtle,
-                    fontSize = 11.5.sp,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f, fill = false),
-                )
-                CloseIcon(palette.subtle, Modifier.size(11.dp))
-            }
+        val question = state.askAttached?.takeIf { it.isNotBlank() }
+        if (question != null) {
+            Text(
+                "问题：${question.replace('\n', ' ')}",
+                color = palette.subtle,
+                fontSize = 12.sp,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(top = 5.dp),
+            )
         }
-        if (state.askAnswer.isBlank() && !state.busy) {
-            Row(
-                Modifier
-                    .padding(top = 5.dp)
-                    .horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(5.dp),
-            ) {
-                defaultAskPresets.forEach { preset ->
-                    val chipShape = RoundedCornerShape(8.dp)
-                    Text(
-                        preset.label,
-                        color = palette.subtle,
-                        fontSize = 11.5.sp,
-                        maxLines = 1,
-                        modifier = Modifier
-                            .clip(chipShape)
-                            .background(palette.board.copy(alpha = 0.72f))
-                            .border(0.6.dp, palette.divider, chipShape)
-                            .clickable { controller.applyAskPreset(preset) }
-                            .padding(horizontal = 8.dp, vertical = 3.dp),
-                    )
-                }
-            }
-        }
-        val safeCursor = snapDraftCursor(state.askDraft, state.askCursor)
-        val showCursor = rememberBlinkingCursorVisible(
-            resetKey = Triple(state.askDraft, safeCursor, pending),
-            active = !state.busy,
-        )
-        val draftScroll = rememberScrollState()
-        LaunchedEffect(state.askDraft, safeCursor, pending) {
-            if (state.askAnswer.isBlank()) {
-                draftScroll.scrollTo(draftScroll.maxValue)
-            }
-        }
-        Column(
+        Box(
             Modifier
                 .padding(top = 6.dp)
                 .fillMaxWidth()
-                .heightIn(min = 34.dp, max = 104.dp)
+                .weight(1f)
                 .clip(RoundedCornerShape(10.dp))
                 .background(palette.board.copy(alpha = 0.72f))
-                .padding(horizontal = 10.dp, vertical = 7.dp)
-                .verticalScroll(draftScroll),
+                .padding(horizontal = 11.dp, vertical = 9.dp),
         ) {
-            if (state.askDraft.isEmpty() && pending.isEmpty()) {
-                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterStart) {
-                    if (showCursor) {
-                        Box(
-                            Modifier
-                                .size(width = 2.dp, height = 18.dp)
-                                .clip(RoundedCornerShape(1.dp))
-                                .background(palette.accent),
+            if (question == null && !state.busy && state.askAnswer.isBlank()) {
+                Column(
+                    Modifier.fillMaxSize(),
+                    verticalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterVertically),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    Text(
+                        "请先在输入框输入问题，再点击下方 AI 询问",
+                        color = palette.subtle,
+                        fontSize = 13.5.sp,
+                        textAlign = TextAlign.Center,
+                    )
+                    if (!state.clip.isNullOrBlank() && !state.engine.noLearn) {
+                        ActionText(
+                            label = "询问剪贴板内容",
+                            palette = palette,
+                            onClick = controller::askClipboard,
+                            primary = true,
                         )
                     }
-                    Text(
-                        "输入问题，按回车发送…",
-                        color = palette.subtle,
-                        fontSize = 14.sp,
-                        modifier = Modifier.padding(start = 3.dp),
-                    )
                 }
             } else {
-                val annotated = remember(state.askDraft, safeCursor, pending, palette.label, palette.accent) {
-                    buildAnnotatedString {
-                        withStyle(SpanStyle(color = palette.label)) {
-                            append(state.askDraft.substring(0, safeCursor))
-                        }
-                        if (pending.isNotEmpty()) {
-                            withStyle(
-                                SpanStyle(
-                                    color = palette.accent,
-                                    textDecoration = TextDecoration.Underline,
-                                ),
-                            ) {
-                                append(pending)
-                            }
-                        }
-                        withStyle(SpanStyle(color = palette.label)) {
-                            append(state.askDraft.substring(safeCursor))
+                Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+                    if (state.askReason.isNotBlank()) {
+                        Text(
+                            state.askReason,
+                            color = palette.subtle,
+                            fontSize = 11.5.sp,
+                            lineHeight = 16.sp,
+                            modifier = Modifier.padding(bottom = 6.dp),
+                        )
+                    }
+                    when {
+                        state.askAnswer.isNotBlank() -> Text(
+                            state.askAnswer,
+                            color = palette.label,
+                            fontSize = 14.5.sp,
+                            lineHeight = 21.sp,
+                        )
+                        state.busy -> Text(
+                            "正在思考并生成回答…",
+                            color = palette.subtle,
+                            fontSize = 14.sp,
+                        )
+                        else -> state.note?.let {
+                            Text(it, color = palette.subtle, fontSize = 14.sp)
                         }
                     }
                 }
-                val caretOffset = (safeCursor + pending.length).coerceIn(0, annotated.length)
-                var layoutResult by remember { mutableStateOf<TextLayoutResult?>(null) }
-                Text(
-                    text = annotated,
-                    fontSize = 14.5.sp,
-                    lineHeight = 20.sp,
-                    onTextLayout = { layoutResult = it },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .drawWithContent {
-                            drawContent()
-                            val layout = layoutResult
-                            if (showCursor && layout != null) {
-                                val rect = layout.getCursorRect(caretOffset)
-                                val strokeW = 2.dp.toPx()
-                                val inset = 1.dp.toPx()
-                                val x = rect.left.coerceIn(strokeW * 0.5f, (size.width - strokeW * 0.5f).coerceAtLeast(strokeW * 0.5f))
-                                val top = rect.top + inset
-                                val bottom = (rect.bottom - inset).coerceAtLeast(top + 1f)
-                                drawLine(
-                                    color = palette.accent,
-                                    start = Offset(x, top),
-                                    end = Offset(x, bottom),
-                                    strokeWidth = strokeW,
-                                    cap = StrokeCap.Round,
-                                )
-                            }
-                        }
-                        .pointerInput(state.askDraft, pending) {
-                            detectTapGestures { offset ->
-                                if (pending.isEmpty()) {
-                                    layoutResult?.getOffsetForPosition(offset)?.let(controller::setAskCursor)
-                                }
-                            }
-                        },
-                )
-            }
-            if (state.askReason.isNotBlank()) {
-                Text(
-                    state.askReason,
-                    color = palette.subtle,
-                    fontSize = 11.5.sp,
-                    lineHeight = 16.sp,
-                    modifier = Modifier.padding(top = 5.dp),
-                )
-            }
-            if (state.askAnswer.isNotBlank()) {
-                Text(
-                    state.askAnswer,
-                    color = palette.label,
-                    fontSize = 14.5.sp,
-                    lineHeight = 20.sp,
-                    modifier = Modifier.padding(top = 5.dp),
-                )
             }
         }
-        state.note?.let {
-            Text(it, color = palette.accent, fontSize = 12.sp, modifier = Modifier.padding(top = 4.dp))
-        }
-        Row(
-            Modifier
-                .padding(top = 8.dp)
-                .horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            val askPrimaryLabel = when {
-                state.busy -> "生成中"
-                state.askAnswer.isNotBlank() || state.note != null -> "重试"
-                else -> "发送"
+        if (question != null || state.askAnswer.isNotBlank()) {
+            state.note?.let {
+                Text(it, color = palette.accent, fontSize = 12.sp, modifier = Modifier.padding(top = 4.dp))
             }
-            ActionText(askPrimaryLabel, palette, controller::sendAsk, primary = true)
-            ActionText("粘贴", palette, controller::pasteIntoDraft)
-            ActionText("插入", palette, controller::insertResult)
-            ActionText("复制", palette, controller::copyResult)
-            ActionText("关闭", palette, controller::closeOverlay)
+            Row(
+                Modifier
+                    .padding(top = 8.dp)
+                    .horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                if (state.hasAskSource) {
+                    ActionText("替换", palette, controller::replaceResult, primary = true, enabled = state.askAnswer.isNotBlank())
+                }
+                ActionText("插入", palette, controller::insertResult, primary = !state.hasAskSource, enabled = state.askAnswer.isNotBlank())
+                ActionText("复制", palette, controller::copyResult, enabled = state.askAnswer.isNotBlank())
+                if (state.hasAskSource) {
+                    ActionText("清空原问题", palette, controller::clearAskQuestion)
+                }
+                ActionText("重试", palette, controller::retryAsk, enabled = !state.busy && question != null)
+                ActionText("关闭", palette, controller::closeOverlay)
+            }
+        } else {
+            Row(
+                Modifier.padding(top = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                ActionText("关闭", palette, controller::closeOverlay)
+            }
         }
     }
 }
 
 @Composable
-private fun NeedKeyPanel(state: UiState, palette: Palette, controller: KeyboardController) {
-    Column(Modifier.sheet(palette)) {
+private fun NeedKeyPanel(state: UiState, palette: Palette, controller: KeyboardController, panelHeight: Dp) {
+    Column(Modifier.sheet(palette, panelHeight)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             KeyIcon(palette.accent, Modifier.size(16.dp))
             Text(
                 "DeepSeek 密钥",
                 color = palette.label,
-                fontSize = 14.5.sp,
+                fontSize = 15.sp,
                 fontWeight = FontWeight.SemiBold,
                 modifier = Modifier.padding(start = 6.dp),
             )
             Spacer(Modifier.weight(1f))
             Box(
                 Modifier
-                    .size(24.dp)
+                    .size(26.dp)
                     .clip(CircleShape)
                     .clickable(onClick = controller::closeOverlay),
                 contentAlignment = Alignment.Center,
@@ -1774,88 +1870,48 @@ private fun NeedKeyPanel(state: UiState, palette: Palette, controller: KeyboardC
                 CloseIcon(palette.subtle, Modifier.size(13.dp))
             }
         }
-        val showKeyCursor = rememberBlinkingCursorVisible(resetKey = state.keyDraft, active = true)
-        Box(
-            Modifier
-                .padding(top = 7.dp)
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(10.dp))
-                .background(palette.board)
-                .border(0.8.dp, palette.divider, RoundedCornerShape(10.dp))
-                .padding(horizontal = 11.dp, vertical = 9.dp),
+        Column(
+            Modifier.weight(1f).fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
+            horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            if (state.keyDraft.isBlank()) {
-                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterStart) {
-                    if (showKeyCursor) {
-                        Box(
-                            Modifier
-                                .size(width = 2.dp, height = 18.dp)
-                                .clip(RoundedCornerShape(1.dp))
-                                .background(palette.accent),
-                        )
-                    }
-                    Text(
-                        "用下方键盘输入或粘贴 sk-…",
-                        color = palette.subtle,
-                        fontSize = 14.sp,
-                        modifier = Modifier.padding(start = 3.dp),
-                    )
-                }
-            } else {
-                val masked = "•".repeat(state.keyDraft.length)
-                var keyLayout by remember { mutableStateOf<TextLayoutResult?>(null) }
-                Text(
-                    masked,
-                    color = palette.label,
-                    fontSize = 14.sp,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                    onTextLayout = { keyLayout = it },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .drawWithContent {
-                            drawContent()
-                            val layout = keyLayout
-                            if (showKeyCursor && layout != null) {
-                                val rect = layout.getCursorRect(masked.length)
-                                val strokeW = 2.dp.toPx()
-                                val inset = 1.dp.toPx()
-                                val x = rect.left.coerceIn(strokeW * 0.5f, (size.width - strokeW * 0.5f).coerceAtLeast(strokeW * 0.5f))
-                                val top = rect.top + inset
-                                val bottom = (rect.bottom - inset).coerceAtLeast(top + 1f)
-                                drawLine(
-                                    color = palette.accent,
-                                    start = Offset(x, top),
-                                    end = Offset(x, bottom),
-                                    strokeWidth = strokeW,
-                                    cap = StrokeCap.Round,
-                                )
-                            }
-                        },
-                )
+            Text(
+                "尚未配置 DeepSeek API Key\n复制密钥后可一键粘贴保存，或前往设置页填写",
+                color = palette.subtle,
+                fontSize = 13.5.sp,
+                lineHeight = 20.sp,
+                textAlign = TextAlign.Center,
+            )
+            state.note?.let {
+                Text(it, color = palette.accent, fontSize = 12.5.sp)
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                ActionText("从剪贴板粘贴保存", palette, controller::pasteAndSaveKey, primary = true)
+                ActionText("打开设置", palette, controller::openSettings)
             }
         }
-        state.note?.let {
-            Text(it, color = palette.accent, fontSize = 12.sp, modifier = Modifier.padding(top = 4.dp))
-        }
         Row(
-            Modifier.padding(top = 8.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.End,
         ) {
-            ActionText("保存", palette, controller::saveKey, primary = true)
-            ActionText("粘贴", palette, controller::pasteIntoDraft)
             ActionText("关闭", palette, controller::closeOverlay)
         }
     }
 }
 
 @Composable
-private fun ResultPanel(kind: ResultKind, state: UiState, palette: Palette, controller: KeyboardController) {
+private fun ResultPanel(
+    kind: ResultKind,
+    state: UiState,
+    palette: Palette,
+    controller: KeyboardController,
+    panelHeight: Dp,
+) {
     if (kind == ResultKind.Translate) {
-        TranslatePanel(state, palette, controller)
+        TranslatePanel(state, palette, controller, panelHeight)
         return
     }
-    Column(Modifier.sheet(palette)) {
+    Column(Modifier.sheet(palette, panelHeight)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             PolishIcon(palette.accent, Modifier.size(16.dp))
             Text(
@@ -1898,6 +1954,16 @@ private fun ResultPanel(kind: ResultKind, state: UiState, palette: Palette, cont
                     }
                 }
             }
+            Box(
+                Modifier
+                    .padding(start = 4.dp)
+                    .size(26.dp)
+                    .clip(CircleShape)
+                    .clickable(onClick = controller::closeOverlay),
+                contentAlignment = Alignment.Center,
+            ) {
+                CloseIcon(palette.subtle, Modifier.size(13.dp))
+            }
         }
         if (state.resultSource.isNotBlank()) {
             Text(
@@ -1909,70 +1975,80 @@ private fun ResultPanel(kind: ResultKind, state: UiState, palette: Palette, cont
                 modifier = Modifier.padding(top = 4.dp),
             )
         }
-        when {
-            state.polishCandidates.isNotEmpty() -> Column(
-                Modifier
-                    .padding(top = 6.dp)
-                    .heightIn(max = 132.dp)
-                    .verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(6.dp),
-            ) {
-                state.polishCandidates.forEachIndexed { index, candidate ->
-                    val on = index == state.polishSelected
-                    val cardShape = RoundedCornerShape(10.dp)
-                    Column(
-                        Modifier
-                            .fillMaxWidth()
-                            .clip(cardShape)
-                            .background(if (on) palette.key else palette.board.copy(alpha = 0.68f))
-                            .border(
-                                width = if (on) 1.dp else 0.6.dp,
-                                color = if (on) palette.accent.copy(alpha = 0.55f) else palette.divider,
-                                shape = cardShape,
-                            )
-                            .clickable { controller.selectPolishCandidate(index) }
-                            .padding(horizontal = 10.dp, vertical = 7.dp),
-                    ) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(
-                                candidate.tag,
-                                color = palette.accent,
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.Medium,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                                modifier = Modifier
-                                    .clip(RoundedCornerShape(5.dp))
-                                    .background(palette.accentSoft)
-                                    .padding(horizontal = 6.dp, vertical = 1.5.dp),
-                            )
-                            if (on) {
-                                Spacer(Modifier.weight(1f))
-                                CheckIcon(palette.accent, Modifier.size(13.dp))
+        Box(
+            Modifier
+                .padding(top = 6.dp)
+                .fillMaxWidth()
+                .weight(1f),
+        ) {
+            when {
+                state.polishCandidates.isNotEmpty() -> Column(
+                    Modifier
+                        .fillMaxSize()
+                        .verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    state.polishCandidates.forEachIndexed { index, candidate ->
+                        val on = index == state.polishSelected
+                        val cardShape = RoundedCornerShape(10.dp)
+                        Column(
+                            Modifier
+                                .fillMaxWidth()
+                                .clip(cardShape)
+                                .background(if (on) palette.key else palette.board.copy(alpha = 0.68f))
+                                .border(
+                                    width = if (on) 1.dp else 0.6.dp,
+                                    color = if (on) palette.accent.copy(alpha = 0.55f) else palette.divider,
+                                    shape = cardShape,
+                                )
+                                .clickable { controller.selectPolishCandidate(index) }
+                                .padding(horizontal = 10.dp, vertical = 7.dp),
+                        ) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text(
+                                    candidate.tag,
+                                    color = palette.accent,
+                                    fontSize = 11.sp,
+                                    fontWeight = FontWeight.Medium,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier
+                                        .clip(RoundedCornerShape(5.dp))
+                                        .background(palette.accentSoft)
+                                        .padding(horizontal = 6.dp, vertical = 1.5.dp),
+                                )
+                                if (on) {
+                                    Spacer(Modifier.weight(1f))
+                                    CheckIcon(palette.accent, Modifier.size(13.dp))
+                                }
                             }
+                            Text(
+                                candidate.text,
+                                color = palette.label,
+                                fontSize = 14.5.sp,
+                                lineHeight = 20.sp,
+                                modifier = Modifier.padding(top = 4.dp),
+                            )
                         }
-                        Text(
-                            candidate.text,
-                            color = palette.label,
-                            fontSize = 14.5.sp,
-                            lineHeight = 20.sp,
-                            modifier = Modifier.padding(top = 4.dp),
-                        )
                     }
                 }
-            }
-            state.busy -> Box(
-                Modifier
-                    .padding(top = 6.dp)
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(10.dp))
-                    .background(palette.board.copy(alpha = 0.68f))
-                    .padding(horizontal = 10.dp, vertical = 10.dp),
-            ) {
-                Text("正在识别语境并润色…", color = palette.subtle, fontSize = 14.5.sp)
-            }
-            else -> state.note?.let {
-                Text(it, color = palette.subtle, fontSize = 14.sp, modifier = Modifier.padding(vertical = 8.dp))
+                state.busy -> Box(
+                    Modifier
+                        .fillMaxSize()
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(palette.board.copy(alpha = 0.68f))
+                        .padding(horizontal = 10.dp, vertical = 10.dp),
+                ) {
+                    Text("正在识别语境并润色…", color = palette.subtle, fontSize = 14.5.sp)
+                }
+                else -> Box(
+                    Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    state.note?.let {
+                        Text(it, color = palette.subtle, fontSize = 14.sp)
+                    }
+                }
             }
         }
         if (state.polishCandidates.isNotEmpty()) {
@@ -1996,8 +2072,8 @@ private fun ResultPanel(kind: ResultKind, state: UiState, palette: Palette, cont
 }
 
 @Composable
-private fun TranslatePanel(state: UiState, palette: Palette, controller: KeyboardController) {
-    Column(Modifier.sheet(palette)) {
+private fun TranslatePanel(state: UiState, palette: Palette, controller: KeyboardController, panelHeight: Dp) {
+    Column(Modifier.sheet(palette, panelHeight)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             TranslateIcon(palette.accent, Modifier.size(16.dp))
             Text(
@@ -2043,7 +2119,7 @@ private fun TranslatePanel(state: UiState, palette: Palette, controller: Keyboar
             Box(
                 Modifier
                     .padding(start = 4.dp)
-                    .size(24.dp)
+                    .size(26.dp)
                     .clip(CircleShape)
                     .clickable(onClick = controller::closeOverlay),
                 contentAlignment = Alignment.Center,
@@ -2058,17 +2134,17 @@ private fun TranslatePanel(state: UiState, palette: Palette, controller: Keyboar
                 fontSize = 12.sp,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(top = 3.dp),
+                modifier = Modifier.padding(top = 4.dp),
             )
         }
         Box(
             Modifier
                 .padding(top = 6.dp)
                 .fillMaxWidth()
-                .heightIn(min = 36.dp, max = 88.dp)
+                .weight(1f)
                 .clip(RoundedCornerShape(10.dp))
                 .background(palette.board.copy(alpha = 0.72f))
-                .padding(horizontal = 10.dp, vertical = 8.dp)
+                .padding(horizontal = 11.dp, vertical = 9.dp)
                 .verticalScroll(rememberScrollState()),
         ) {
             Text(
@@ -2102,9 +2178,10 @@ private fun TranslatePanel(state: UiState, palette: Palette, controller: Keyboar
     }
 }
 
-private fun Modifier.sheet(palette: Palette): Modifier = this
+private fun Modifier.sheet(palette: Palette, panelHeight: Dp): Modifier = this
     .fillMaxWidth()
-    .padding(horizontal = 8.dp, vertical = 4.dp)
+    .height(panelHeight)
+    .padding(horizontal = 8.dp, vertical = 2.dp)
     .clip(RoundedCornerShape(16.dp))
     .background(palette.sheet)
     .border(0.8.dp, palette.divider, RoundedCornerShape(16.dp))

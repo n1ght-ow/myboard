@@ -54,6 +54,7 @@ internal fun EmojiPad(
     palette: Palette,
     controller: KeyboardController,
     keyHeight: Dp,
+    panelHeight: Dp = keyHeight * 4 + 30.dp,
 ) {
     val activeCategoryIndex = state.emojiIndex.coerceIn(0, emojiCategories.lastIndex)
     val category = emojiCategories[activeCategoryIndex]
@@ -68,7 +69,7 @@ internal fun EmojiPad(
     Column(
         Modifier
             .fillMaxWidth()
-            .height(keyHeight * 4 + 30.dp)
+            .height(panelHeight)
             .padding(horizontal = 4.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
@@ -242,11 +243,7 @@ private fun EmojiActionKey(
         modifier
             .fillMaxHeight()
             .clip(shape)
-            .background(palette.keyShadow)
-            .padding(bottom = 1.dp)
-            .clip(shape)
             .background(palette.funcKey)
-            .border(0.5.dp, palette.keyBorder, shape)
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
@@ -271,11 +268,7 @@ private fun EmojiSpaceKey(
         modifier
             .fillMaxHeight()
             .clip(shape)
-            .background(palette.keyShadow)
-            .padding(bottom = 1.dp)
-            .clip(shape)
             .background(palette.key)
-            .border(0.5.dp, palette.keyBorder, shape)
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {

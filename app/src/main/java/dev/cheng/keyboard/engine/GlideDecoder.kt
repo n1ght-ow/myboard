@@ -4,6 +4,7 @@ import dev.cheng.keyboard.ime.layout.PlacedKey
 import dev.cheng.keyboard.model.Candidate
 import dev.cheng.keyboard.model.GlidePoint
 import dev.cheng.keyboard.model.KeyKind
+import kotlin.math.abs
 import kotlin.math.hypot
 import kotlin.math.ln
 import kotlin.math.max
@@ -21,7 +22,7 @@ fun letterCoordsOf(keys: List<PlacedKey>): Map<Char, KeyCoord> {
     return out
 }
 
-fun resamplePath(points: List<GlidePoint>, n: Int = 24): List<Pair<Float, Float>> {
+fun resamplePath(points: List<GlidePoint>, n: Int = 20): List<Pair<Float, Float>> {
     if (points.isEmpty() || n <= 0) return emptyList()
     if (points.size == 1 || n == 1) {
         val p = points.first()
@@ -29,6 +30,14 @@ fun resamplePath(points: List<GlidePoint>, n: Int = 24): List<Pair<Float, Float>
     }
     val raw = points.map { it.x to it.y }
     return resamplePolyline(raw, n)
+}
+
+private fun polylineLength(pts: List<Pair<Float, Float>>): Float {
+    var total = 0f
+    for (i in 1 until pts.size) {
+        total += hypot(pts[i].first - pts[i - 1].first, pts[i].second - pts[i - 1].second)
+    }
+    return total
 }
 
 internal fun resamplePolyline(pts: List<Pair<Float, Float>>, n: Int): List<Pair<Float, Float>> {
@@ -88,26 +97,33 @@ private fun estimateKeyPitch(coords: Map<Char, KeyCoord>): Float {
     val values = coords.values.toList()
     for (i in values.indices) {
         for (j in i + 1 until values.size) {
-            val d = hypot(values[i].x - values[j].x, values[i].y - values[j].y)
+            val d = hypot(values[i].x - values[j].x, values[i].secondDistance(values[j]))
             if (d > 1f && d < minD) minD = d
         }
     }
     return if (minD.isFinite()) minD else 80f
 }
 
-private fun nearestLetters(
+private fun KeyCoord.secondDistance(other: KeyCoord): Float = y - other.y
+
+private fun nearestLetterDists(
     x: Float,
     y: Float,
     coords: Map<Char, KeyCoord>,
+    pitch: Float,
     count: Int,
-    maxDist: Float,
-): Set<Char> = coords.values
-    .map { it.ch to hypot(it.x - x, it.y - y) }
-    .filter { it.second <= maxDist }
-    .sortedBy { it.second }
-    .take(count)
-    .map { it.first }
-    .toSet()
+    maxNormDist: Float,
+): Map<Char, Float> {
+    val maxDist = pitch * maxNormDist
+    val out = HashMap<Char, Float>(count)
+    coords.values
+        .map { it.ch to hypot(it.x - x, it.y - y) }
+        .filter { it.second <= maxDist }
+        .sortedBy { it.second }
+        .take(count)
+        .forEach { (ch, dist) -> out[ch] = dist / pitch }
+    return out
+}
 
 private fun meanDistance(a: List<Pair<Float, Float>>, b: List<Pair<Float, Float>>): Float {
     val n = min(a.size, b.size)
@@ -117,6 +133,33 @@ private fun meanDistance(a: List<Pair<Float, Float>>, b: List<Pair<Float, Float>
         sum += hypot(a[i].first - b[i].first, a[i].second - b[i].second)
     }
     return sum / n
+}
+
+private fun bandedDtwMean(
+    a: List<Pair<Float, Float>>,
+    b: List<Pair<Float, Float>>,
+    band: Int = 3,
+): Float {
+    val n = min(a.size, b.size)
+    if (n == 0) return Float.POSITIVE_INFINITY
+    val inf = 1e9f
+    val prev = FloatArray(n + 1) { inf }
+    val curr = FloatArray(n + 1) { inf }
+    prev[0] = 0f
+    for (i in 1..n) {
+        curr.fill(inf)
+        val jStart = max(1, i - band)
+        val jEnd = min(n, i + band)
+        val ax = a[i - 1].first
+        val ay = a[i - 1].second
+        for (j in jStart..jEnd) {
+            val d = hypot(ax - b[j - 1].first, ay - b[j - 1].second)
+            val bestPrev = min(prev[j - 1], min(prev[j], curr[j - 1]))
+            curr[j] = d + bestPrev
+        }
+        System.arraycopy(curr, 0, prev, 0, n + 1)
+    }
+    return prev[n] / n
 }
 
 private fun wordPolyline(word: String, coords: Map<Char, KeyCoord>): List<Pair<Float, Float>>? {
@@ -131,44 +174,102 @@ private fun wordPolyline(word: String, coords: Map<Char, KeyCoord>): List<Pair<F
     return if (out.size >= 2) out else null
 }
 
-fun decodeEnglishGlide(
+/**
+ * Checks that every deduplicated letter of [idealPts] appears near the user's [userPts] in order,
+ * returning (meanNormDist, maxNormDist) or null if any letter strays beyond [maxAllowedNorm].
+ */
+private fun monotonicKeyCoverage(
+    idealPts: List<Pair<Float, Float>>,
+    userPts: List<Pair<Float, Float>>,
+    pitch: Float,
+    maxAllowedNorm: Float,
+): Pair<Float, Float>? {
+    if (idealPts.isEmpty() || userPts.isEmpty()) return null
+    val n = userPts.size
+    var cursor = 0
+    var sum = 0f
+    var maxD = 0f
+    val maxPx = maxAllowedNorm * pitch
+    for (k in idealPts.indices) {
+        val (kx, ky) = idealPts[k]
+        val remaining = idealPts.size - 1 - k
+        val hi = (n - 1 - remaining).coerceAtLeast(cursor)
+        var bestIdx = cursor
+        var bestDist = Float.POSITIVE_INFINITY
+        for (j in cursor..hi) {
+            val d = hypot(userPts[j].first - kx, userPts[j].second - ky)
+            if (d < bestDist) {
+                bestDist = d
+                bestIdx = j
+            }
+        }
+        if (bestDist > maxPx) return null
+        val norm = bestDist / pitch
+        sum += norm
+        if (norm > maxD) maxD = norm
+        cursor = bestIdx
+    }
+    return (sum / idealPts.size) to maxD
+}
+
+private fun decodeWordGlide(
     points: List<GlidePoint>,
     coords: Map<Char, KeyCoord>,
     vocab: List<Pair<String, Int>>,
-    maxResults: Int = 6,
+    maxResults: Int,
 ): List<Candidate> {
     if (points.size < 2 || coords.isEmpty() || vocab.isEmpty()) return emptyList()
     val pitch = estimateKeyPitch(coords)
     val start = points.first()
     val end = points.last()
-    val startKeys = nearestLetters(start.x, start.y, coords, count = 3, maxDist = pitch * 1.45f)
-    val endKeys = nearestLetters(end.x, end.y, coords, count = 3, maxDist = pitch * 1.45f)
-    if (startKeys.isEmpty() || endKeys.isEmpty()) return emptyList()
+    val startMap = nearestLetterDists(start.x, start.y, coords, pitch, count = 4, maxNormDist = 1.40f)
+    val endMap = nearestLetterDists(end.x, end.y, coords, pitch, count = 4, maxNormDist = 1.40f)
+    if (startMap.isEmpty() || endMap.isEmpty()) return emptyList()
 
-    val n = 24
+    val n = 20
     val resampled = resamplePath(points, n)
+    val userLen = polylineLength(resampled).coerceAtLeast(1f)
     val userShape = normalizeShape(resampled)
-    val scored = ArrayList<Pair<String, Pair<Int, Float>>>()
+    val bestByWord = HashMap<String, Pair<Int, Float>>()
 
     for ((rawWord, freq) in vocab) {
         val word = rawWord.lowercase()
         if (word.length < 2) continue
-        if (word.first() !in startKeys || word.last() !in endKeys) continue
+        val startDist = startMap[word.first()] ?: continue
+        val endDist = endMap[word.last()] ?: continue
         val idealPts = wordPolyline(word, coords) ?: continue
+        val coverage = monotonicKeyCoverage(idealPts, resampled, pitch, maxAllowedNorm = 1.65f) ?: continue
         val ideal = resamplePolyline(idealPts, n)
-        val locDist = meanDistance(resampled, ideal) / pitch
-        if (locDist > 1.8f) continue
+        val dtwLoc = bandedDtwMean(resampled, ideal, band = 3) / pitch
+        if (dtwLoc > 1.55f) continue
+        val idealLen = polylineLength(ideal).coerceAtLeast(1f)
+        val lenPenalty = 0.22f * abs(ln(idealLen / userLen))
         val shapeDist = meanDistance(userShape, normalizeShape(ideal))
-        val freqBonus = 0.035f * ln(freq.coerceAtLeast(1).toFloat())
-        val score = locDist + shapeDist * 1.15f - freqBonus
-        scored += word to (freq to score)
+        val freqBonus = 0.085f * ln(freq.coerceAtLeast(1).toFloat())
+        val score = dtwLoc +
+            shapeDist * 0.45f +
+            coverage.first * 0.25f +
+            0.55f * (startDist + endDist) +
+            lenPenalty -
+            freqBonus
+        val prev = bestByWord[word]
+        if (prev == null || score < prev.second) {
+            bestByWord[word] = freq to score
+        }
     }
 
-    return scored
-        .sortedBy { it.second.second }
+    return bestByWord.entries
+        .sortedBy { it.value.second }
         .take(maxResults)
         .map { (word, meta) -> Candidate(word, word, meta.first) }
 }
+
+fun decodeEnglishGlide(
+    points: List<GlidePoint>,
+    coords: Map<Char, KeyCoord>,
+    vocab: List<Pair<String, Int>>,
+    maxResults: Int = 6,
+): List<Candidate> = decodeWordGlide(points, coords, vocab, maxResults)
 
 private data class SylBeam(
     val idx: Int,
@@ -182,8 +283,15 @@ fun decodePinyinGlide(
     syllables: List<String>,
     lexiconBoost: (String) -> Boolean = { false },
     maxResults: Int = 4,
+    vocab: List<Pair<String, Int>> = emptyList(),
 ): List<String> {
-    if (points.size < 2 || coords.isEmpty() || syllables.isEmpty()) return emptyList()
+    if (points.size < 2 || coords.isEmpty()) return emptyList()
+    if (vocab.isNotEmpty()) {
+        val fromVocab = decodeWordGlide(points, coords, vocab, maxResults)
+        if (fromVocab.isNotEmpty()) return fromVocab.map { it.text }
+    }
+    if (syllables.isEmpty()) return emptyList()
+
     val pitch = estimateKeyPitch(coords)
     val m = 24
     val path = resamplePath(points, m)
@@ -196,7 +304,7 @@ fun decodePinyinGlide(
     }
 
     val nearAt = Array(m) { idx ->
-        nearestLetters(path[idx].first, path[idx].second, coords, count = 4, maxDist = pitch * 1.45f)
+        nearestLetterDists(path[idx].first, path[idx].second, coords, pitch, count = 4, maxNormDist = 1.45f).keys
     }
 
     val idealCache = HashMap<String, List<Pair<Float, Float>>>()
@@ -213,7 +321,6 @@ fun decodePinyinGlide(
     var active = listOf(SylBeam(idx = 0, syllables = emptyList(), score = 0f))
     val finished = ArrayList<SylBeam>()
 
-    // Direct single-syllable candidates matching path start and end
     val startSet = nearAt[0]
     val endSet = nearAt[m - 1]
     for (ch in startSet) {
@@ -280,11 +387,11 @@ fun decodePinyinGlide(
         if (combined in dedup) continue
         val idealPts = wordPolyline(combined, coords) ?: continue
         val ideal = resamplePolyline(idealPts, m)
-        val locDist = meanDistance(path, ideal) / pitch
+        val locDist = bandedDtwMean(path, ideal, band = 3) / pitch
         if (locDist > 1.85f) continue
         val shapeDist = meanDistance(userShape, normalizeShape(ideal))
         val bonus = if (lexiconBoost(combined)) -0.45f else 0f
-        val rank = locDist + shapeDist * 1.15f + (beam.syllables.size - 1) * 0.04f + bonus
+        val rank = locDist + shapeDist * 0.65f + (beam.syllables.size - 1) * 0.04f + bonus
         dedup[combined] = rank
     }
     return dedup.entries

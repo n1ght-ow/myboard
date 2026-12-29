@@ -56,6 +56,7 @@ internal fun SymbolPad(
     palette: Palette,
     controller: KeyboardController,
     keyHeight: Dp,
+    panelHeight: Dp = keyHeight * 4 + 30.dp,
 ) {
     val activeCategoryIndex = state.symbolIndex.coerceIn(0, symbolCategories.lastIndex)
     val category = symbolCategories[activeCategoryIndex]
@@ -65,7 +66,7 @@ internal fun SymbolPad(
     Column(
         Modifier
             .fillMaxWidth()
-            .height(keyHeight * 4 + 30.dp)
+            .height(panelHeight)
             .padding(horizontal = 4.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
@@ -203,11 +204,7 @@ private fun SymbolActionKey(
         modifier
             .fillMaxHeight()
             .clip(shape)
-            .background(palette.keyShadow)
-            .padding(bottom = 1.dp)
-            .clip(shape)
             .background(palette.funcKey)
-            .border(0.5.dp, palette.keyBorder, shape)
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
@@ -233,14 +230,13 @@ private fun SymbolLockKey(
         modifier
             .fillMaxHeight()
             .clip(shape)
-            .background(palette.keyShadow)
-            .padding(bottom = 1.dp)
-            .clip(shape)
             .background(if (locked) palette.accentSoft else palette.funcKey)
-            .border(
-                width = 0.5.dp,
-                color = if (locked) palette.accent.copy(alpha = 0.45f) else palette.keyBorder,
-                shape = shape,
+            .then(
+                if (locked) {
+                    Modifier.border(0.7.dp, palette.accent.copy(alpha = 0.45f), shape)
+                } else {
+                    Modifier
+                },
             )
             .clickable(onClick = onClick),
         verticalAlignment = Alignment.CenterVertically,
@@ -272,11 +268,7 @@ private fun SymbolSpaceKey(
         modifier
             .fillMaxHeight()
             .clip(shape)
-            .background(palette.keyShadow)
-            .padding(bottom = 1.dp)
-            .clip(shape)
             .background(palette.key)
-            .border(0.5.dp, palette.keyBorder, shape)
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
@@ -312,11 +304,7 @@ internal fun SymbolDeleteButton(
         modifier
             .fillMaxHeight()
             .clip(shape)
-            .background(if (pressed) fill else palette.keyShadow)
-            .padding(bottom = if (pressed) 0.dp else 1.dp)
-            .clip(shape)
             .background(fill)
-            .border(0.5.dp, palette.keyBorder, shape)
             .pointerInput(controller) {
                 try {
                     awaitPointerEventScope {
@@ -432,11 +420,7 @@ private fun SymbolGrid(
                             .weight(cell.span.toFloat())
                             .fillMaxHeight()
                             .clip(capShape)
-                            .background(palette.keyShadow)
-                            .padding(bottom = 1.dp)
-                            .clip(capShape)
                             .background(palette.key)
-                            .border(0.5.dp, palette.keyBorder, capShape)
                             .clickable { controller.insertSymbol(symbol) }
                             .padding(horizontal = 4.dp),
                         contentAlignment = Alignment.Center,

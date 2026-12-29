@@ -37,70 +37,98 @@ private fun DrawScope.r(value: Float): Float = size.minDimension * (value / 24f)
 @Composable
 fun AskIcon(color: Color, modifier: Modifier = Modifier) {
     Canvas(modifier) {
-        val stroke = iconStroke()
+        val stroke = iconStroke(0.92f)
         val bubble = Path().apply {
-            moveTo(w(8.2f), h(4.4f))
-            lineTo(w(15.8f), h(4.4f))
-            quadraticTo(w(20.0f), h(4.4f), w(20.0f), h(8.6f))
-            lineTo(w(20.0f), h(12.8f))
-            quadraticTo(w(20.0f), h(17.0f), w(15.8f), h(17.0f))
-            lineTo(w(10.2f), h(17.0f))
-            lineTo(w(6.0f), h(20.0f))
-            lineTo(w(6.8f), h(16.6f))
-            quadraticTo(w(4.0f), h(15.6f), w(4.0f), h(12.6f))
-            lineTo(w(4.0f), h(8.6f))
-            quadraticTo(w(4.0f), h(4.4f), w(8.2f), h(4.4f))
+            moveTo(w(8.0f), h(4.2f))
+            lineTo(w(16.0f), h(4.2f))
+            quadraticTo(w(19.8f), h(4.2f), w(19.8f), h(8.0f))
+            lineTo(w(19.8f), h(13.6f))
+            quadraticTo(w(19.8f), h(17.4f), w(16.0f), h(17.4f))
+            lineTo(w(9.6f), h(17.4f))
+            lineTo(w(5.0f), h(19.8f))
+            lineTo(w(6.0f), h(16.6f))
+            quadraticTo(w(4.2f), h(15.6f), w(4.2f), h(13.2f))
+            lineTo(w(4.2f), h(8.0f))
+            quadraticTo(w(4.2f), h(4.2f), w(8.0f), h(4.2f))
             close()
         }
         drawPath(bubble, color, style = stroke)
-        drawLine(color, pt(8.4f, 9.4f), pt(15.6f, 9.4f), stroke.width, StrokeCap.Round)
-        drawLine(color, pt(8.4f, 12.6f), pt(13.0f, 12.6f), stroke.width, StrokeCap.Round)
+        // Centered solid 4-point AI star.
+        val cx = 12.0f
+        val cy = 10.8f
+        val sr = 3.4f
+        val star = Path().apply {
+            moveTo(w(cx), h(cy - sr))
+            quadraticTo(w(cx), h(cy), w(cx + sr), h(cy))
+            quadraticTo(w(cx), h(cy), w(cx), h(cy + sr))
+            quadraticTo(w(cx), h(cy), w(cx - sr), h(cy))
+            quadraticTo(w(cx), h(cy), w(cx), h(cy - sr))
+            close()
+        }
+        drawPath(star, color)
     }
 }
 
 @Composable
 fun TranslateIcon(color: Color, modifier: Modifier = Modifier) {
     Canvas(modifier) {
-        val stroke = iconStroke(0.94f)
-        drawLine(color, pt(8.0f, 3.6f), pt(8.0f, 5.4f), stroke.width, StrokeCap.Round)
-        drawLine(color, pt(3.6f, 5.8f), pt(12.6f, 5.8f), stroke.width, StrokeCap.Round)
+        val stroke = iconStroke(0.88f)
+        // Top-left "文" glyph.
+        drawLine(color, pt(8.1f, 4.0f), pt(8.1f, 5.5f), stroke.width, StrokeCap.Round)
+        drawLine(color, pt(4.0f, 5.8f), pt(12.2f, 5.8f), stroke.width, StrokeCap.Round)
         val leftStroke = Path().apply {
-            moveTo(w(10.6f), h(6.0f))
-            quadraticTo(w(9.0f), h(10.4f), w(4.0f), h(13.2f))
+            moveTo(w(10.4f), h(5.9f))
+            quadraticTo(w(9.1f), h(10.2f), w(4.3f), h(12.8f))
         }
         val rightStroke = Path().apply {
-            moveTo(w(5.6f), h(7.4f))
-            quadraticTo(w(8.2f), h(10.6f), w(12.0f), h(13.0f))
+            moveTo(w(5.8f), h(7.4f))
+            quadraticTo(w(8.0f), h(10.4f), w(11.6f), h(12.5f))
         }
         drawPath(leftStroke, color, style = stroke)
         drawPath(rightStroke, color, style = stroke)
 
+        // Bottom-right geometric "A" glyph with clean negative space.
         val latinA = Path().apply {
-            moveTo(w(12.4f), h(20.0f))
-            lineTo(w(16.2f), h(11.0f))
-            lineTo(w(20.0f), h(20.0f))
+            moveTo(w(12.8f), h(19.8f))
+            lineTo(w(16.3f), h(11.4f))
+            lineTo(w(19.8f), h(19.8f))
         }
         drawPath(latinA, color, style = stroke)
-        drawLine(color, pt(13.7f, 17.2f), pt(18.7f, 17.2f), stroke.width, StrokeCap.Round)
+        drawLine(color, pt(14.0f, 17.2f), pt(18.6f, 17.2f), stroke.width, StrokeCap.Round)
     }
 }
 
 @Composable
 fun PolishIcon(color: Color, modifier: Modifier = Modifier) {
     Canvas(modifier) {
-        val stroke = iconStroke(0.95f)
-        val spark = Path().apply {
-            moveTo(w(10.6f), h(4.8f))
-            quadraticTo(w(10.6f), h(12.6f), w(18.4f), h(12.6f))
-            quadraticTo(w(10.6f), h(12.6f), w(10.6f), h(20.4f))
-            quadraticTo(w(10.6f), h(12.6f), w(2.8f), h(12.6f))
-            quadraticTo(w(10.6f), h(12.6f), w(10.6f), h(4.8f))
+        val stroke = iconStroke(0.88f)
+        // Diagonal 45-degree magic wand barrel.
+        val wand = Path().apply {
+            moveTo(w(4.25f), h(17.85f))
+            lineTo(w(13.45f), h(8.65f))
+            lineTo(w(15.35f), h(10.55f))
+            lineTo(w(6.15f), h(19.75f))
             close()
         }
-        drawPath(spark, color, style = stroke)
-        val mini = iconStroke(0.82f)
-        drawLine(color, pt(18.4f, 3.6f), pt(18.4f, 8.0f), mini.width, StrokeCap.Round)
-        drawLine(color, pt(16.2f, 5.8f), pt(20.6f, 5.8f), mini.width, StrokeCap.Round)
+        drawPath(wand, color, style = stroke)
+        drawLine(color, pt(11.45f, 10.65f), pt(13.35f, 12.55f), stroke.width, StrokeCap.Round)
+
+        // Solid 4-point sparkle at upper-right.
+        val sx = 17.5f
+        val sy = 6.3f
+        val sr = 2.9f
+        val sparkle = Path().apply {
+            moveTo(w(sx), h(sy - sr))
+            quadraticTo(w(sx), h(sy), w(sx + sr), h(sy))
+            quadraticTo(w(sx), h(sy), w(sx), h(sy + sr))
+            quadraticTo(w(sx), h(sy), w(sx - sr), h(sy))
+            quadraticTo(w(sx), h(sy), w(sx), h(sy - sr))
+            close()
+        }
+        drawPath(sparkle, color)
+        // Subtle micro-dots for refinement feel.
+        drawCircle(color, radius = r(0.85f), center = pt(19.5f, 11.8f))
+        drawCircle(color, radius = r(0.75f), center = pt(11.8f, 4.6f))
     }
 }
 
@@ -117,16 +145,26 @@ fun DismissIcon(color: Color, modifier: Modifier = Modifier) {
 }
 
 @Composable
+fun BackIcon(color: Color, modifier: Modifier = Modifier) {
+    Canvas(modifier) {
+        val path = Path().apply {
+            moveTo(w(14.8f), h(6.2f))
+            lineTo(w(9.0f), h(12.0f))
+            lineTo(w(14.8f), h(17.8f))
+        }
+        drawPath(path, color, style = iconStroke(1.02f))
+    }
+}
+
+@Composable
 fun HideKeyboardIcon(color: Color, modifier: Modifier = Modifier) {
     Canvas(modifier) {
-        val stroke = iconStroke()
         val chevron = Path().apply {
-            moveTo(w(7.0f), h(7.6f))
-            lineTo(w(12.0f), h(12.6f))
-            lineTo(w(17.0f), h(7.6f))
+            moveTo(w(5.8f), h(9.2f))
+            lineTo(w(12.0f), h(15.2f))
+            lineTo(w(18.2f), h(9.2f))
         }
-        drawPath(chevron, color, style = stroke)
-        drawLine(color, pt(6.6f, 17.0f), pt(17.4f, 17.0f), stroke.width, StrokeCap.Round)
+        drawPath(chevron, color, style = iconStroke(0.98f))
     }
 }
 
@@ -209,34 +247,34 @@ fun GlobeIcon(color: Color, modifier: Modifier = Modifier) {
 @Composable
 fun ClipboardIcon(color: Color, modifier: Modifier = Modifier) {
     Canvas(modifier) {
-        val stroke = iconStroke(0.95f)
+        val stroke = iconStroke(0.92f)
         val board = Path().apply {
-            moveTo(w(8.6f), h(6.0f))
-            lineTo(w(7.4f), h(6.0f))
-            quadraticTo(w(5.4f), h(6.0f), w(5.4f), h(8.0f))
-            lineTo(w(5.4f), h(18.2f))
-            quadraticTo(w(5.4f), h(20.2f), w(7.4f), h(20.2f))
-            lineTo(w(16.6f), h(20.2f))
-            quadraticTo(w(18.6f), h(20.2f), w(18.6f), h(18.2f))
-            lineTo(w(18.6f), h(8.0f))
-            quadraticTo(w(18.6f), h(6.0f), w(16.6f), h(6.0f))
-            lineTo(w(15.4f), h(6.0f))
+            moveTo(w(8.8f), h(5.8f))
+            lineTo(w(8.0f), h(5.8f))
+            quadraticTo(w(5.4f), h(5.8f), w(5.4f), h(8.4f))
+            lineTo(w(5.4f), h(17.2f))
+            quadraticTo(w(5.4f), h(19.8f), w(8.0f), h(19.8f))
+            lineTo(w(16.0f), h(19.8f))
+            quadraticTo(w(18.6f), h(19.8f), w(18.6f), h(17.2f))
+            lineTo(w(18.6f), h(8.4f))
+            quadraticTo(w(18.6f), h(5.8f), w(16.0f), h(5.8f))
+            lineTo(w(15.2f), h(5.8f))
         }
         drawPath(board, color, style = stroke)
         val tab = Path().apply {
             addRoundRect(
                 RoundRect(
-                    left = w(8.8f),
-                    top = h(3.8f),
-                    right = w(15.2f),
-                    bottom = h(7.6f),
-                    cornerRadius = CornerRadius(r(1.6f)),
+                    left = w(8.6f),
+                    top = h(3.6f),
+                    right = w(15.4f),
+                    bottom = h(7.4f),
+                    cornerRadius = CornerRadius(r(1.8f)),
                 ),
             )
         }
         drawPath(tab, color, style = stroke)
         drawLine(color, pt(8.8f, 11.8f), pt(15.2f, 11.8f), stroke.width, StrokeCap.Round)
-        drawLine(color, pt(8.8f, 15.4f), pt(13.4f, 15.4f), stroke.width, StrokeCap.Round)
+        drawLine(color, pt(8.8f, 15.4f), pt(13.2f, 15.4f), stroke.width, StrokeCap.Round)
     }
 }
 
@@ -408,19 +446,15 @@ fun StackIcon(color: Color, modifier: Modifier = Modifier) {
 @Composable
 fun EmojiIcon(color: Color, modifier: Modifier = Modifier) {
     Canvas(modifier) {
-        val stroke = iconStroke(0.95f)
-        drawCircle(color, radius = r(8.6f), center = pt(12.0f, 12.0f), style = stroke)
-        drawCircle(color, radius = r(1.15f), center = pt(9.0f, 10.0f))
-        drawCircle(color, radius = r(1.15f), center = pt(15.0f, 10.0f))
-        drawArc(
-            color = color,
-            startAngle = 22f,
-            sweepAngle = 136f,
-            useCenter = false,
-            topLeft = pt(7.6f, 9.2f),
-            size = Size(w(8.8f), h(7.6f)),
-            style = stroke,
-        )
+        val stroke = iconStroke(0.92f)
+        drawCircle(color, radius = r(7.8f), center = pt(12.0f, 12.0f), style = stroke)
+        drawCircle(color, radius = r(1.1f), center = pt(9.3f, 10.3f))
+        drawCircle(color, radius = r(1.1f), center = pt(14.7f, 10.3f))
+        val smile = Path().apply {
+            moveTo(w(8.8f), h(13.7f))
+            quadraticTo(w(12.0f), h(16.6f), w(15.2f), h(13.7f))
+        }
+        drawPath(smile, color, style = stroke)
     }
 }
 

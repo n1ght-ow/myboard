@@ -102,11 +102,8 @@ import dev.cheng.keyboard.engine.DictPackCodec
 import dev.cheng.keyboard.engine.UserWordRecord
 import dev.cheng.keyboard.data.oneHandMode
 import dev.cheng.keyboard.data.settingsStore
-import dev.cheng.keyboard.data.soundProfile
 import dev.cheng.keyboard.data.themeMode
 import dev.cheng.keyboard.data.themeStyle
-import dev.cheng.keyboard.ime.audio.KeySoundKind
-import dev.cheng.keyboard.ime.audio.KeySoundPlayer
 import dev.cheng.keyboard.ime.ui.CheckIcon
 import dev.cheng.keyboard.ime.ui.CycleIcon
 import dev.cheng.keyboard.ime.ui.GridIcon
@@ -116,7 +113,6 @@ import dev.cheng.keyboard.ime.ui.PolishIcon
 import dev.cheng.keyboard.ime.ui.SettingsIcon
 import dev.cheng.keyboard.ime.ui.TrashIcon
 import dev.cheng.keyboard.model.OneHandMode
-import dev.cheng.keyboard.model.SoundProfile
 import dev.cheng.keyboard.model.ThemeMode
 import dev.cheng.keyboard.model.ThemeStyle
 import kotlin.math.roundToInt
@@ -641,10 +637,6 @@ private fun AppearanceAndInputSection(
             scope.launch { context.settingsStore.edit { it[PrefKeys.theme] = mode.name } }
         }
 
-        val soundPlayer = remember { KeySoundPlayer(context) }
-        DisposableEffect(soundPlayer) {
-            onDispose { soundPlayer.release() }
-        }
         val activeStyle = current.themeStyle()
         val styleOptions = remember {
             buildList {
@@ -655,6 +647,7 @@ private fun AppearanceAndInputSection(
                 add(Triple(ThemeStyle.Oled, "纯黑 OLED", Color(0xFF000000)))
                 add(Triple(ThemeStyle.WarmPaper, "暖白纸感", Color(0xFFC85A32)))
                 add(Triple(ThemeStyle.Borderless, "极简无框", Color(0xFF64748B)))
+                add(Triple(ThemeStyle.Gray, "质感灰", Color(0xFF8E8E93)))
             }
         }
         Spacer(Modifier.height(14.dp))
@@ -850,54 +843,6 @@ private fun AppearanceAndInputSection(
                     }
                 },
                 valueRange = 0.2f..1.5f,
-                colors = SliderDefaults.colors(
-                    thumbColor = colors.accent,
-                    activeTrackColor = colors.accent,
-                    inactiveTrackColor = colors.field,
-                ),
-            )
-        }
-
-        CardDivider(colors)
-        val soundProfile = current.soundProfile()
-        val soundVolume = (current[PrefKeys.soundVolume] ?: 0.6f).coerceIn(0.1f, 1f)
-        Text("按键音效", color = colors.subtle, fontSize = 13.sp, fontWeight = FontWeight.Medium)
-        Spacer(Modifier.height(8.dp))
-        Segment(
-            labels = listOf("关闭", "清脆", "机械", "静电容"),
-            selected = SoundProfile.entries.indexOf(soundProfile).coerceAtLeast(0),
-            colors = colors,
-        ) { index ->
-            val profile = SoundProfile.entries[index]
-            scope.launch { context.settingsStore.edit { it[PrefKeys.soundProfile] = profile.name } }
-            if (profile != SoundProfile.Off) {
-                soundPlayer.preload(profile)
-                soundPlayer.play(profile, soundVolume, KeySoundKind.Standard, ignoreRingerMode = true)
-            }
-        }
-        if (soundProfile != SoundProfile.Off) {
-            val volPct = (soundVolume * 100).roundToInt()
-            var lastSoundPreviewMs by remember { mutableStateOf(0L) }
-            Spacer(Modifier.height(10.dp))
-            Row(
-                Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text("音效音量", color = colors.subtle, fontSize = 12.5.sp, fontWeight = FontWeight.Medium)
-                Spacer(Modifier.weight(1f))
-                StatusBadge("$volPct%", bg = colors.accentSoft, fg = colors.accent)
-            }
-            Slider(
-                value = soundVolume,
-                onValueChange = { value ->
-                    scope.launch { context.settingsStore.edit { it[PrefKeys.soundVolume] = value } }
-                    val now = System.currentTimeMillis()
-                    if (now - lastSoundPreviewMs > 120L) {
-                        lastSoundPreviewMs = now
-                        soundPlayer.play(soundProfile, value, KeySoundKind.Standard, ignoreRingerMode = true)
-                    }
-                },
-                valueRange = 0.1f..1f,
                 colors = SliderDefaults.colors(
                     thumbColor = colors.accent,
                     activeTrackColor = colors.accent,

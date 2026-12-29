@@ -1622,13 +1622,13 @@ class KeyboardLogicTest {
     }
 
     @Test
-    fun recentClipboardHistoryKeepsTwelveItemsAndRoundTrips() {
-        assertEquals(12, MAX_RECENT_CLIPS)
+    fun recentClipboardHistoryKeepsSeventyItemsAndRoundTrips() {
+        assertEquals(70, MAX_RECENT_CLIPS)
         var clips = emptyList<String>()
-        for (index in 1..14) {
+        for (index in 1..(MAX_RECENT_CLIPS + 2)) {
             clips = mergeRecentClips("条目-$index", clips)
         }
-        assertEquals((14 downTo 3).map { "条目-$it" }, clips)
+        assertEquals(((MAX_RECENT_CLIPS + 2) downTo 3).map { "条目-$it" }, clips)
 
         val promoted = mergeRecentClips("条目-4", clips)
         assertEquals(listOf("条目-4") + clips.filter { it != "条目-4" }, promoted)

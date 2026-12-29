@@ -5,6 +5,8 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.res.Configuration
+import android.graphics.Color
+import android.graphics.drawable.ColorDrawable
 import android.inputmethodservice.InputMethodService
 import android.os.Build
 import android.os.Bundle
@@ -36,12 +38,9 @@ import androidx.savedstate.SavedStateRegistry
 import androidx.savedstate.SavedStateRegistryController
 import androidx.savedstate.SavedStateRegistryOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
-import dev.cheng.keyboard.ime.audio.KeySoundKind
-import dev.cheng.keyboard.ime.audio.KeySoundPlayer
 import dev.cheng.keyboard.ime.gesture.HapticKind
 import dev.cheng.keyboard.ime.ui.KeyboardRoot
 import dev.cheng.keyboard.model.Language
-import dev.cheng.keyboard.model.SoundProfile
 import dev.cheng.keyboard.model.ThemeMode
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -83,7 +82,6 @@ class KeyboardService : InputMethodService(), LifecycleOwner, ViewModelStoreOwne
     private var unlockReceiver: BroadcastReceiver? = null
     private var controller: KeyboardController? = null
     private var inputView: View? = null
-    private var soundPlayer: KeySoundPlayer? = null
     private var lastBoardArgb: Int? = null
     private var lastBoardDark: Boolean? = null
     private val vibrator: Vibrator? by lazy {
@@ -104,7 +102,6 @@ class KeyboardService : InputMethodService(), LifecycleOwner, ViewModelStoreOwne
         savedStateRegistryController.performAttach()
         savedStateRegistryController.performRestore(null)
         moveTo(Lifecycle.State.CREATED)
-        soundPlayer = KeySoundPlayer(this)
         controller = KeyboardController(
             applicationContext,
             scope,
@@ -112,8 +109,6 @@ class KeyboardService : InputMethodService(), LifecycleOwner, ViewModelStoreOwne
             ::performKeyboardHaptic,
             { requestHideSelf(0) },
             ::showInputMethodPickerOrSwitch,
-            ::performKeyboardSound,
-            ::preloadKeyboardSound,
         )
         if (!isUserUnlocked(this)) {
             val receiver = object : BroadcastReceiver() {
@@ -139,9 +134,17 @@ class KeyboardService : InputMethodService(), LifecycleOwner, ViewModelStoreOwne
 
     override fun onCreateInputView(): View {
         val view = ComposeView(this)
+        view.addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
+            override fun onViewAttachedToWindow(v: View) {
+                clearImeWindowBackgrounds(v)
+            }
+
+            override fun onViewDetachedFromWindow(v: View) = Unit
+        })
         inputView = view
         window?.window?.decorView?.let(::installOwners)
         installOwners(view)
+        clearImeWindowBackgrounds(view)
         val active = controller
         if (active != null) {
             view.setContent {
@@ -165,6 +168,7 @@ class KeyboardService : InputMethodService(), LifecycleOwner, ViewModelStoreOwne
 
     override fun onStartInputView(info: EditorInfo, restarting: Boolean) {
         super.onStartInputView(info, restarting)
+        clearImeWindowBackgrounds(inputView)
         moveTo(Lifecycle.State.RESUMED)
     }
 
@@ -185,6 +189,7 @@ class KeyboardService : InputMethodService(), LifecycleOwner, ViewModelStoreOwne
         if (inputViewRestoreGate.shouldRestoreOnWindowShown(currentInputStarted)) {
             currentInputEditorInfo?.let { controller?.startInput(it, restarting = true) }
         }
+        clearImeWindowBackgrounds(inputView)
         val argb = lastBoardArgb
         val dark = lastBoardDark
         if (argb != null && dark != null) syncImeNavigationBar(argb, dark)
@@ -262,8 +267,6 @@ class KeyboardService : InputMethodService(), LifecycleOwner, ViewModelStoreOwne
         unregisterUnlockReceiver()
         clearInlineSuggestions()
         consumedHardwareKeys.clear()
-        soundPlayer?.release()
-        soundPlayer = null
         controller?.close()
         scope.cancel()
         moveTo(Lifecycle.State.DESTROYED)
@@ -292,9 +295,26 @@ class KeyboardService : InputMethodService(), LifecycleOwner, ViewModelStoreOwne
         }
     }
 
+    private fun clearImeWindowBackgrounds(view: View?) {
+        runCatching {
+            window?.window?.let { win ->
+                win.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+                win.decorView.background = null
+                win.decorView.setBackgroundColor(Color.TRANSPARENT)
+            }
+            var current: View? = view
+            while (current != null) {
+                current.background = null
+                current.setBackgroundColor(Color.TRANSPARENT)
+                current = current.parent as? View
+            }
+        }
+    }
+
     private fun syncImeNavigationBar(boardArgb: Int, dark: Boolean) {
         lastBoardArgb = boardArgb
         lastBoardDark = dark
+        clearImeWindowBackgrounds(inputView)
         val win = window?.window ?: return
         runCatching {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
@@ -304,16 +324,6 @@ class KeyboardService : InputMethodService(), LifecycleOwner, ViewModelStoreOwne
             win.navigationBarColor = boardArgb
             WindowCompat.getInsetsController(win, win.decorView).isAppearanceLightNavigationBars = !dark
         }
-    }
-
-    private fun preloadKeyboardSound(profile: SoundProfile) {
-        soundPlayer?.preload(profile)
-    }
-
-    private fun performKeyboardSound(kind: KeySoundKind) {
-        val s = controller?.state ?: return
-        if (s.soundProfile == SoundProfile.Off) return
-        soundPlayer?.play(s.soundProfile, s.soundVolume, kind)
     }
 
     private fun showInputMethodPickerOrSwitch() {

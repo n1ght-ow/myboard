@@ -242,6 +242,42 @@ class BinaryLexicon private constructor(
         return out
     }
 
+    /**
+     * Collects top-frequency pinyin letter strings (1–4 syllables) directly from the mmap index
+     * without allocating text strings, for fast frequency-weighted Glide Typing decoding.
+     */
+    fun topGlidePinyinVocab(limit: Int = 8_000): List<Pair<String, Int>> {
+        if (entryCount == 0 || limit <= 0) return emptyList()
+        val start = nsyOffsets[1].coerceIn(0, entryCount)
+        val end = nsyOffsets[5].coerceIn(start, entryCount)
+        val byLetters = HashMap<String, Int>(limit * 2)
+        val sb = StringBuilder(24)
+        for (id in start until end) {
+            val freq = freqOf(id)
+            if (freq <= 0) continue
+            val rec = recordPos(id)
+            val textLen = buf.get(rec).toInt() and 0xFF
+            val nsyPos = rec + 1 + textLen
+            val nsy = buf.get(nsyPos).toInt() and 0xFF
+            if (nsy !in 1..4) continue
+            sb.setLength(0)
+            var p = nsyPos + 1
+            for (i in 0 until nsy) {
+                val sid = buf.getShort(p).toInt() and 0xFFFF
+                p += 2
+                sb.append(syllables[sid])
+            }
+            if (sb.length < 2) continue
+            val letters = sb.toString()
+            val prev = byLetters[letters]
+            if (prev == null || freq > prev) byLetters[letters] = freq
+        }
+        return byLetters.entries
+            .sortedByDescending { it.value }
+            .take(limit)
+            .map { it.key to it.value }
+    }
+
     fun initialsOfEntry(id: Int): String {
         val rec = recordPos(id)
         val textLen = buf.get(rec).toInt() and 0xFF

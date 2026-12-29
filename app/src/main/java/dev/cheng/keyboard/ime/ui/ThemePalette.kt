@@ -25,7 +25,6 @@ internal data class Palette(
     val sheetElevated: Color,
     val keyShadow: Color,
     val keyBorder: Color,
-    val keyTopHighlight: Color,
     val divider: Color,
     val borderless: Boolean = false,
 )
@@ -46,9 +45,8 @@ private val ClassicDarkPalette = Palette(
     subtle = Color(0xFF96A0B5),
     sheet = Color(0xFF1F232E),
     sheetElevated = Color(0xFF303544),
-    keyShadow = Color(0x5206080D),
-    keyBorder = Color(0x14FFFFFF),
-    keyTopHighlight = Color(0x1EFFFFFF),
+    keyShadow = Color.Transparent,
+    keyBorder = Color.Transparent,
     divider = Color(0x1FFFFFFF),
 )
 
@@ -68,9 +66,8 @@ private val ClassicLightPalette = Palette(
     subtle = Color(0xFF5D6679),
     sheet = Color(0xFFF7F8FC),
     sheetElevated = Color(0xFFFFFFFF),
-    keyShadow = Color(0x20141A29),
-    keyBorder = Color(0x10141A29),
-    keyTopHighlight = Color(0x99FFFFFF),
+    keyShadow = Color.Transparent,
+    keyBorder = Color.Transparent,
     divider = Color(0x17182030),
 )
 
@@ -90,9 +87,8 @@ private val OledDarkPalette = Palette(
     subtle = Color(0xFF8D96AA),
     sheet = Color(0xFF0F1117),
     sheetElevated = Color(0xFF1D212C),
-    keyShadow = Color(0x33000000),
-    keyBorder = Color(0x1CFFFFFF),
-    keyTopHighlight = Color(0x18FFFFFF),
+    keyShadow = Color.Transparent,
+    keyBorder = Color.Transparent,
     divider = Color(0x22FFFFFF),
 )
 
@@ -112,9 +108,8 @@ private val OledLightPalette = Palette(
     subtle = Color(0xFF525B6E),
     sheet = Color(0xFFFAFBFD),
     sheetElevated = Color(0xFFFFFFFF),
-    keyShadow = Color(0x24101522),
-    keyBorder = Color(0x14101522),
-    keyTopHighlight = Color(0xB3FFFFFF),
+    keyShadow = Color.Transparent,
+    keyBorder = Color.Transparent,
     divider = Color(0x1A101522),
 )
 
@@ -134,9 +129,8 @@ private val WarmPaperDarkPalette = Palette(
     subtle = Color(0xFFAD9F8E),
     sheet = Color(0xFF221E1A),
     sheetElevated = Color(0xFF342E28),
-    keyShadow = Color(0x52080604),
-    keyBorder = Color(0x14FFF3E6),
-    keyTopHighlight = Color(0x1AFFF3E6),
+    keyShadow = Color.Transparent,
+    keyBorder = Color.Transparent,
     divider = Color(0x1EFFF3E6),
 )
 
@@ -156,9 +150,8 @@ private val WarmPaperLightPalette = Palette(
     subtle = Color(0xFF6B5F52),
     sheet = Color(0xFFF7F3EC),
     sheetElevated = Color(0xFFFFFDF8),
-    keyShadow = Color(0x1E302416),
-    keyBorder = Color(0x12302416),
-    keyTopHighlight = Color(0xA6FFFFFF),
+    keyShadow = Color.Transparent,
+    keyBorder = Color.Transparent,
     divider = Color(0x1A302416),
 )
 
@@ -180,7 +173,6 @@ private val BorderlessDarkPalette = Palette(
     sheetElevated = Color(0xFF2B3040),
     keyShadow = Color.Transparent,
     keyBorder = Color.Transparent,
-    keyTopHighlight = Color.Transparent,
     divider = Color(0x1AFFFFFF),
     borderless = true,
 )
@@ -203,9 +195,50 @@ private val BorderlessLightPalette = Palette(
     sheetElevated = Color(0xFFFFFFFF),
     keyShadow = Color.Transparent,
     keyBorder = Color.Transparent,
-    keyTopHighlight = Color.Transparent,
     divider = Color(0x14182030),
     borderless = true,
+)
+
+private val GrayDarkPalette = Palette(
+    board = Color(0xFF1E1E20),
+    key = Color(0xFF333336),
+    funcKey = Color(0xFF28282B),
+    pressed = Color(0xFF47474B),
+    funcPressed = Color(0xFF3A3A3E),
+    label = Color(0xFFF2F2F4),
+    hint = Color(0xFF8A8A90),
+    accent = Color(0xFFA0A2A8),
+    accentPressed = Color(0xFF82848B),
+    accentSoft = Color(0x2EA0A2A8),
+    onAccent = Color(0xFF161618),
+    icon = Color(0xFFE4E4E8),
+    subtle = Color(0xFF98989F),
+    sheet = Color(0xFF27272A),
+    sheetElevated = Color(0xFF3A3A3E),
+    keyShadow = Color.Transparent,
+    keyBorder = Color.Transparent,
+    divider = Color(0x1FFFFFFF),
+)
+
+private val GrayLightPalette = Palette(
+    board = Color(0xFFDCDDE0),
+    key = Color(0xFFF5F5F6),
+    funcKey = Color(0xFFC8C9CD),
+    pressed = Color(0xFFBEBFC4),
+    funcPressed = Color(0xFFB2B3B8),
+    label = Color(0xFF1C1C1E),
+    hint = Color(0xFF7C7C82),
+    accent = Color(0xFF525258),
+    accentPressed = Color(0xFF3F3F44),
+    accentSoft = Color(0x20525258),
+    onAccent = Color(0xFFFFFFFF),
+    icon = Color(0xFF28282C),
+    subtle = Color(0xFF5E5E64),
+    sheet = Color(0xFFEBEBEC),
+    sheetElevated = Color(0xFFF7F7F8),
+    keyShadow = Color.Transparent,
+    keyBorder = Color.Transparent,
+    divider = Color(0x1A1C1C1E),
 )
 
 internal fun resolvePalette(context: Context, dark: Boolean, style: ThemeStyle): Palette = when (style) {
@@ -213,6 +246,7 @@ internal fun resolvePalette(context: Context, dark: Boolean, style: ThemeStyle):
     ThemeStyle.Oled -> if (dark) OledDarkPalette else OledLightPalette
     ThemeStyle.WarmPaper -> if (dark) WarmPaperDarkPalette else WarmPaperLightPalette
     ThemeStyle.Borderless -> if (dark) BorderlessDarkPalette else BorderlessLightPalette
+    ThemeStyle.Gray -> if (dark) GrayDarkPalette else GrayLightPalette
     ThemeStyle.Dynamic -> resolveDynamicPalette(context, dark)
 }
 
@@ -240,9 +274,8 @@ private fun resolveDynamicPalette(context: Context, dark: Boolean): Palette {
         subtle = scheme.onSurfaceVariant,
         sheet = scheme.surfaceContainer,
         sheetElevated = scheme.surfaceContainerHighest,
-        keyShadow = if (dark) Color(0x4D000000) else Color(0x1C000000),
-        keyBorder = scheme.outlineVariant.copy(alpha = if (dark) 0.45f else 0.55f),
-        keyTopHighlight = if (dark) Color(0x1AFFFFFF) else Color(0x99FFFFFF),
+        keyShadow = Color.Transparent,
+        keyBorder = Color.Transparent,
         divider = scheme.outlineVariant.copy(alpha = 0.65f),
     )
 }

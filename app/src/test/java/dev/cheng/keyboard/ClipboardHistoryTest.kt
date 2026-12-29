@@ -1,11 +1,13 @@
 package dev.cheng.keyboard
 
+import dev.cheng.keyboard.data.MAX_PINNED_CLIPS
 import dev.cheng.keyboard.data.MAX_RECENT_CLIPS
 import dev.cheng.keyboard.data.clipboardPreviewText
 import dev.cheng.keyboard.data.decodeRecentClips
 import dev.cheng.keyboard.data.encodeRecentClips
 import dev.cheng.keyboard.data.mergeRecentClipLists
 import dev.cheng.keyboard.data.mergeRecentClips
+import dev.cheng.keyboard.data.togglePinnedClip
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
@@ -13,24 +15,32 @@ import org.junit.Test
 
 class ClipboardHistoryTest {
     @Test
-    fun keepsTwelveRecentClips() {
+    fun keepsSeventyRecentClipsAndTenPinnedClips() {
         var clips = emptyList<String>()
         for (index in 1..MAX_RECENT_CLIPS) {
             clips = mergeRecentClips("clip-$index", clips)
         }
 
-        assertEquals(12, MAX_RECENT_CLIPS)
-        assertEquals((12 downTo 1).map { "clip-$it" }, clips)
+        assertEquals(70, MAX_RECENT_CLIPS)
+        assertEquals(10, MAX_PINNED_CLIPS)
+        assertEquals((MAX_RECENT_CLIPS downTo 1).map { "clip-$it" }, clips)
+
+        var pinned = emptyList<String>()
+        for (index in 1..(MAX_PINNED_CLIPS + 2)) {
+            pinned = togglePinnedClip("pin-$index", pinned)
+        }
+        assertEquals(MAX_PINNED_CLIPS, pinned.size)
+        assertEquals(((MAX_PINNED_CLIPS + 2) downTo 3).map { "pin-$it" }, pinned)
     }
 
     @Test
-    fun thirteenthClipEvictsOldest() {
+    fun clipOverLimitEvictsOldest() {
         var clips = emptyList<String>()
-        for (index in 1..13) {
+        for (index in 1..(MAX_RECENT_CLIPS + 1)) {
             clips = mergeRecentClips("clip-$index", clips)
         }
 
-        assertEquals((13 downTo 2).map { "clip-$it" }, clips)
+        assertEquals(((MAX_RECENT_CLIPS + 1) downTo 2).map { "clip-$it" }, clips)
     }
 
     @Test
@@ -44,8 +54,8 @@ class ClipboardHistoryTest {
     }
 
     @Test
-    fun twelveClipsRoundTripThroughStorageEncoding() {
-        val clips = (1..12).map { "第$it 条\nclip" }
+    fun maxRecentClipsRoundTripThroughStorageEncoding() {
+        val clips = (1..MAX_RECENT_CLIPS).map { "第$it 条\nclip" }
 
         assertEquals(clips, decodeRecentClips(encodeRecentClips(clips)))
     }

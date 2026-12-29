@@ -67,6 +67,8 @@ class KeyGesture(
     private var downNeighbors = ""
     private var downSample: TouchSample? = null
 
+    val isLongPressArmed: Boolean get() = armed
+
     fun down(
         target: KeyModel,
         x: Float,

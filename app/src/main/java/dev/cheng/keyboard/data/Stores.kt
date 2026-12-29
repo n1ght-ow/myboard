@@ -17,15 +17,14 @@ import dev.cheng.keyboard.engine.UserWordRecord
 import dev.cheng.keyboard.model.LexRow
 import dev.cheng.keyboard.model.Lexicon
 import dev.cheng.keyboard.model.OneHandMode
-import dev.cheng.keyboard.model.SoundProfile
 import dev.cheng.keyboard.model.ThemeMode
 import dev.cheng.keyboard.model.ThemeStyle
 import org.json.JSONArray
 import java.io.Closeable
 import java.io.File
 
-const val MAX_RECENT_CLIPS = 12
-const val MAX_PINNED_CLIPS = 12
+const val MAX_RECENT_CLIPS = 70
+const val MAX_PINNED_CLIPS = 10
 private const val MAX_CLIP_CHARS = 4096
 private val GRAPHEME_CLUSTER = Regex("\\X")
 
@@ -61,8 +60,6 @@ object PrefKeys {
     val bottomLiftDp = floatPreferencesKey("bottom_lift_dp")
     val oneHandMode = stringPreferencesKey("one_hand_mode")
     val hapticStrength = floatPreferencesKey("haptic_strength")
-    val soundProfile = stringPreferencesKey("sound_profile")
-    val soundVolume = floatPreferencesKey("sound_volume")
     val longPressMs = intPreferencesKey("long_press_ms")
     val doubleSpacePeriod = booleanPreferencesKey("double_space_period")
     val glideTyping = booleanPreferencesKey("glide_typing")
@@ -262,9 +259,6 @@ fun Preferences.themeMode(): ThemeMode =
 
 fun Preferences.themeStyle(): ThemeStyle =
     runCatching { ThemeStyle.valueOf(this[PrefKeys.themeStyle] ?: ThemeStyle.Classic.name) }.getOrDefault(ThemeStyle.Classic)
-
-fun Preferences.soundProfile(): SoundProfile =
-    runCatching { SoundProfile.valueOf(this[PrefKeys.soundProfile] ?: SoundProfile.Off.name) }.getOrDefault(SoundProfile.Off)
 
 fun Preferences.oneHandMode(): OneHandMode =
     runCatching { OneHandMode.valueOf(this[PrefKeys.oneHandMode] ?: OneHandMode.Off.name) }.getOrDefault(OneHandMode.Off)

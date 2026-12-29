@@ -41,7 +41,6 @@ import dev.cheng.keyboard.data.mergeRecentClips
 import dev.cheng.keyboard.data.oneHandMode
 import dev.cheng.keyboard.data.removeClip
 import dev.cheng.keyboard.data.settingsStore
-import dev.cheng.keyboard.data.soundProfile
 import dev.cheng.keyboard.data.themeMode
 import dev.cheng.keyboard.data.themeStyle
 import dev.cheng.keyboard.data.togglePinnedClip
@@ -71,7 +70,6 @@ import dev.cheng.keyboard.engine.letterCoordsOf
 import dev.cheng.keyboard.engine.normalizeSmartDigitPunctuation
 import dev.cheng.keyboard.engine.snapDraftCursor
 import dev.cheng.keyboard.engine.stripWrapped
-import dev.cheng.keyboard.ime.audio.KeySoundKind
 import dev.cheng.keyboard.ime.gesture.GlideTracker
 import dev.cheng.keyboard.ime.gesture.HapticKind
 import dev.cheng.keyboard.ime.assist.TypingAssistContext
@@ -96,7 +94,6 @@ import dev.cheng.keyboard.model.Language
 import dev.cheng.keyboard.model.OneHandMode
 import dev.cheng.keyboard.model.Pending
 import dev.cheng.keyboard.model.ShiftState
-import dev.cheng.keyboard.model.SoundProfile
 import dev.cheng.keyboard.model.TouchSample
 import dev.cheng.keyboard.settings.SettingsActivity
 import androidx.datastore.preferences.core.edit
@@ -171,8 +168,6 @@ class KeyboardController(
     private val haptic: (HapticKind) -> Unit,
     private val hide: () -> Unit,
     private val switchIme: () -> Unit = {},
-    private val playSound: (KeySoundKind) -> Unit = {},
-    private val preloadSound: (SoundProfile) -> Unit = {},
 ) {
     private val latin = LatinDecoder()
     @Volatile
@@ -308,12 +303,10 @@ class KeyboardController(
                 val storedPinned = decodeRecentClips(prefs[PrefKeys.pinnedClips], MAX_PINNED_CLIPS)
                 val storedSymbols = decodeRecentTokens(prefs[PrefKeys.recentSymbols], 40)
                 val storedEmojis = decodeRecentTokens(prefs[PrefKeys.recentEmojis], 40)
-                val nextSoundProfile = prefs.soundProfile()
                 val nextLongPressMs = (prefs[PrefKeys.longPressMs] ?: 350).coerceIn(220, 500)
                 val nextDoubleSpace = prefs[PrefKeys.doubleSpacePeriod] != false
                 gesture.longMs = nextLongPressMs.toLong()
                 engineState = engineState.copy(doubleSpacePeriod = nextDoubleSpace)
-                if (nextSoundProfile != SoundProfile.Off) preloadSound(nextSoundProfile)
                 update {
                     val mergedSymbols = (it.recentSymbols + storedSymbols).distinct().take(40)
                     val mergedEmojis = (it.recentEmojis + storedEmojis).distinct().take(40)
@@ -328,8 +321,6 @@ class KeyboardController(
                         oneHandMode = prefs.oneHandMode(),
                         haptic = prefs[PrefKeys.haptic] != false,
                         hapticStrength = (prefs[PrefKeys.hapticStrength] ?: 1f).coerceIn(0.2f, 1.5f),
-                        soundProfile = nextSoundProfile,
-                        soundVolume = (prefs[PrefKeys.soundVolume] ?: 0.6f).coerceIn(0.1f, 1f),
                         longPressMs = nextLongPressMs,
                         doubleSpacePeriod = nextDoubleSpace,
                         glideTyping = prefs[PrefKeys.glideTyping] != false,
@@ -668,7 +659,6 @@ class KeyboardController(
             !engineState.literalContext &&
             state.overlay == Overlay.None
         glideTracker.begin(key, x, y, time, enabled = glideAllowed, refKeyWidthPx = latestRefKeyWidthPx)
-        playSoundForKey(key.kind)
         val frame = gesture.down(key, x, y, time, sample?.neighborText.orEmpty(), sample)
         applyFrame(frame)
         schedule(time)
@@ -681,7 +671,6 @@ class KeyboardController(
         alarmJob?.cancel()
         tapClearJob?.cancel()
         updateTouch { it.copy(tapPreview = null, glidePoints = emptyList()) }
-        playSoundForKey(key.kind)
         applyFrame(frames[0])
         applyFrame(frames[1])
         schedule(time)
@@ -697,7 +686,7 @@ class KeyboardController(
         released: Boolean = false,
     ) {
         if (!released) {
-            val glideBlocked = touchSnapshot.value.popup != null || touchSnapshot.value.spaceSliding
+            val glideBlocked = gesture.isLongPressArmed || touchSnapshot.value.spaceSliding
             val glide = glideTracker.move(hit, x, y, time, gestureBlocked = glideBlocked)
             if (glide.justActivated) {
                 alarmJob?.cancel()
@@ -762,23 +751,6 @@ class KeyboardController(
         scheduleTapClear(activePreview)
     }
 
-    private fun playSoundForKey(kind: KeyKind) {
-        if (state.soundProfile == SoundProfile.Off) return
-        val soundKind = when (kind) {
-            KeyKind.Space -> KeySoundKind.Space
-            KeyKind.Backspace -> KeySoundKind.Delete
-            KeyKind.Letter, KeyKind.Char -> KeySoundKind.Standard
-            KeyKind.Enter,
-            KeyKind.Shift,
-            KeyKind.Language,
-            KeyKind.PageLetters,
-            KeyKind.PageNumber,
-            KeyKind.PageSymbols,
-            KeyKind.PageMore -> KeySoundKind.Action
-        }
-        playSound(soundKind)
-    }
-
     private fun decodeAndDispatchGlide(points: List<GlidePoint>) {
         if (!state.glideTyping || engineState.password || engineState.noLearn || engineState.uriOrEmail || engineState.literalContext) return
         val coords = latestLetterCoords
@@ -787,6 +759,11 @@ class KeyboardController(
         val currentToken = ++token
         calibrator.markDirty()
         if (lang == Language.English) {
+            val needsLeadingSpace = engineState.raw.isEmpty() && run {
+                val before = runCatching { connection()?.getTextBeforeCursor(1, 0)?.toString().orEmpty() }.getOrDefault("")
+                val last = before.lastOrNull()
+                last != null && !last.isWhitespace() && last !in "([{\"'"
+            }
             scope.launch(db) {
                 val vocab = latin.glideVocabulary(10_000)
                 val candidates = decodeEnglishGlide(points, coords, vocab, maxResults = 6)
@@ -794,12 +771,16 @@ class KeyboardController(
                 withContext(Dispatchers.Main) {
                     if (currentToken != token || !inputActive || engineState.language != Language.English) return@withContext
                     if (state.haptic) haptic(HapticKind.Step)
+                    if (needsLeadingSpace && engineState.raw.isEmpty()) {
+                        runCatching { connection()?.commitText(" ", 1) }
+                    }
                     dispatch(EngineAct.GlideEnglish(candidates.first().text, candidates))
                 }
             }
         } else {
             val syllables = pinyin.allSyllables()
-            if (syllables.isEmpty()) return
+            val vocab = pinyin.glideVocab
+            if (syllables.isEmpty() && vocab.isEmpty()) return
             scope.launch(db) {
                 val best = decodePinyinGlide(
                     points = points,
@@ -807,6 +788,7 @@ class KeyboardController(
                     syllables = syllables,
                     lexiconBoost = { letters -> pinyin.hasExactLexiconWord(letters) },
                     maxResults = 3,
+                    vocab = vocab,
                 )
                 val chosen = best.firstOrNull() ?: return@launch
                 withContext(Dispatchers.Main) {
@@ -820,7 +802,6 @@ class KeyboardController(
 
     fun pick(shown: EngineState, index: Int) {
         if (state.haptic) haptic(HapticKind.Step)
-        if (state.soundProfile != SoundProfile.Off) playSound(KeySoundKind.Standard)
         dispatch(EngineAct.Pick(index), shown)
     }
 
@@ -949,6 +930,8 @@ class KeyboardController(
             val current = if (isPrivate) null else readClip(skipSensitive = true)
             val merged = mergeRecentClips(current, state.recentClips)
             if (!isPrivate && merged != state.recentClips) saveRecentClips(merged)
+            cancelActiveOverlayState()
+            exitEmojiIfOpen()
             update {
                 it.copy(
                     menu = true,
@@ -956,10 +939,33 @@ class KeyboardController(
                     freshClip = if (isPrivate) null else it.freshClip,
                     recentClips = merged,
                     overlay = Overlay.None,
+                    busy = false,
+                    askAnswer = "",
+                    askReason = "",
+                    askAttached = null,
+                    hasAskSource = false,
+                    resultText = "",
+                    resultSource = "",
+                    note = null,
+                    engine = engineState,
                 )
             }
         }
         refreshTypingSuggestions()
+    }
+
+    private fun cancelActiveOverlayState() {
+        if (state.overlay != Overlay.None) {
+            aiToken++
+            client.cancel()
+            source = null
+        }
+    }
+
+    private fun exitEmojiIfOpen() {
+        if (engineState.page == KeyboardPage.Emoji) {
+            engineState = engine.reduce(engineState, EngineAct.CloseSymbols, enter).state
+        }
     }
 
     fun pasteText(text: String) {
@@ -1077,10 +1083,26 @@ class KeyboardController(
 
     fun toggleEmojiPage() {
         if (state.haptic) haptic(HapticKind.Down)
-        if (engineState.page == KeyboardPage.Emoji) {
+        val hasOverlay = state.menu || state.overlay != Overlay.None
+        if (engineState.page == KeyboardPage.Emoji && !hasOverlay) {
             dispatch(EngineAct.CloseSymbols)
         } else {
-            update { it.copy(menu = false, expanded = false) }
+            cancelActiveOverlayState()
+            update {
+                it.copy(
+                    menu = false,
+                    expanded = false,
+                    overlay = Overlay.None,
+                    busy = false,
+                    askAnswer = "",
+                    askReason = "",
+                    askAttached = null,
+                    hasAskSource = false,
+                    resultText = "",
+                    resultSource = "",
+                    note = null,
+                )
+            }
             dispatch(EngineAct.Page(KeyboardPage.Emoji))
         }
     }
@@ -1098,7 +1120,6 @@ class KeyboardController(
 
     fun insertEmoji(text: String) {
         if (state.haptic) haptic(HapticKind.Down)
-        if (state.soundProfile != SoundProfile.Off) playSound(KeySoundKind.Standard)
         val recent = (listOf(text) + state.recentEmojis.filter { it != text }).take(40)
         update { it.copy(recentEmojis = recent) }
         saveRecentEmojis(recent)
@@ -1144,7 +1165,6 @@ class KeyboardController(
 
     fun insertSymbol(text: String) {
         if (state.haptic) haptic(HapticKind.Down)
-        if (state.soundProfile != SoundProfile.Off) playSound(KeySoundKind.Standard)
         val locked = state.symbolLocked
         val recent = (listOf(text) + state.recentSymbols.filter { it != text }).take(40)
         update { it.copy(recentSymbols = recent) }
@@ -1154,9 +1174,24 @@ class KeyboardController(
     }
 
     fun ask() {
+        if (state.overlay == Overlay.Ask) {
+            closeOverlay()
+            return
+        }
         if (engineState.password) return
+        exitEmojiIfOpen()
         if (secrets?.get().isNullOrBlank()) {
-            update { it.copy(overlay = Overlay.NeedKey, menu = false, keyDraft = "") }
+            cancelActiveOverlayState()
+            update {
+                it.copy(
+                    overlay = Overlay.NeedKey,
+                    menu = false,
+                    expanded = false,
+                    keyDraft = "",
+                    note = null,
+                    engine = engineState,
+                )
+            }
             return
         }
         val input = connection()
@@ -1176,23 +1211,146 @@ class KeyboardController(
             )
         }
         val field = input?.let(::readField)
+        if (field != null && field.text.isNotBlank()) {
+            source = field
+            update {
+                it.copy(
+                    overlay = Overlay.Ask,
+                    menu = false,
+                    expanded = false,
+                    askDraft = "",
+                    askCursor = 0,
+                    askAnswer = "",
+                    askReason = "",
+                    askAttached = field.text,
+                    hasAskSource = true,
+                    note = null,
+                    engine = engineState,
+                )
+            }
+            publish()
+            launchAsk(field.text)
+        } else {
+            source = null
+            val clipPreview = if (!engineState.noLearn) readClip(skipSensitive = true) else null
+            update {
+                it.copy(
+                    overlay = Overlay.Ask,
+                    menu = false,
+                    expanded = false,
+                    askDraft = "",
+                    askCursor = 0,
+                    askAnswer = "",
+                    askReason = "",
+                    askAttached = null,
+                    hasAskSource = false,
+                    busy = false,
+                    clip = clipPreview,
+                    note = null,
+                    engine = engineState,
+                )
+            }
+            publish()
+        }
+    }
+
+    private fun launchAsk(question: String) {
+        val key = secrets?.get()
+        if (key.isNullOrBlank()) {
+            update { it.copy(overlay = Overlay.NeedKey, busy = false, note = null) }
+            return
+        }
+        update { it.copy(busy = true, askAnswer = "", askReason = "", note = null) }
+        launchAi(
+            key = key,
+            model = askModel,
+            system = ASK_PROMPT,
+            user = question,
+            temperature = 0.7,
+            maxTokens = 4096,
+            thinking = state.askThinking,
+            onStream = { reason, answer ->
+                update { it.copy(askReason = reason, askAnswer = stripWrapped(answer)) }
+            },
+            onOk = { text ->
+                update { it.copy(busy = false, askAnswer = text, note = null) }
+            },
+        )
+    }
+
+    fun askClipboard() {
+        if (engineState.password || engineState.noLearn) return
+        val text = readClip(skipSensitive = true)?.trim().orEmpty()
+        if (text.isEmpty()) {
+            update { it.copy(note = "剪贴板是空的") }
+            return
+        }
+        source = null
         update {
             it.copy(
-                overlay = Overlay.Ask,
-                menu = false,
-                expanded = false,
-                askDraft = "",
-                askCursor = 0,
-                askAnswer = "",
-                askReason = "",
-                askAttached = field?.text?.takeIf { text -> text.isNotBlank() },
+                askAttached = text,
+                hasAskSource = false,
                 note = null,
             )
         }
-        publish()
+        launchAsk(text)
     }
 
-    fun translate() = translate(TranslateTarget.Auto)
+    fun retryAsk() {
+        val q = state.askAttached?.takeIf { it.isNotBlank() } ?: return
+        if (!state.busy) launchAsk(q)
+    }
+
+    fun clearAskQuestion() {
+        val target = source ?: return
+        if (target.start < 0) return
+        val input = connection() ?: return
+        val current = input.getExtractedText(
+            android.view.inputmethod.ExtractedTextRequest().apply {
+                hintMaxChars = 10000
+                hintMaxLines = 200
+            },
+            0,
+        )
+        val original = current?.text?.toString()?.let {
+            textAtDocumentRange(it, current.startOffset, target.start, target.end)
+        }
+        if (original == null || original != target.text) {
+            update { it.copy(note = "原文已变化，请手动清空") }
+            return
+        }
+        if (!input.setSelection(target.start, target.end) || !input.commitText("", 1)) {
+            update { it.copy(note = "当前输入框未接受清空") }
+            return
+        }
+        if (state.haptic) haptic(HapticKind.Delete)
+        source = null
+        update { it.copy(hasAskSource = false, note = "已清空原问题") }
+    }
+
+    fun pasteAndSaveKey() {
+        val value = readClip()?.trim().orEmpty()
+        if (value.isEmpty()) {
+            update { it.copy(note = "剪贴板是空的") }
+            return
+        }
+        val store = secrets
+        if (store == null || runCatching { store.set(value) }.isFailure) {
+            update { it.copy(note = "密钥保存失败，请稍后重试") }
+            return
+        }
+        finishOverlay("密钥已保存")
+        flashNote("密钥已保存")
+    }
+
+    fun translate() {
+        if ((state.overlay as? Overlay.Result)?.kind == ResultKind.Translate) {
+            closeOverlay()
+            return
+        }
+        exitEmojiIfOpen()
+        translate(TranslateTarget.Auto)
+    }
 
     fun translate(target: TranslateTarget) {
         if (engineState.password) return
@@ -1249,7 +1407,14 @@ class KeyboardController(
         }
     }
 
-    fun polish() = polish(PolishTone.Auto)
+    fun polish() {
+        if ((state.overlay as? Overlay.Result)?.kind == ResultKind.Polish) {
+            closeOverlay()
+            return
+        }
+        exitEmojiIfOpen()
+        polish(PolishTone.Auto)
+    }
 
     fun polish(tone: PolishTone) {
         if (engineState.password) return
@@ -1343,6 +1508,8 @@ class KeyboardController(
                 askReason = "",
                 askDraft = "",
                 askCursor = 0,
+                askAttached = null,
+                hasAskSource = false,
                 resultText = "",
                 resultSource = "",
                 translateTarget = TranslateTarget.Auto,
@@ -1356,7 +1523,14 @@ class KeyboardController(
         refreshTypingSuggestions()
     }
 
-    fun toggleThinking() = update { it.copy(askThinking = !it.askThinking) }
+    fun toggleThinking() {
+        val next = !state.askThinking
+        update { it.copy(askThinking = next) }
+        val q = state.askAttached?.takeIf { it.isNotBlank() }
+        if (state.overlay == Overlay.Ask && !state.busy && q != null) {
+            launchAsk(q)
+        }
+    }
 
     fun clearAttach() = update { it.copy(askAttached = null) }
 
@@ -1786,7 +1960,14 @@ class KeyboardController(
         }
         updateCalibrationForAction(act, step)
         if (step.pending == Pending.None && step.state.raw != engineState.raw) token++
+        val pageChanged = step.state.page != engineState.page
         engineState = step.state
+        if (pageChanged) {
+            gesture.cancel()
+            glideTracker.abort()
+            tapClearJob?.cancel()
+            touchSnapshot.value = TouchUiState()
+        }
         if (act is EngineAct.Pick) lastComposingSpan = null
         if (clearResult != null) {
             token++
@@ -2139,6 +2320,16 @@ class KeyboardController(
                 val packRows = DictPackStore.enabledRows(packs, disabled)
                 val layered = if (packRows.isEmpty()) binary else CompositeLexicon(binary, packRows)
                 fresh.lexicon = CachingLexicon(layered)
+                val mergedGlide = HashMap<String, Int>(8_500)
+                for ((letters, freq) in binary.topGlidePinyinVocab(8_000)) {
+                    mergedGlide[letters] = freq
+                }
+                for (syl in syllables) {
+                    if (syl.length >= 2 && syl !in mergedGlide) mergedGlide[syl] = 1_000
+                }
+                fresh.glideVocab = mergedGlide.entries
+                    .sortedByDescending { it.value }
+                    .map { it.key to it.value }
             }
         }
         val store = users
