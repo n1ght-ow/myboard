@@ -1,0 +1,40 @@
+name: Update Online Hot-Word Pack
+
+on:
+  schedule:
+    # Daily at 04:00 Asia/Shanghai (20:00 UTC)
+    - cron: '0 20 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Build hot_live.tsv and packs-manifest.json
+        run: python tools/build_hot_live.py --out-dir dist/hot-pack
+
+      - name: Publish rolling release hot-pack-latest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! gh release view hot-pack-latest >/dev/null 2>&1; then
+            gh release create hot-pack-latest \
+              --title "Hot-Word Pack (Latest)" \
+              --notes "Auto-updated online hot-word pack for N1ghtKey." \
+              --latest=false
+          fi
+          gh release upload hot-pack-latest \
+            dist/hot-pack/hot_live.tsv \
+            dist/hot-pack/packs-manifest.json \
+            --clobber

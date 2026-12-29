@@ -1,0 +1,143 @@
+# open-domain evaluation set v1 (2026-12-30)
+# Deliberately avoids ChineseLM.NEXT_HINTS and COLLOQUIAL_PHRASES to expose real LM quality.
+# columns: category	raw	expected	context	max_rank
+开放长句	bawenjianfadaoyouxiang	把文件发到邮箱		3
+开放长句	daimayijingtijiaodaocangkule	代码已经提交到仓库了		3
+开放长句	bangwodingyizhangmingtiandejipiao	帮我订一张明天的机票		3
+开放长句	xiangmujindubiyuqikuai	项目进度比预期快		3
+开放长句	qingquerenyixiahetongjine	请确认一下合同金额		3
+开放长句	shoujimeidianlechongyixiadian	手机没电了充一下电		3
+开放长句	zhejiacantingdecaihenhaochi	这家餐厅的菜很好吃		3
+开放长句	taquyiyuankanbingle	他去医院看病了		3
+开放长句	qingbabaogaofageibumenjingli	请把报告发给部门经理		3
+开放长句	xianluwendingmeiyouduankai	线路稳定没有断开		3
+开放长句	fuwuqizhongqihouhuifuzhengchang	服务器重启后恢复正常		3
+开放长句	zhegeshujukuwufalianjie	这个数据库无法连接		3
+开放长句	qingxiugaipeizhiwenjianhouzaishishi	请修改配置文件后再试试		3
+开放长句	xueshengmenzaicaochangshangpaobu	学生们在操场上跑步		3
+开放长句	jintianxiazhongyujidedaisan	今天下中雨记得带伞		3
+开放长句	womenjihuaxiazhouqubeijingchuchai	我们计划下周去北京出差		3
+开放长句	ditieshangrenhenduoyoudianji	地铁上人很多有点挤		3
+开放长句	chaoshilideshuiguofeichangxinxian	超市里的水果非常新鲜		3
+开放长句	qingshurunindeshoujihaoma	请输入您的手机号码		3
+开放长句	zhegewendangyijinggengxinwanbi	这个文档已经更新完毕		3
+开放长句	kaifahuanjingyijingbushuwancheng	开发环境已经部署完成		3
+开放长句	yemianjiazaisudubizhiqiankuailehenduo	页面加载速度比之前快了很多		3
+开放长句	banlishouxuxuyaoxiedaishenfenzheng	办理手续需要携带身份证		3
+开放长句	qingshaohoubuyaochongfutijiao	请稍候不要重复提交		3
+开放长句	zhengzaijianchawangluolianjiezhuangtai	正在检查网络连接状态		3
+开放长句	qingxuanzexuyaoxiazaidewenjian	请选择需要下载的文件		3
+开放长句	dianchichongdianshijianxuyaoliangxiaoshi	电池充电时间需要两小时		3
+开放长句	zhegechanpinxiangdangshiyong	这个产品相当实用		3
+开放长句	womenxuyaotongbuqianduanhehouduan	我们需要同步前端和后端		3
+开放长句	kehufankuizhegejiemianhenqingxi	客户反馈这个界面很清晰		3
+开放长句	qingbaocunzuixinbanbendebeifen	请保存最新版本的备份		3
+开放长句	xiacihuiyizhenduilichengbeitaolun	下次会议针对里程碑讨论		3
+开放长句	dianshigaoqingshipinhuazhihenbang	电视高清视频画质很棒		3
+开放长句	shangchangchongdianzhuanghenhaozhao	商场充电桩很好找		3
+开放长句	shuxuechengjibishangxueqigao	数学成绩比上学期高		3
+开放长句	haibianfengjingshifenyiren	海边风景十分宜人		3
+开放长句	gaotiezhanchufahouyixiaoshidaoda	高铁站出发后一小时到达		3
+开放长句	tushuguanliyouhenduozhuanyeshuji	图书馆里有很多专业书籍		3
+开放长句	luyinzhiliangqingximeiyouzayin	录音质量清晰没有杂音		3
+开放长句	qingzaidangqianmuluxiajianchawenjian	请在当前目录下检查文件		3
+开放长句	renwuzhuangtaiyijingbianweiyiwancheng	任务状态已经变为已完成		3
+开放长句	zhegejiekoufanhuideshujuweikong	这个接口返回的数据为空		3
+开放长句	baocuoxinxiyijingshuchudaochuangkou	报错信息已经输出到窗口		3
+开放长句	qinganzhaoyaoqiuwanshanjishufangan	请按照要求完善技术方案		3
+开放长句	shoudaoxinxihoujishigeiwohuifu	收到信息后及时给我回复		3
+开放长句	yinxingshouxufeikeyihulve	银行手续费可以忽略		3
+开放长句	qingzaiyemianyouxiajiaodianjiqueding	请在页面右下角点击确定		3
+开放长句	zhebiyujihuafeideshijianyaochang	这比预计花费的时间要长		3
+开放长句	zuoyehekaoshidouanpaidetuodang	作业和考试都安排得妥当		3
+开放长句	kuaidiyijingqianshouqingzhuyichashou	快递已经签收请注意查收		3
+语境同音消歧	youjian	邮件	电子	1
+语境同音消歧	ceshi	测试	接口	1
+语境同音消歧	jiekou	接口	代码	1
+语境同音消歧	jiekou	借口	找	1
+语境同音消歧	shishi	事实	根据	1
+语境同音消歧	shishi	实施	开始	1
+语境同音消歧	shishi	实时	查看	1
+语境同音消歧	shishi	时事	关注	1
+语境同音消歧	hetong	合同	确认	1
+语境同音消歧	daima	代码	提交	1
+语境同音消歧	fuwu	服务	部署	1
+语境同音消歧	peizhi	配置	修改	1
+语境同音消歧	shuju	数据	恢复	1
+语境同音消歧	xiaoxi	消息	回复	1
+语境同音消歧	qidong	启动	重新	1
+语境同音消歧	wenti	问题	解决	1
+语境同音消歧	fangfa	方法	实现	1
+语境同音消歧	fangan	方案	设计	1
+语境同音消歧	jieguo	结果	输出	1
+语境同音消歧	zhuangtai	状态	更新	1
+语境同音消歧	wenjian	文件	上传	1
+语境同音消歧	mima	密码	输入	1
+语境同音消歧	zhanghao	账号	登录	1
+语境同音消歧	jine	金额	支付	1
+语境同音消歧	kuaidi	快递	签收	1
+语境同音消歧	jipiao	机票	预订	1
+语境同音消歧	jiudian	酒店	预订	1
+语境同音消歧	beifen	备份	定期	1
+语境同音消歧	cuowu	错误	修复	1
+语境同音消歧	shijian	事件	处理	1
+语境同音消歧	shijian	时间	浪费	1
+语境同音消歧	gongshi	公式	数学	1
+语境同音消歧	gongshi	共识	达成	1
+语境同音消歧	jilu	记录	保存	1
+语境同音消歧	jilu	纪律	遵守	1
+语境同音消歧	queren	确认	订单	1
+语境同音消歧	huifu	恢复	备份	1
+语境同音消歧	huifu	回复	邮件	1
+语境同音消歧	xingcheng	行程	安排	1
+语境同音消歧	xingcheng	形成	习惯	1
+语境同音消歧	yishi	意识	安全	1
+语境同音消歧	yishi	仪式	毕业	1
+语境同音消歧	zhishi	知识	学习	1
+语境同音消歧	zhishi	指示	按照	1
+语境同音消歧	liuliang	流量	消耗	1
+语境同音消歧	mubiao	目标	明确	1
+语境同音消歧	chengben	成本	降低	1
+语境同音消歧	xiaolv	效率	提高	1
+语境同音消歧	fankui	反馈	用户	1
+语境同音消歧	youhua	优化	性能	1
+中频词与搭配	shangwukaihui	上午开会		1
+中频词与搭配	tijiaodaima	提交代码		1
+中频词与搭配	xiugaipeizhi	修改配置		1
+中频词与搭配	chakanrizhi	查看日志		1
+中频词与搭配	huifushuju	恢复数据		1
+中频词与搭配	shengchengbaogao	生成报告		1
+中频词与搭配	bushufuwu	部署服务		1
+中频词与搭配	zhongqifuwuqi	重启服务器		1
+中频词与搭配	qingshaohou	请稍候		1
+中频词与搭配	zhengzaichuli	正在处理		1
+中频词与搭配	dianchichongdian	电池充电		1
+中频词与搭配	wangluolianjie	网络连接		1
+中频词与搭配	xiazaisudu	下载速度		1
+中频词与搭配	shenfenzhenghao	身份证号		1
+中频词与搭配	dingdanbianhao	订单编号		1
+中频词与搭配	fapiaotaitou	发票抬头		1
+中频词与搭配	goumaishuliang	购买数量		1
+中频词与搭配	kefurexian	客服热线		1
+中频词与搭配	yuyueguahao	预约挂号		1
+中频词与搭配	tijianbaogao	体检报告		1
+中频词与搭配	gongjijindai	公积金贷		3
+中频词与搭配	shuihougongzi	税后工资		1
+中频词与搭配	zengzhishui	增值税		1
+中频词与搭配	shebaojiaona	社保缴纳		1
+中频词与搭配	qiyongjinggao	启用警告		3
+中频词与搭配	chuliyichang	处理异常		1
+中频词与搭配	dengluchenggong	登录成功		1
+中频词与搭配	zhifushibai	支付失败		1
+中频词与搭配	qingchuhuancun	清除缓存		1
+中频词与搭配	shuaxinyemian	刷新页面		1
+中频词与搭配	daochubiaoge	导出表格		1
+中频词与搭配	daorushuju	导入数据		1
+中频词与搭配	tianjiayonghu	添加用户		1
+中频词与搭配	shanchujilu	删除记录		1
+中频词与搭配	baocunshezhi	保存设置		1
+中频词与搭配	zhixingmingling	执行命令		1
+中频词与搭配	fangwenjiedian	访问节点		1
+中频词与搭配	jiamichuanshu	加密传输		1
+中频词与搭配	zidingyizujian	自定义组件		1
+中频词与搭配	duandianxuchuan	断点续传		1

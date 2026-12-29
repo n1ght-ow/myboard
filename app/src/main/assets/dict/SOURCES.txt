@@ -12,10 +12,18 @@ Upstream: https://github.com/iDvel/rime-ice
 License: GPL-3.0-only
 
 Chinese language model (lm.bin)
-Compact read-only binary format (MBLM v1) with memory-mapped zero-copy 1/2/3-gram lookup.
-Pruned by information gain and quantized (int16 log10*1000) from fcitx/libime lm_sc.arpa-20260629.
+Compact read-only binary format (MBLM v2) with memory-mapped zero-copy 1/2/3-gram lookup:
+- 180k vocab (18-bit IDs), up to 1.6M bigrams (4 B/entry with 7-bit quantile codebooks),
+  up to 400k trigrams (CSR 4 B/entry with 8-bit quantile codebook).
+- Rank-adaptive per-left caps (up to 6,000 continuations for top-100 function words).
+Derived from fcitx/libime lm_sc.arpa-20260629.
 Upstream: https://download.fcitx-im.org/data/lm_sc.arpa-20260629.tar.zst
 License: LGPL-2.1-or-later
+
+Optional external high-order grammar model (external.gram)
+Native Rime::Grammar/1.0 reader using positional pread + bounded LRU page cache (<= 9 MB RAM).
+Recommended upstream: https://github.com/amzxyz/RIME-LMDG (wanxiang-lts-zh-hans.gram)
+License: CC-BY-4.0
 
 English lexicon
 Derived from FrequencyWords content/2018/en/en_50k.txt

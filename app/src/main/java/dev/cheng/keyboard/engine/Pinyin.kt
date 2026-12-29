@@ -31,6 +31,9 @@ class PinyinDecoder(syllables: Set<String>) {
     var lm: BinaryLM = BinaryLM.Empty
 
     @Volatile
+    var gramLm: GramLM = GramLM.Empty
+
+    @Volatile
     var glideVocab: List<Pair<String, Int>> = emptyList()
 
     fun allSyllables(): List<String> = syllableList
@@ -121,7 +124,7 @@ class PinyinDecoder(syllables: Set<String>) {
             .filter { keepWritten || !shattersIncompleteTail(it.parts, activeTrie) }
             .minOfOrNull { it.parts.size }
             ?: if (open.isEmpty()) letters.length.coerceAtLeast(1) else Int.MAX_VALUE
-        val cjkContext = extractTrailingCjk(context, maxChars = 4)
+        val cjkContext = extractTrailingCjk(context, maxChars = if (!gramLm.isEmpty) 7 else 4)
         val userRecords = user.values.toList()
         val blockedSnapshot = if (blockedWordsSet.isEmpty()) emptySet() else HashSet(blockedWordsSet)
         val book = Book(
@@ -898,6 +901,12 @@ class PinyinDecoder(syllables: Set<String>) {
     ) {
         private val cache = HashMap<String, List<LexRow>>()
         private val abbrevCache = HashMap<String, List<LexRow>>()
+        private val lmIdCache = HashMap<String, Int>(64)
+
+        private fun lmWordId(word: String): Int {
+            if (lm.isEmpty || word.isEmpty()) return -1
+            return lmIdCache.getOrPut(word) { lm.wordId(word) }
+        }
 
         private fun isBlocked(text: String): Boolean =
             blockedWords.isNotEmpty() && text in blockedWords && text.codePointCount(0, text.length) >= 2
@@ -1408,7 +1417,7 @@ class PinyinDecoder(syllables: Set<String>) {
                 if (reduplicatedAdverb && item.text == "地" && item.syllables == "de") {
                     bonus = maxOf(bonus, 18.0)
                 }
-                val chineseBonus = ChineseLM.contextBonus(cjkContext, item.text, ngram, lm)
+                val chineseBonus = ChineseLM.contextBonus(cjkContext, item.text, ngram, lm, gramLm)
                 if (chineseBonus > 0.0) {
                     bonus = maxOf(bonus, chineseBonus * k * k)
                 }
@@ -2154,8 +2163,18 @@ class PinyinDecoder(syllables: Set<String>) {
                     if (dp[start].isEmpty()) continue
                     val spanLen = end - start
                     val subParts = parts.subList(start, end)
-                    val spanOptions = ArrayList<Pair<LexRow, Double>>(8)
-                    for (row in spell(subParts, boostUser = (spanLen >= 2)).take(4)) {
+                    val spanOptions = ArrayList<Pair<LexRow, Double>>(10)
+                    val spanLimit = when {
+                        spanLen == 1 -> if (multiSylSentence) 10 else 6
+                        spanLen == 2 -> 8
+                        else -> 6
+                    }
+                    val spanTake = when {
+                        spanLen == 1 -> if (multiSylSentence) 6 else 4
+                        spanLen == 2 -> 6
+                        else -> 4
+                    }
+                    for (row in spell(subParts, boostUser = (spanLen >= 2), limit = spanLimit).take(spanTake)) {
                         spanOptions += row to 0.0
                     }
                     if (spanLen >= 2) {
@@ -2186,11 +2205,20 @@ class PinyinDecoder(syllables: Set<String>) {
                             for (q in missing) contextPhraseCache[q] = fetched[q] ?: 0
                         }
                     }
+                    val rowLmIds = if (!lm.isEmpty) {
+                        IntArray(spanOptions.size) { i -> lmWordId(spanOptions[i].first.text) }
+                    } else {
+                        null
+                    }
+                    val transCache = if (spanLen >= 1 && !lm.isEmpty) HashMap<Long, Double>() else null
+                    val lmSpanScale = (1.0 + 0.45 * (spanLen - 1)).coerceAtMost(2.0)
                     for (prev in dp[start]) {
                         var singleAddedForPrev = 0
-                        for ((row, variantPen) in spanOptions) {
+                        for (optIdx in spanOptions.indices) {
+                            val (row, variantPen) = spanOptions[optIdx]
+                            val rowId = rowLmIds?.get(optIdx) ?: -1
                             if (spanLen == 1 && parts.size > 1) {
-                                if (singleAddedForPrev >= 4) continue
+                                if (singleAddedForPrev >= 6) continue
                                 singleAddedForPrev++
                             }
                             val stepPenalty = if (prev.pieces == 0) 0.0 else 5.5
@@ -2211,8 +2239,8 @@ class PinyinDecoder(syllables: Set<String>) {
                                 if (!hasContext) {
                                     0.0
                                 } else {
-                                    var ctxBonus = ChineseLM.contextBonus(cjkContext, row.text, ngram, lm) +
-                                        userBigramTransition(cjkContext, row.text)
+                                    var ctxBonus = (ChineseLM.contextBonus(cjkContext, row.text, ngram, lm, gramLm) +
+                                        userBigramTransition(cjkContext, row.text)) * lmSpanScale
                                     if (contextPhraseCache != null && row.text.length in 1..3) {
                                         for (sfx in contextSuffixes) {
                                             val pf = contextPhraseCache[sfx + row.text] ?: 0
@@ -2229,7 +2257,20 @@ class PinyinDecoder(syllables: Set<String>) {
                                     ctxBonus
                                 }
                             } else {
-                                ChineseLM.transitionBonus(prev.prevWord, prev.lastWord, row.text, ngram, lm, fullPrevText = prev.text) + userBigramTransition(prev.text, row.text)
+                                val baseCol = if (transCache != null && prev.lastWordId >= 0 && rowId >= 0) {
+                                    val key = ((prev.prevWordId.toLong() + 1L) shl 40) or
+                                        (prev.lastWordId.toLong() shl 20) or rowId.toLong()
+                                    transCache[key] ?: ChineseLM.transitionBonusById(
+                                        prev.prevWordId, prev.lastWordId, rowId,
+                                        prev.lastWord, row.text, ngram, lm, fullPrevText = prev.text,
+                                    ).also { transCache[key] = it }
+                                } else {
+                                    ChineseLM.transitionBonusById(
+                                        prev.prevWordId, prev.lastWordId, rowId,
+                                        prev.lastWord, row.text, ngram, lm, fullPrevText = prev.text,
+                                    )
+                                }
+                                (baseCol + userBigramTransition(prev.text, row.text)) * lmSpanScale
                             }
                             val linearStep = spanLen * ln(row.freq.coerceAtLeast(1).toDouble()) +
                                 cohesion + timeBonus + clauseEndAdj + transitionBonus -
@@ -2242,6 +2283,9 @@ class PinyinDecoder(syllables: Set<String>) {
                                 prev.pieces + 1,
                                 lastWord = row.text,
                                 prevWord = prev.lastWord,
+                                words = prev.words + row.text,
+                                lastWordId = rowId,
+                                prevWordId = prev.lastWordId,
                             )
                         }
                     }
@@ -2253,7 +2297,7 @@ class PinyinDecoder(syllables: Set<String>) {
                         for (row in bridgeRows) {
                             val stepPenalty = if (prev.pieces == 0) 0.0 else 5.5
                             val transitionBonus = if (prev.text.isEmpty()) {
-                                if (hasContext) ChineseLM.contextBonus(cjkContext, row.text, ngram, lm) else 0.0
+                                if (hasContext) ChineseLM.contextBonus(cjkContext, row.text, ngram, lm, gramLm) else 0.0
                             } else {
                                 ChineseLM.transitionBonus(prev.prevWord, prev.lastWord, row.text, ngram, lm, fullPrevText = prev.text)
                             }
@@ -2266,6 +2310,7 @@ class PinyinDecoder(syllables: Set<String>) {
                                 prev.pieces + 1,
                                 lastWord = row.text,
                                 prevWord = prev.lastWord,
+                                words = prev.words + row.text,
                             )
                         }
                     }
@@ -2276,10 +2321,23 @@ class PinyinDecoder(syllables: Set<String>) {
                     val existing = bestLinear[cand.text]
                     if (existing == null || cand.score > existing.score) bestLinear[cand.text] = cand
                 }
-                dp[end] = ArrayList(bestLinear.values.sortedByDescending { it.score }.take(10))
+                dp[end] = ArrayList(bestLinear.values.sortedByDescending { it.score }.take(12))
             }
             val totalSyl = parts.size.coerceAtLeast(1)
-            return dp[parts.size].take(6).map { piece ->
+            val coarse = dp[parts.size].take(12)
+            val reranked = if (!gramLm.isEmpty && parts.size >= 2 && coarse.size > 1) {
+                coarse.map { piece ->
+                    val gramBonus = if (piece.words.isNotEmpty()) {
+                        gramLm.scoreSentence(piece.words, cjkContext) * 1.15
+                    } else {
+                        0.0
+                    }
+                    if (gramBonus != 0.0) piece.copy(score = piece.score + gramBonus) else piece
+                }.sortedByDescending { it.score }
+            } else {
+                coarse
+            }
+            return reranked.take(8).map { piece ->
                 val mappedScore = if (totalSyl == 1) {
                     PinyinScoring.wordScore(piece.text, piece.freq)
                 } else {

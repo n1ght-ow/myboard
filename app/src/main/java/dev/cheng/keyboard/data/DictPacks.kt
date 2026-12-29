@@ -8,8 +8,11 @@ import dev.cheng.keyboard.model.LexRow
 import java.io.File
 
 object DictPackStore {
+    const val SUBSCRIBED_HOT_PACK_ID = "sub_hot_live"
     private const val BUILTIN_ASSET_DIR = "dict/packs"
     private const val USER_DIR_NAME = "dict_packs"
+
+    fun isSubscribedPack(id: String): Boolean = id.startsWith("sub_")
 
     fun readSyllables(context: Context): Set<String> = runCatching {
         context.assets.open("dict/syllables.txt").bufferedReader(Charsets.UTF_8).use { reader ->
@@ -94,9 +97,40 @@ object DictPackStore {
         }.getOrElse { DictPackParseResult(error = "保存词包失败，请检查存储空间") }
     }
 
+    fun saveSubscribedPack(
+        context: Context,
+        packId: String,
+        rawText: String,
+        validSyllables: Set<String>,
+    ): DictPackParseResult {
+        val parsed = DictPackCodec.parse(
+            text = rawText,
+            fallbackId = packId,
+            builtin = false,
+            validSyllables = validSyllables,
+        )
+        val pack = parsed.pack ?: return parsed
+        val id = DictPackCodec.sanitizeId(packId).let { if (it.startsWith("sub_")) it else "sub_${it.take(28)}" }
+        val stored = pack.copy(id = id, builtin = false)
+        return runCatching {
+            val dir = File(context.filesDir, USER_DIR_NAME).apply { mkdirs() }
+            val tmp = File(dir, "$id.tsv.tmp")
+            val out = File(dir, "$id.tsv")
+            tmp.writeText(DictPackCodec.encode(stored), Charsets.UTF_8)
+            if (!tmp.renameTo(out)) {
+                tmp.copyTo(out, overwrite = true)
+                tmp.delete()
+            }
+            DictPackParseResult(pack = stored)
+        }.getOrElse { DictPackParseResult(error = "保存在线词包失败，请检查存储空间") }
+    }
+
+    fun subscribedPackFile(context: Context, packId: String = SUBSCRIBED_HOT_PACK_ID): File =
+        File(File(context.filesDir, USER_DIR_NAME), "${DictPackCodec.sanitizeId(packId)}.tsv")
+
     fun deleteImported(context: Context, packId: String): Boolean {
         val id = DictPackCodec.sanitizeId(packId)
-        if (!id.startsWith("user_")) return false
+        if (!id.startsWith("user_") && !id.startsWith("sub_")) return false
         val file = File(File(context.filesDir, USER_DIR_NAME), "$id.tsv")
         return runCatching { if (file.isFile) file.delete() else false }.getOrDefault(false)
     }

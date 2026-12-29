@@ -30,6 +30,8 @@ import dev.cheng.keyboard.data.PrefKeys
 import dev.cheng.keyboard.data.Secrets
 import dev.cheng.keyboard.data.UserStore
 import dev.cheng.keyboard.data.DictPackStore
+import dev.cheng.keyboard.data.HotPackUpdater
+import dev.cheng.keyboard.data.LanguageModelStore
 import dev.cheng.keyboard.data.decodeRecentClips
 import dev.cheng.keyboard.data.decodeRecentTokens
 import dev.cheng.keyboard.data.encodeRecentClips
@@ -51,6 +53,7 @@ import dev.cheng.keyboard.engine.ChineseNgram
 import dev.cheng.keyboard.engine.Cmd
 import dev.cheng.keyboard.engine.CompositeLexicon
 import dev.cheng.keyboard.engine.Decode
+import dev.cheng.keyboard.engine.GramLM
 import dev.cheng.keyboard.engine.EngineAct
 import dev.cheng.keyboard.engine.EngineState
 import dev.cheng.keyboard.engine.FuzzyConfig
@@ -192,6 +195,9 @@ class KeyboardController(
     private val lexiconLock = Any()
     private var openLexicon: BinaryLexicon? = null
     private var openLm: BinaryLM? = null
+    private var openGramLm: GramLM? = null
+    @Volatile
+    private var lastHotPackTriggerMs: Long = 0L
     private val gesture = KeyGesture(slopPx = 16f, caseSlopPx = 24f, swipePx = 36f)
     private val glideTracker = GlideTracker()
     @Volatile
@@ -389,15 +395,18 @@ class KeyboardController(
         dbExecutor.shutdown()
         runCatching { loaderExecutor.awaitTermination(300L, TimeUnit.MILLISECONDS) }
         runCatching { dbExecutor.awaitTermination(300L, TimeUnit.MILLISECONDS) }
-        val (toCloseLex, toCloseLm) = synchronized(lexiconLock) {
+        val (toCloseLex, toCloseLm, toCloseGram) = synchronized(lexiconLock) {
             val lex = openLexicon
             val model = openLm
+            val gram = openGramLm
             openLexicon = null
             openLm = null
-            lex to model
+            openGramLm = null
+            Triple(lex, model, gram)
         }
         runCatching { toCloseLex?.close() }
         runCatching { toCloseLm?.close() }
+        runCatching { toCloseGram?.close() }
         runCatching { users?.close() }
         users = null
         bridge.hostPackage = null
@@ -2306,6 +2315,12 @@ class KeyboardController(
         val lmFile = installLanguageModel(context)
         val openedLm = if (lmFile != null) runCatching { BinaryLM.open(lmFile) }.getOrNull() else null
         if (openedLm != null) fresh.lm = openedLm
+        val externalLmEnabled = runCatching {
+            context.settingsStore.data.first()[PrefKeys.externalLmEnabled] ?: true
+        }.getOrDefault(true)
+        val gramFile = LanguageModelStore.activeGramFile(context, externalLmEnabled)
+        val openedGram = if (gramFile != null) runCatching { GramLM.open(gramFile) }.getOrNull() else null
+        fresh.gramLm = openedGram ?: GramLM.Empty
         val file = installLexicon(context)
         var openedBinary: BinaryLexicon? = null
         if (file != null) {
@@ -2338,7 +2353,7 @@ class KeyboardController(
             fresh.loadUserBigrams(runCatching { store.loadZhBigrams() }.getOrDefault(emptyList()))
             fresh.loadBlockedWords(runCatching { store.loadBlockedZh() }.getOrDefault(emptyList()))
         }
-        val (previousLexicon, previousLm) = synchronized(lexiconLock) {
+        val (previousLexicon, previousLm, previousGram) = synchronized(lexiconLock) {
             val prevLex = if (openedBinary != null) {
                 val p = openLexicon
                 openLexicon = openedBinary
@@ -2353,16 +2368,20 @@ class KeyboardController(
             } else {
                 null
             }
-            prevLex to prevLm
+            val prevGram = openGramLm
+            openGramLm = openedGram
+            Triple(prevLex, prevLm, prevGram)
         }
         pinyin = fresh
         dictionariesReady = true
-        if (previousLexicon != null || previousLm != null) {
+        if (previousLexicon != null || previousLm != null || previousGram != null) {
             scope.launch(db) {
                 previousLexicon?.close()
                 previousLm?.close()
+                previousGram?.close()
             }
         }
+        triggerSilentHotPackCheck()
         runCatching {
             val stream = runCatching { context.assets.open("dict/english.tsv") }
                 .getOrElse { GZIPInputStream(context.assets.open("dict/english.tsv.gz")) }
@@ -2413,6 +2432,15 @@ class KeyboardController(
                     publish()
                 }
             }
+        }
+    }
+
+    private fun triggerSilentHotPackCheck() {
+        val now = System.currentTimeMillis()
+        if (now - lastHotPackTriggerMs < 30L * 60L * 1000L) return
+        lastHotPackTriggerMs = now
+        scope.launch(Dispatchers.IO) {
+            runCatching { HotPackUpdater.checkAndUpdate(context, force = false) }
         }
     }
 

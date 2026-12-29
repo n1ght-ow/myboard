@@ -47,6 +47,7 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Slider
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
@@ -92,6 +93,11 @@ import dev.cheng.keyboard.R
 import dev.cheng.keyboard.ai.MODEL_FLASH
 import dev.cheng.keyboard.ai.MODEL_PRO
 import dev.cheng.keyboard.data.DictPackStore
+import dev.cheng.keyboard.data.ExternalLmResult
+import dev.cheng.keyboard.data.ExternalLmStatus
+import dev.cheng.keyboard.data.HotPackSyncResult
+import dev.cheng.keyboard.data.HotPackUpdater
+import dev.cheng.keyboard.data.LanguageModelStore
 import dev.cheng.keyboard.data.PrefKeys
 import dev.cheng.keyboard.engine.FuzzyConfig
 import dev.cheng.keyboard.engine.FuzzyPair
@@ -339,6 +345,7 @@ private fun SettingsRoot(refreshTick: Int) {
                         TryFieldCard(colors)
                         LexiconAndUpdateSection(context, version, refreshTick, colors, scope)
                         UserWordsCard(context, colors, scope)
+                        HighOrderLmCard(context, colors, scope)
                         DictPacksCard(context, colors, scope)
                     }
                     Column(
@@ -359,6 +366,7 @@ private fun SettingsRoot(refreshTick: Int) {
                 }
                 LexiconAndUpdateSection(context, version, refreshTick, colors, scope)
                 UserWordsCard(context, colors, scope)
+                HighOrderLmCard(context, colors, scope)
                 DictPacksCard(context, colors, scope)
                 FooterNotice(colors)
             }
@@ -1363,6 +1371,253 @@ private fun readPackText(context: Context, uri: Uri): Pair<String?, String?> {
 }
 
 @Composable
+private fun HighOrderLmCard(
+    context: Context,
+    colors: SettingsColors,
+    scope: CoroutineScope,
+) {
+    val prefs by context.settingsStore.data.collectAsState(initial = null)
+    val enabledPref = prefs?.get(PrefKeys.externalLmEnabled) ?: true
+    val client = remember(context) { UpdateClient(context) }
+    val main = remember { Handler(Looper.getMainLooper()) }
+    var refreshKey by remember { mutableIntStateOf(0) }
+    var status by remember { mutableStateOf<ExternalLmStatus?>(null) }
+    var downloading by remember { mutableStateOf(false) }
+    var progressPct by remember { mutableIntStateOf(0) }
+    var progressRoute by remember { mutableStateOf("") }
+    var progressBytes by remember { mutableStateOf(0L to 0L) }
+    var message by remember { mutableStateOf<String?>(null) }
+    var failure by remember { mutableStateOf<String?>(null) }
+    val ticket = remember { intArrayOf(0) }
+
+    DisposableEffect(client) {
+        onDispose {
+            client.cancel()
+            main.removeCallbacksAndMessages(null)
+        }
+    }
+
+    LaunchedEffect(enabledPref, refreshKey) {
+        status = withContext(Dispatchers.IO) {
+            runCatching { LanguageModelStore.status(context, enabledPref) }.getOrNull()
+        }
+    }
+
+    val importer = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        failure = null
+        message = "正在校验并导入本地 .gram 模型…"
+        scope.launch {
+            val result = withContext(Dispatchers.IO) {
+                LanguageModelStore.importLocalGram(context, uri)
+            }
+            when (result) {
+                is ExternalLmResult.Ok -> {
+                    val mb = String.format(Locale.ROOT, "%.1f MB", result.sizeBytes / (1024.0 * 1024.0))
+                    message = "已导入并启用「${result.name}」（$mb）"
+                    failure = null
+                }
+                is ExternalLmResult.Failed -> {
+                    message = null
+                    failure = result.message
+                }
+            }
+            refreshKey++
+        }
+    }
+
+    SettingsCard(colors) {
+        CardHeader(
+            title = "高阶语言模型",
+            subtitle = "内置紧凑 3-gram（MBLM v2）兜底；可选挂载万象高阶文法模型（~366 MB 磁盘，按需读取，运行内存上限 ~9 MB）。",
+            colors = colors,
+        ) {
+            CycleIcon(colors.accent, Modifier.size(18.dp))
+        }
+        Spacer(Modifier.height(10.dp))
+        val cur = status
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(12.dp))
+                .background(colors.field)
+                .padding(horizontal = 12.dp, vertical = 10.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            Row(
+                Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        Text(
+                            cur?.name ?: LanguageModelStore.WANXIANG_DISPLAY_NAME,
+                            color = colors.text,
+                            fontSize = 14.5.sp,
+                            fontWeight = FontWeight.Medium,
+                        )
+                        when {
+                            cur?.enabled == true -> StatusBadge("已启用", colors.successSoft, colors.success)
+                            cur?.installed == true -> StatusBadge("已停用", colors.field, colors.subtle)
+                            else -> StatusBadge("未安装", colors.accentSoft, colors.accent)
+                        }
+                    }
+                    val detail = when {
+                        cur?.installed == true -> {
+                            val mb = String.format(Locale.ROOT, "%.1f MB", cur.sizeBytes / (1024.0 * 1024.0))
+                            "磁盘占用 $mb · 分块按需读取（内存 ≤ ${cur.ramBudgetMb} MB）"
+                        }
+                        cur != null && cur.partialBytes > 0L -> {
+                            val mb = String.format(Locale.ROOT, "%.1f MB", cur.partialBytes / (1024.0 * 1024.0))
+                            "已下载 $mb，支持断点续传"
+                        }
+                        else -> "未安装外置大模型，当前使用内置 MBLM v2（12.6 MB）"
+                    }
+                    Text(detail, color = colors.subtle, fontSize = 12.sp, lineHeight = 17.sp)
+                }
+                if (cur?.installed == true && !downloading) {
+                    Switch(
+                        checked = cur.enabled,
+                        onCheckedChange = { next ->
+                            failure = null
+                            message = null
+                            scope.launch {
+                                runCatching { LanguageModelStore.setEnabled(context, next) }
+                                message = if (next) "已启用高阶文法模型" else "已切回内置 MBLM v2 模型"
+                                refreshKey++
+                            }
+                        },
+                        colors = SwitchDefaults.colors(
+                            checkedThumbColor = colors.onAccent,
+                            checkedTrackColor = colors.accent,
+                            uncheckedThumbColor = colors.subtle,
+                            uncheckedTrackColor = colors.card,
+                            uncheckedBorderColor = colors.fieldBorder,
+                        ),
+                    )
+                }
+            }
+
+            if (downloading) {
+                Spacer(Modifier.height(6.dp))
+                val (got, total) = progressBytes
+                val totalRef = if (total > 0L) total else LanguageModelStore.WANXIANG_APPROX_BYTES
+                val sizeInfo = String.format(
+                    Locale.ROOT,
+                    "%.1f / %.1f MB",
+                    got / (1024.0 * 1024.0),
+                    totalRef / (1024.0 * 1024.0),
+                )
+                val routeHint = if (progressRoute.isNotBlank()) "（$progressRoute）" else ""
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Text("下载中$routeHint · $sizeInfo", color = colors.text, fontSize = 12.5.sp)
+                    Spacer(Modifier.weight(1f))
+                    Text("$progressPct%", color = colors.accent, fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold)
+                }
+                Spacer(Modifier.height(5.dp))
+                Box(
+                    Modifier
+                        .fillMaxWidth()
+                        .height(6.dp)
+                        .clip(CircleShape)
+                        .background(colors.card),
+                ) {
+                    Box(
+                        Modifier
+                            .fillMaxWidth((progressPct.coerceIn(0, 100)) / 100f)
+                            .height(6.dp)
+                            .clip(CircleShape)
+                            .background(colors.accent),
+                    )
+                }
+            }
+        }
+
+        Spacer(Modifier.height(10.dp))
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            if (downloading) {
+                SmallChipButton("取消下载", colors) {
+                    ticket[0]++
+                    client.cancel()
+                    downloading = false
+                    message = "已暂停下载，进度已保留（可随时断点续传）"
+                    refreshKey++
+                }
+            } else {
+                ActionButton(
+                    label = when {
+                        cur?.installed == true -> "重新校验/下载"
+                        (cur?.partialBytes ?: 0L) > 0L -> "继续下载"
+                        else -> "一键下载万象模型"
+                    },
+                    primary = cur?.installed != true,
+                    colors = colors,
+                ) {
+                    failure = null
+                    message = null
+                    downloading = true
+                    progressPct = 0
+                    progressRoute = ""
+                    val curTicket = ++ticket[0]
+                    scope.launch {
+                        val result = withContext(Dispatchers.IO) {
+                            LanguageModelStore.downloadWanxiang(context, client) { pct, route, read, total ->
+                                main.post {
+                                    if (ticket[0] == curTicket) {
+                                        progressPct = pct
+                                        progressRoute = route
+                                        progressBytes = read to total
+                                    }
+                                }
+                            }
+                        }
+                        if (ticket[0] != curTicket) return@launch
+                        downloading = false
+                        when (result) {
+                            is ExternalLmResult.Ok -> {
+                                val mb = String.format(Locale.ROOT, "%.1f MB", result.sizeBytes / (1024.0 * 1024.0))
+                                message = "已安装并启用「${result.name}」（$mb）"
+                                failure = null
+                            }
+                            is ExternalLmResult.Failed -> {
+                                message = null
+                                failure = result.message
+                            }
+                        }
+                        refreshKey++
+                    }
+                }
+                ActionButton("导入 .gram", primary = false, colors = colors) {
+                    failure = null
+                    message = null
+                    importer.launch(arrayOf("*/*"))
+                }
+                if (cur?.installed == true) {
+                    SmallChipButton("删除模型", colors) {
+                        failure = null
+                        message = null
+                        scope.launch {
+                            withContext(Dispatchers.IO) { LanguageModelStore.delete(context) }
+                            message = "已删除外置高阶模型并切回内置 MBLM v2"
+                            refreshKey++
+                        }
+                    }
+                }
+            }
+        }
+        failure?.let { StatusNote(it, colors.danger) }
+        message?.let { StatusNote(it, colors.accent) }
+    }
+}
+
+@Composable
 private fun DictPacksCard(
     context: Context,
     colors: SettingsColors,
@@ -1371,11 +1626,48 @@ private fun DictPacksCard(
     val prefs by context.settingsStore.data.collectAsState(initial = null)
     val disabledRaw = prefs?.get(PrefKeys.disabledPacks).orEmpty()
     val disabled = remember(disabledRaw) { DictPackStore.disabledSet(disabledRaw) }
+    val hotAutoUpdate = prefs?.get(PrefKeys.hotPackAutoUpdate) ?: false
+    val hotWifiOnly = prefs?.get(PrefKeys.hotPackWifiOnly) ?: true
+    val hotVersion = prefs?.get(PrefKeys.hotPackVersion) ?: 0
+    val hotUpdatedAt = prefs?.get(PrefKeys.hotPackUpdatedAt).orEmpty()
+    val hotCustomUrl = prefs?.get(PrefKeys.hotPackCustomUrl).orEmpty()
     var packs by remember { mutableStateOf<List<DictPack>>(emptyList()) }
     var loaded by remember { mutableStateOf(false) }
     var refreshKey by remember { mutableIntStateOf(0) }
+    var syncingHot by remember { mutableStateOf(false) }
+    var showCustomUrl by remember { mutableStateOf(false) }
+    var customUrlDraft by remember(hotCustomUrl) { mutableStateOf(hotCustomUrl) }
     var message by remember { mutableStateOf<String?>(null) }
     var failure by remember { mutableStateOf<String?>(null) }
+
+    fun triggerHotSync(force: Boolean) {
+        if (syncingHot) return
+        syncingHot = true
+        failure = null
+        message = if (force) "正在检查并更新在线热词…" else null
+        scope.launch {
+            val result = withContext(Dispatchers.IO) {
+                HotPackUpdater.checkAndUpdate(context, force = force)
+            }
+            syncingHot = false
+            when (result) {
+                is HotPackSyncResult.Updated -> {
+                    message = "在线热词已更新至 v${result.version}（${result.wordCount} 词）"
+                    failure = null
+                }
+                is HotPackSyncResult.UpToDate -> {
+                    message = "在线热词已是最新（v${result.version}）"
+                    failure = null
+                }
+                is HotPackSyncResult.Skipped -> Unit
+                is HotPackSyncResult.Failed -> {
+                    message = null
+                    failure = result.message
+                }
+            }
+            refreshKey++
+        }
+    }
 
     LaunchedEffect(refreshKey) {
         packs = withContext(Dispatchers.IO) {
@@ -1432,6 +1724,105 @@ private fun DictPacksCard(
             GridIcon(colors.accent, Modifier.size(18.dp))
         }
         Spacer(Modifier.height(10.dp))
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(12.dp))
+                .background(colors.field)
+                .padding(horizontal = 12.dp, vertical = 10.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Row(
+                Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        Text("在线热词包", color = colors.text, fontSize = 14.5.sp, fontWeight = FontWeight.Medium)
+                        StatusBadge("自动更新", colors.accentSoft, colors.accent)
+                    }
+                    val sub = if (hotVersion > 0) {
+                        val datePart = hotUpdatedAt.take(10).takeIf { it.isNotBlank() }?.let { " · $it" }.orEmpty()
+                        "当前版本 v$hotVersion$datePart · 每 24 小时静默检查"
+                    } else {
+                        "开启后每日自动从官方 GitHub Releases 同步最新热词"
+                    }
+                    Text(sub, color = colors.subtle, fontSize = 12.sp, lineHeight = 17.sp)
+                }
+                Switch(
+                    checked = hotAutoUpdate,
+                    onCheckedChange = { next ->
+                        scope.launch {
+                            runCatching {
+                                context.settingsStore.edit { it[PrefKeys.hotPackAutoUpdate] = next }
+                            }
+                            if (next && hotVersion == 0) {
+                                triggerHotSync(force = true)
+                            }
+                        }
+                    },
+                    colors = SwitchDefaults.colors(
+                        checkedThumbColor = colors.onAccent,
+                        checkedTrackColor = colors.accent,
+                        uncheckedThumbColor = colors.subtle,
+                        uncheckedTrackColor = colors.card,
+                        uncheckedBorderColor = colors.fieldBorder,
+                    ),
+                )
+            }
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                SmallChipButton(if (syncingHot) "更新中…" else "立即更新", colors) {
+                    triggerHotSync(force = true)
+                }
+                SmallChipButton(if (hotWifiOnly) "仅 Wi-Fi ✓" else "不限网络", colors) {
+                    scope.launch {
+                        runCatching {
+                            context.settingsStore.edit { it[PrefKeys.hotPackWifiOnly] = !hotWifiOnly }
+                        }
+                    }
+                }
+                SmallChipButton(if (showCustomUrl) "收起订阅源" else "自定义源", colors) {
+                    showCustomUrl = !showCustomUrl
+                }
+            }
+            if (showCustomUrl) {
+                Row(
+                    Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    OutlinedTextField(
+                        value = customUrlDraft,
+                        onValueChange = { customUrlDraft = it },
+                        singleLine = true,
+                        placeholder = { Text("留空使用官方源（支持 HTTPS 清单或 TSV）", fontSize = 12.sp) },
+                        modifier = Modifier.weight(1f),
+                    )
+                    SmallChipButton("保存", colors) {
+                        val trimmed = customUrlDraft.trim()
+                        if (trimmed.isNotEmpty() && !trimmed.startsWith("https://", ignoreCase = true)) {
+                            failure = "订阅地址必须使用 HTTPS"
+                            return@SmallChipButton
+                        }
+                        scope.launch {
+                            runCatching {
+                                context.settingsStore.edit { it[PrefKeys.hotPackCustomUrl] = trimmed }
+                            }
+                            message = if (trimmed.isEmpty()) "已恢复官方热词订阅源" else "已保存自定义热词订阅源"
+                            failure = null
+                        }
+                    }
+                }
+            }
+        }
+        Spacer(Modifier.height(10.dp))
         Row(
             Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
@@ -1477,7 +1868,11 @@ private fun DictPacksCard(
                                 ) {
                                     Text(pack.name, color = colors.text, fontSize = 14.5.sp, fontWeight = FontWeight.Medium)
                                     StatusBadge(
-                                        label = if (pack.builtin) "内置" else "已导入",
+                                        label = when {
+                                            pack.builtin -> "内置"
+                                            DictPackStore.isSubscribedPack(pack.id) -> "自动更新"
+                                            else -> "已导入"
+                                        },
                                         bg = colors.accentSoft,
                                         fg = colors.accent,
                                     )

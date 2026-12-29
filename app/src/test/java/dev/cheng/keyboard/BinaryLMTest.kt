@@ -10,17 +10,26 @@ import org.junit.Test
 class BinaryLMTest {
 
     @Test
-    fun bundledModelLoadsExpectedCountsAndCollocations() {
+    fun bundledModelLoadsExpectedV2CountsAndExpandedCollocations() {
         val lm = LexiconTestEnv.shared.lm
-        assertTrue("expected >= 100k vocab, got ${lm.vocabCount}", lm.vocabCount >= 100_000)
-        assertTrue("expected >= 250k bigrams, got ${lm.bigramCount}", lm.bigramCount >= 250_000)
-        assertTrue("expected >= 40k trigrams, got ${lm.trigramCount}", lm.trigramCount >= 40_000)
+        assertEquals("expected MBLM v2 format", BinaryLM.FORMAT_VERSION_V2, lm.formatVersion)
+        assertTrue("expected >= 150k vocab, got ${lm.vocabCount}", lm.vocabCount >= 150_000)
+        assertTrue("expected >= 1.2M bigrams, got ${lm.bigramCount}", lm.bigramCount >= 1_200_000)
+        assertTrue("expected >= 300k trigrams, got ${lm.trigramCount}", lm.trigramCount >= 300_000)
+        assertTrue("expected trigram parents > 0", lm.triParentCount > 0)
         assertTrue(lm.wordId("我们") >= 0)
         assertTrue(lm.wordId("电子") >= 0)
         assertTrue(lm.wordId("邮件") >= 0)
         assertEquals(-1, lm.wordId("完全不存在的自定义造词"))
 
-        // Real-corpus collocations should yield positive conditional gains.
+        // Previously pruned by MAX_BIGRAMS_PER_LEFT=48; must now be retained in MBLM v2.
+        assertTrue("上午 -> 开会 should have positive LM gain", lm.bigramGain("上午", "开会") > 0.0)
+        assertTrue("手机 -> 没电 should have positive LM gain", lm.bigramGain("手机", "没电") > 0.0)
+        assertTrue("已经 -> 提交 should have positive LM gain", lm.bigramGain("已经", "提交") > 0.0)
+        assertTrue("把 -> 文件 should have positive LM gain", lm.bigramGain("把", "文件") > 0.0)
+        assertTrue("到 -> 邮箱 should have positive LM gain", lm.bigramGain("到", "邮箱") > 0.0)
+
+        // Core collocations
         assertTrue("电子 -> 邮件 should have positive LM gain", lm.bigramGain("电子", "邮件") > 0.0)
         assertTrue("重新 -> 启动 should have positive LM gain", lm.bigramGain("重新", "启动") > 0.0)
         assertTrue("解决 -> 问题 should have positive LM gain", lm.bigramGain("解决", "问题") > 0.0)

@@ -408,7 +408,7 @@ class FrozenEvalTest {
         assertTrue("Decode P95 latency regressed: ${p95}ms", p95 <= 10.0)
         assertTrue("Heap delta regressed: ${heapDeltaBytes / 1024.0 / 1024.0}MB", heapDeltaBytes <= 64L * 1024 * 1024)
         assertTrue("Pack asset budget exceeded: $packAssetBytes", packAssetBytes <= 512L * 1024)
-        assertTrue("Bundled dictionary asset budget exceeded: $dictAssetBytes", dictAssetBytes <= 35L * 1024 * 1024)
+        assertTrue("Bundled dictionary asset budget exceeded: $dictAssetBytes", dictAssetBytes <= 48L * 1024 * 1024)
         assertTrue("Built-in pack rows too small: ${composite.extraRows.size}", composite.extraRows.size >= 9_000)
         assertTrue("Expected 7 built-in packs, got $packFiles", packFiles == 7)
         assertEquals("User word cap drifted", 2_000, UserLearningPolicy.MAX_WORDS)

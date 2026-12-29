@@ -63,6 +63,13 @@ object PrefKeys {
     val longPressMs = intPreferencesKey("long_press_ms")
     val doubleSpacePeriod = booleanPreferencesKey("double_space_period")
     val glideTyping = booleanPreferencesKey("glide_typing")
+    val externalLmEnabled = booleanPreferencesKey("external_lm_enabled")
+    val hotPackAutoUpdate = booleanPreferencesKey("hot_pack_auto_update")
+    val hotPackWifiOnly = booleanPreferencesKey("hot_pack_wifi_only")
+    val hotPackCustomUrl = stringPreferencesKey("hot_pack_custom_url")
+    val hotPackVersion = intPreferencesKey("hot_pack_version")
+    val hotPackLastCheckMs = longPreferencesKey("hot_pack_last_check_ms")
+    val hotPackUpdatedAt = stringPreferencesKey("hot_pack_updated_at")
 }
 
 fun encodeRecentTokens(items: List<String>, limit: Int = 40): String {

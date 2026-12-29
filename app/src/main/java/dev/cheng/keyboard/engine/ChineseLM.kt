@@ -283,15 +283,27 @@ internal object ChineseLM {
         text: String,
         ngram: ChineseNgram = ChineseNgram.Empty,
         lm: BinaryLM = BinaryLM.Empty,
+        gramLm: GramLM = GramLM.Empty,
     ): Double {
         if (context.isEmpty() || text.isEmpty()) return 0.0
         var bonus = bestCollocation("", context, text, ngram, lm, exactPrev = false)
-        val ctx = extractTrailingCjk(context, maxChars = 4)
-        if (ctx.isNotEmpty()) {
-            val last = ctx.last()
+        val ctx = extractTrailingCjk(context, maxChars = 7)
+        if (!gramLm.isEmpty && ctx.isNotEmpty()) {
+            val gramGain = gramLm.collocationGain(ctx, text)
+            if (gramGain > 0.0) {
+                bonus = if (bonus > 0.0) {
+                    maxOf(bonus, gramGain) + 0.20 * minOf(bonus, gramGain)
+                } else {
+                    gramGain
+                }
+            }
+        }
+        val shortCtx = if (ctx.length > 4) ctx.takeLast(4) else ctx
+        if (shortCtx.isNotEmpty()) {
+            val last = shortCtx.last()
             if (text == "她" && last in FEMALE_CUES) bonus += 4.0
             else if (text == "他" && last in MALE_CUES) bonus += 2.5
-            if (text == "地" && ctx.length >= 2 && MANNER_ADVERBS.any { ctx.endsWith(it) }) bonus += 3.5
+            if (text == "地" && shortCtx.length >= 2 && MANNER_ADVERBS.any { shortCtx.endsWith(it) }) bonus += 3.5
         }
         return bonus
     }
@@ -305,6 +317,37 @@ internal object ChineseLM {
     ): Double {
         if (prevText.isEmpty() || nextText.isEmpty()) return 0.0
         return bestCollocation("", prevText, nextText, ngram, lm, exactPrev = false) + grammarTransition(prevText, nextText)
+    }
+
+    /** Fast-path 3-gram aware transition score using pre-resolved [BinaryLM] word IDs. */
+    fun transitionBonusById(
+        prev2Id: Int,
+        prev1Id: Int,
+        nextId: Int,
+        prev1: String,
+        nextText: String,
+        ngram: ChineseNgram = ChineseNgram.Empty,
+        lm: BinaryLM = BinaryLM.Empty,
+        fullPrevText: String = prev1,
+    ): Double {
+        if (prev1.isEmpty() || nextText.isEmpty()) return 0.0
+        val hand = collocationBonus(prev1, nextText)
+        val collocation = if (!lm.isEmpty) {
+            val lmGain = lm.conditionalGainById(prev2Id, prev1Id, nextId)
+            when {
+                lmGain > 0.0 && hand > 0.0 -> maxOf(hand, lmGain) + 0.25 * minOf(hand, lmGain)
+                lmGain > 0.0 -> lmGain
+                hand > 0.0 -> hand
+                lmGain < 0.0 -> lmGain.coerceAtLeast(-0.6)
+                else -> 0.0
+            }
+        } else if (ngram.size > 0) {
+            val weight = ngram.transition(prev1, nextText)
+            if (weight <= 0.0) hand else maxOf(hand, minOf(3.2, 0.45 + 0.62 * ln(1.0 + weight / 6.0)))
+        } else {
+            hand
+        }
+        return collocation + grammarTransition(fullPrevText, nextText)
     }
 
     /** 3-gram aware transition score for Viterbi sentence composition. */

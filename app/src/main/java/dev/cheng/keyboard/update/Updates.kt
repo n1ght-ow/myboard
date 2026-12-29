@@ -750,6 +750,329 @@ internal class UpdateClient(context: Context? = null) {
         return UpdateDownload.Ok(dest)
     }
 
+    /**
+     * Multi-route resumable file downloader reusing direct, local proxy, and domestic mirror routes.
+     * Keeps [dest]`.part` across cancellations/failures so subsequent attempts resume via HTTP Range.
+     */
+    fun downloadFile(
+        url: String,
+        dest: File,
+        expectedSize: Long = 0L,
+        expectedSha256: String = "",
+        preferDirectGithub: Boolean = false,
+        headerValidator: ((ByteArray, Int) -> String?)? = null,
+        fileValidator: ((File) -> String?)? = null,
+        onProgress: (percent: Int, routeLabel: String, readBytes: Long, totalBytes: Long) -> Unit,
+    ): UpdateDownload {
+        canceled = false
+        dest.parentFile?.mkdirs()
+        if (dest.isFile && dest.length() > 0L) {
+            val validHeader = fileValidator?.invoke(dest) == null
+            val validSize = expectedSize <= 0L || dest.length() == expectedSize
+            val validHash = expectedSha256.isBlank() || sha256Hex(dest).equals(expectedSha256.trim(), ignoreCase = true)
+            if (validHeader && validSize && validHash) {
+                onProgress(100, "已存在", dest.length(), dest.length())
+                return UpdateDownload.Ok(dest)
+            }
+        }
+        val partial = File(dest.parentFile, "${dest.name}.part")
+        val routes = buildDownloadRoutes(url, preferDirectGithub)
+        val isLargeFile = expectedSize > 50L * 1024L * 1024L
+        val dlHttp = defaultHttp.newBuilder()
+            .readTimeout(if (isLargeFile) 90L else 45L, TimeUnit.SECONDS)
+            .callTimeout(if (isLargeFile) 0L else 180L, TimeUnit.SECONDS)
+            .build()
+        var lastError = "下载失败，请检查网络或代理设置"
+        for ((routeIndex, route) in routes.withIndex()) {
+            if (canceled) return UpdateDownload.Failed("已取消")
+            val allowSlowSwitch = routeIndex < routes.lastIndex
+            val routeClient = route.client.newBuilder()
+                .readTimeout(if (isLargeFile) 90L else 45L, TimeUnit.SECONDS)
+                .callTimeout(if (isLargeFile) 0L else 180L, TimeUnit.SECONDS)
+                .build()
+            val attempt = downloadGenericRoute(
+                client = routeClient.takeIf { route.client !== defaultHttp } ?: dlHttp,
+                url = route.url,
+                routeLabel = route.label,
+                partial = partial,
+                expectedSize = expectedSize,
+                expectedSha256 = expectedSha256,
+                allowSlowSwitch = allowSlowSwitch,
+                slowCheckMs = if (isLargeFile) 20_000L else 15_000L,
+                slowMinBps = if (isLargeFile) 24L * 1024L else 12L * 1024L,
+                headerValidator = headerValidator,
+                fileValidator = fileValidator,
+                onProgress = onProgress,
+            )
+            when (attempt) {
+                is UpdateDownload.Ok -> {
+                    val fileErr = fileValidator?.invoke(partial)
+                    if (fileErr != null) {
+                        partial.delete()
+                        lastError = fileErr
+                        continue
+                    }
+                    if (expectedSize > 0L && partial.length() != expectedSize) {
+                        lastError = "文件大小不匹配（当前 ${partial.length()} / $expectedSize），继续断点续传"
+                        continue
+                    }
+                    if (expectedSha256.isNotBlank() && !sha256Hex(partial).equals(expectedSha256.trim(), ignoreCase = true)) {
+                        partial.delete()
+                        lastError = "文件校验失败（SHA-256 不匹配）"
+                        continue
+                    }
+                    if (dest.exists()) dest.delete()
+                    if (!partial.renameTo(dest)) {
+                        partial.copyTo(dest, overwrite = true)
+                        partial.delete()
+                    }
+                    onProgress(100, "校验完成", dest.length(), dest.length())
+                    return UpdateDownload.Ok(dest)
+                }
+                is UpdateDownload.Failed -> {
+                    if (canceled) return UpdateDownload.Failed("已取消")
+                    lastError = attempt.message
+                }
+            }
+        }
+        return UpdateDownload.Failed(lastError)
+    }
+
+    /** Multi-route UTF-8 text fetcher for small manifests and online TSV dictionary packs. */
+    fun fetchText(
+        url: String,
+        preferDirectGithub: Boolean = false,
+        maxBytes: Int = 1024 * 1024,
+    ): String? {
+        canceled = false
+        val routes = buildDownloadRoutes(url, preferDirectGithub)
+        for (route in routes) {
+            if (canceled) return null
+            val req = Request.Builder()
+                .url(route.url)
+                .header("User-Agent", USER_AGENT)
+                .header("Accept", "application/json, text/plain, */*")
+                .build()
+            val call = route.client.newCall(req)
+            activeCalls += call
+            val result = try {
+                call.execute().use { response ->
+                    if (!response.isSuccessful) return@use null
+                    val ct = response.header("Content-Type").orEmpty().lowercase()
+                    if ("text/html" in ct) return@use null
+                    val body = response.body ?: return@use null
+                    val bytes = readLimitedBytes(body.byteStream(), maxBytes) ?: return@use null
+                    String(bytes, Charsets.UTF_8)
+                }
+            } catch (_: IOException) {
+                null
+            } finally {
+                activeCalls.remove(call)
+            }
+            if (!result.isNullOrBlank()) return result
+        }
+        return null
+    }
+
+    private fun downloadGenericRoute(
+        client: OkHttpClient,
+        url: String,
+        routeLabel: String,
+        partial: File,
+        expectedSize: Long,
+        expectedSha256: String,
+        allowSlowSwitch: Boolean,
+        slowCheckMs: Long,
+        slowMinBps: Long,
+        headerValidator: ((ByteArray, Int) -> String?)?,
+        fileValidator: ((File) -> String?)?,
+        onProgress: (Int, String, Long, Long) -> Unit,
+    ): UpdateDownload {
+        val existingBytes = if (partial.isFile) partial.length().coerceAtLeast(0L) else 0L
+        val reqBuilder = Request.Builder()
+            .url(url)
+            .header("User-Agent", USER_AGENT)
+            .header("Accept", "application/octet-stream, */*")
+        if (existingBytes > 0L) {
+            reqBuilder.header("Range", "bytes=$existingBytes-")
+        }
+        val call = client.newCall(reqBuilder.build())
+        activeCalls += call
+        return try {
+            call.execute().use { response ->
+                when (response.code) {
+                    200 -> streamGenericBody(
+                        response, partial, 0L, expectedSize, routeLabel,
+                        allowSlowSwitch, slowCheckMs, slowMinBps, headerValidator, onProgress,
+                    )
+                    206 -> {
+                        val contentRange = response.header("Content-Range").orEmpty().trim()
+                        val offset = when {
+                            existingBytes <= 0L -> 0L
+                            contentRange.isEmpty() || contentRange.startsWith("bytes $existingBytes-", ignoreCase = true) -> existingBytes
+                            contentRange.startsWith("bytes 0-", ignoreCase = true) -> 0L
+                            else -> {
+                                partial.delete()
+                                return@use UpdateDownload.Failed("$routeLabel 断点范围不匹配")
+                            }
+                        }
+                        streamGenericBody(
+                            response, partial, offset, expectedSize, routeLabel,
+                            allowSlowSwitch, slowCheckMs, slowMinBps, headerValidator, onProgress,
+                        )
+                    }
+                    416 -> {
+                        val validSize = expectedSize <= 0L || existingBytes == expectedSize
+                        val validFile = existingBytes > 0L && validSize &&
+                            fileValidator?.invoke(partial) == null &&
+                            (expectedSha256.isBlank() || sha256Hex(partial).equals(expectedSha256.trim(), ignoreCase = true))
+                        if (validFile) {
+                            UpdateDownload.Ok(partial)
+                        } else {
+                            partial.delete()
+                            UpdateDownload.Failed("断点续传范围失效（416）")
+                        }
+                    }
+                    else -> UpdateDownload.Failed("$routeLabel 响应异常（${response.code}）")
+                }
+            }
+        } catch (error: IOException) {
+            if (call.isCanceled() || canceled) {
+                UpdateDownload.Failed("已取消")
+            } else {
+                UpdateDownload.Failed("$routeLabel：${networkMessage(error)}")
+            }
+        } finally {
+            activeCalls.remove(call)
+        }
+    }
+
+    private fun streamGenericBody(
+        response: Response,
+        partial: File,
+        resumeOffset: Long,
+        expectedTotal: Long,
+        routeLabel: String,
+        allowSlowSwitch: Boolean,
+        slowCheckMs: Long,
+        slowMinBps: Long,
+        headerValidator: ((ByteArray, Int) -> String?)?,
+        onProgress: (Int, String, Long, Long) -> Unit,
+    ): UpdateDownload {
+        val contentType = response.header("Content-Type").orEmpty().lowercase()
+        if ("text/html" in contentType) {
+            return UpdateDownload.Failed("$routeLabel 返回了错误网页")
+        }
+        val body = response.body ?: return UpdateDownload.Failed("$routeLabel 返回内容为空")
+        val contentLength = body.contentLength()
+        val total = when {
+            contentLength > 0L && resumeOffset > 0L -> resumeOffset + contentLength
+            contentLength > 0L -> contentLength
+            else -> expectedTotal
+        }
+        body.byteStream().use { input ->
+            if (resumeOffset == 0L) {
+                val probe = ByteArray(48)
+                var got = 0
+                while (got < probe.size) {
+                    val r = input.read(probe, got, probe.size - got)
+                    if (r < 0) break
+                    got += r
+                }
+                val err = headerValidator?.invoke(probe, got)
+                if (err != null) return UpdateDownload.Failed("$routeLabel：$err")
+                FileOutputStream(partial, false).use { output ->
+                    if (got > 0) output.write(probe, 0, got)
+                    pumpGenericStream(
+                        input, output::write, got.toLong(), total, routeLabel,
+                        allowSlowSwitch, slowCheckMs, slowMinBps, onProgress,
+                    )
+                }
+            } else {
+                RandomAccessFile(partial, "rw").use { raf ->
+                    raf.seek(resumeOffset)
+                    pumpGenericStream(
+                        input, { buf, off, len -> raf.write(buf, off, len) }, resumeOffset, total, routeLabel,
+                        allowSlowSwitch, slowCheckMs, slowMinBps, onProgress,
+                    )
+                }
+            }
+        }
+        if (partial.length() <= 0L) {
+            partial.delete()
+            return UpdateDownload.Failed("下载内容为空")
+        }
+        if (contentLength > 0L && partial.length() != resumeOffset + contentLength) {
+            return UpdateDownload.Failed("$routeLabel 连接中断，正在断点续传")
+        }
+        return UpdateDownload.Ok(partial)
+    }
+
+    private inline fun pumpGenericStream(
+        input: java.io.InputStream,
+        writeChunk: (ByteArray, Int, Int) -> Unit,
+        startBytes: Long,
+        total: Long,
+        routeLabel: String,
+        allowSlowSwitch: Boolean,
+        slowCheckMs: Long,
+        slowMinBps: Long,
+        onProgress: (Int, String, Long, Long) -> Unit,
+    ) {
+        val buffer = ByteArray(64 * 1024)
+        var readSum = startBytes
+        val routeStartBytes = startBytes
+        val routeStartMs = System.currentTimeMillis()
+        var lastPercent = -1
+        var lastNotifyMs = 0L
+        if (total > 0L) {
+            lastPercent = ((readSum * 100L) / total).toInt().coerceIn(0, 99)
+            onProgress(lastPercent, routeLabel, readSum, total)
+        } else {
+            onProgress(0, routeLabel, readSum, 0L)
+        }
+        while (!canceled) {
+            val count = input.read(buffer)
+            if (count < 0) break
+            writeChunk(buffer, 0, count)
+            readSum += count
+            val now = System.currentTimeMillis()
+            if (total > 0L) {
+                val pct = ((readSum * 100L) / total).toInt().coerceIn(0, 99)
+                if (pct != lastPercent || now - lastNotifyMs >= 500L) {
+                    lastPercent = pct
+                    lastNotifyMs = now
+                    onProgress(pct, routeLabel, readSum, total)
+                }
+            } else if (now - lastNotifyMs >= 500L) {
+                lastNotifyMs = now
+                onProgress(0, routeLabel, readSum, 0L)
+            }
+            if (allowSlowSwitch) {
+                val elapsedMs = now - routeStartMs
+                val routeBytes = readSum - routeStartBytes
+                if (elapsedMs >= slowCheckMs && routeBytes * 1000L < elapsedMs * slowMinBps) {
+                    throw IOException("当前线路过慢，正在切换加速通道")
+                }
+            }
+        }
+        if (canceled) throw IOException("Canceled")
+    }
+
+    private fun readLimitedBytes(input: java.io.InputStream, maxBytes: Int): ByteArray? {
+        val out = java.io.ByteArrayOutputStream()
+        val buf = ByteArray(8 * 1024)
+        var total = 0
+        while (true) {
+            val n = input.read(buf)
+            if (n < 0) break
+            total += n
+            if (total > maxBytes) return null
+            out.write(buf, 0, n)
+        }
+        return out.toByteArray()
+    }
+
     private fun detectOpenLocalProxies(): List<Pair<String, OkHttpClient>> {
         val found = ArrayList<Pair<String, OkHttpClient>>(2)
         for ((port, type) in LOCAL_PROXY_PORTS) {

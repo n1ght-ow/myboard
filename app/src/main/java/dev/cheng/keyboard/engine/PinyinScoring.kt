@@ -25,6 +25,9 @@ internal data class Piece(
     val pieces: Int = 1,
     val lastWord: String = "",
     val prevWord: String = "",
+    val words: List<String> = emptyList(),
+    val lastWordId: Int = -1,
+    val prevWordId: Int = -1,
 )
 
 /**
